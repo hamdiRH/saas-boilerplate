@@ -43,6 +43,27 @@
       "when": 1795799580068,
       "tag": "0005_amusing_power_man",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796064296770,
+      "tag": "0006_daffy_slapstick",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796064441421,
+      "tag": "0007_aberrant_the_liberteens",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796064496737,
+      "tag": "0008_gigantic_warstar",
+      "breakpoints": true
     }
   ]
 }

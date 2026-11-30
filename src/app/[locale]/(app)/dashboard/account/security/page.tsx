@@ -6,6 +6,7 @@ import { ConnectedAccounts } from '@/components/account/connected-accounts';
 import { DeleteAccountForm } from '@/components/account/delete-account-form';
 import { PasskeysCard } from '@/components/account/passkeys-card';
 import { SessionsList } from '@/components/account/sessions-list';
+import { TotpSetup } from '@/components/account/totp-setup';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getSecuritySnapshot } from '@/data/security';
@@ -27,6 +28,7 @@ async function SecurityContent({ params }: SecurityPageProps) {
   const tDanger = await getTranslations('account.danger');
   const snapshot = await getSecuritySnapshot();
   const tConnected = await getTranslations('security.connected');
+  const tMfa = await getTranslations('security.mfa');
 
   return (
     <div className="space-y-6">
@@ -79,6 +81,19 @@ async function SecurityContent({ params }: SecurityPageProps) {
         </CardHeader>
         <CardContent>
           <DeleteAccountForm />
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle>{tMfa('title')}</CardTitle>
+          <CardDescription>{tMfa('description')}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {snapshot.twoFactorEnabled ? (
+            <p className="text-primary text-sm font-medium">{tMfa('on')}</p>
+          ) : (
+            <TotpSetup />
+          )}
         </CardContent>
       </Card>
     </div>

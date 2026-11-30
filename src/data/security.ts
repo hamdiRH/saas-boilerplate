@@ -17,6 +17,7 @@ export interface SecuritySnapshot {
   accountCount: number;
   providers: ProviderSummary[];
   passkeys: PasskeySummary[];
+  twoFactorEnabled: boolean;
 }
 
 export interface PasskeySummary {
@@ -48,5 +49,6 @@ export async function getSecuritySnapshot(): Promise<SecuritySnapshot> {
       deviceType: item.deviceType,
       backedUp: item.backedUp,
     })),
+    twoFactorEnabled: Boolean(user.twoFactorEnabled),
   };
 }
