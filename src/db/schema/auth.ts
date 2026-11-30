@@ -18,6 +18,7 @@ export const user = pgTable('user', {
   id: text('id').primaryKey(),
   image: text('image'),
   name: text('name').notNull(),
+  twoFactorEnabled: boolean('two_factor_enabled').default(false),
   updatedAt: tz('updated_at').notNull().defaultNow(),
 });
 
@@ -109,5 +110,26 @@ export const passkey = pgTable(
   (table) => [
     index('passkey_user_id_idx').on(table.userId),
     uniqueIndex('passkey_credential_id_idx').on(table.credentialID),
+  ],
+);
+
+export const twoFactor = pgTable(
+  'two_factor',
+  {
+    id: text('id').primaryKey(),
+    // encrypted by the plugin
+    secret: text('secret').notNull(),
+    // encrypted by the plugin
+    backupCodes: text('backup_codes').notNull(),
+    failedVerificationCount: integer('failed_verification_count').notNull().default(0),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    verified: boolean('verified').notNull().default(true),
+    lockedUntil: tz('locked_until'),
+  },
+  (table) => [
+    index('two_factor_secret_idx').on(table.secret),
+    index('two_factor_user_id_idx').on(table.userId),
   ],
 );

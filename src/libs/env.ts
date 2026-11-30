@@ -97,6 +97,7 @@ export const Env = createEnv({
     APPLE_CLIENT_SECRET: process.env.APPLE_CLIENT_SECRET,
     PASSKEY_RP_ID: process.env.PASSEKEY_RP_ID,
     PASSKEY_RP_NAME: process.env.PASSKEY_RP_NAME,
+    TOTP_ISSUER: process.env.TOTP_ISSUER,
   },
   server: {
     // CI/e2e only: lets a production build use the embedded database and the console email transport.
@@ -145,6 +146,7 @@ export const Env = createEnv({
     // Defaults: hostname of NEXT_PUBLIC_APP_URL / app name
     PASSKEY_RP_ID: z.string().min(1).optional(),
     PASSKEY_RP_NAME: z.string().min(1).optional(),
+    TOTP_ISSUER: z.string().min(1).optional(),
   },
   skipValidation: !!process.env.SKIP_ENV_VALIDATION,
 });
