@@ -5,7 +5,7 @@ import { passkey } from '@better-auth/passkey';
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { nextCookies } from 'better-auth/next-js';
-import { magicLink } from 'better-auth/plugins';
+import { magicLink, twoFactor } from 'better-auth/plugins';
 
 import { db } from '@/db/client';
 import * as schema from '@/db/schema';
@@ -88,6 +88,10 @@ export function createAuth(database: DbLike) {
 
     // Required so cookies set inside Server Actions reach the browser
     plugins: [
+      twoFactor({
+        issuer: Env.TOTP_ISSUER ?? Env.NEXT_PUBLIC_APP_NAME,
+        // Backup codes: 10 single-use codes (plugin default) — shown ONCE at enrollment
+      }),
       magicLink({
         // seconds
         expiresIn: 60 * 5,
