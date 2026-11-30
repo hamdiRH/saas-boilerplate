@@ -38,7 +38,7 @@ export function SignInForm({ callbackUrl }: { callbackUrl: string }) {
 
   async function onSubmit({ email, password }: SignInInput) {
     setFormError(null);
-    const { error } = await authClient.signIn.email({ email, password });
+    const { data, error } = await authClient.signIn.email({ email, password });
 
     if (error) {
       if (error.code === 'EMAIL_NOT_VERIFIED') {
@@ -50,6 +50,12 @@ export function SignInForm({ callbackUrl }: { callbackUrl: string }) {
       }
       // generic for bad credentials — no user enumeration
       setFormError(authErrorKey(error));
+      return;
+    }
+
+    if (data && 'twoFactorRedirect' in data && data.twoFactorRedirect) {
+      const challengeUrl = `${getPathname({ href: '/two-factor', locale })}?callbackUrl=${encodeURIComponent(callbackUrl)}`;
+      router.push(challengeUrl as Route);
       return;
     }
 

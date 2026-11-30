@@ -23,7 +23,7 @@ export function tokenFromLink(link: string): string {
 }
 
 /** Turns Set-Cookie headers of a response into a Cookie header for the next call. */
-function cookieHeaderFrom(response: Response): Headers {
+export function cookieHeaderFrom(response: Response): Headers {
   const cookie = response.headers
     .getSetCookie()
     .map((value) => value.split(';')[0])
