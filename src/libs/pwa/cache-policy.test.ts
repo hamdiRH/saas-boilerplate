@@ -5,6 +5,7 @@ import {
   cacheName,
   classifyRequest,
   isCacheableResponse,
+  isImmutableResponse,
   isOurCache,
   isPrecacheName,
   staleCaches,
@@ -138,6 +139,26 @@ describe('isCacheableResponse', () => {
         response({ headers: { 'cache-control': 'public, max-age=31536000, immutable' } }),
       ),
     ).toBe(true);
+  });
+});
+
+describe('isImmutableResponse', () => {
+  it('accepts a content-hashed production asset', () => {
+    expect(
+      isImmutableResponse(
+        response({ headers: { 'cache-control': 'public, max-age=31536000, immutable' } }),
+      ),
+    ).toBe(true);
+  });
+
+  it('rejects dev chunks, which stay revalidatable and reuse URLs', () => {
+    expect(
+      isImmutableResponse(response({ headers: { 'cache-control': 'no-cache, must-revalidate' } })),
+    ).toBe(false);
+    expect(isImmutableResponse(response())).toBe(false);
+    expect(
+      isImmutableResponse(response({ headers: { 'Cache-Control': 'public, max-age=60' } })),
+    ).toBe(false);
   });
 });
 

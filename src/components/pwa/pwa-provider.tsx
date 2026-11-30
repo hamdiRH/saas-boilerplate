@@ -7,6 +7,7 @@ import type { ReactNode } from 'react';
 import { PwaContext } from '@/hooks/use-pwa';
 import type { PwaState } from '@/hooks/use-pwa';
 import { Env, IS_PRODUCTION } from '@/libs/env';
+import { resetDevServiceWorker } from '@/libs/pwa/dev-reset';
 import { isInstalledDisplay, isIosDevice } from '@/libs/pwa/install';
 import type { SwReply } from '@/libs/pwa/messages';
 import {
@@ -98,8 +99,13 @@ export function PwaProvider({ children }: PwaProviderProps) {
   }, []);
 
   // Register the worker (production only) and watch for updates.
+  // In development, tear down a worker left over from `next start` on this origin.
   useEffect(() => {
-    if (!IS_PRODUCTION || !Env.NEXT_PUBLIC_PWA_ENABLED) {
+    if (!IS_PRODUCTION) {
+      void resetDevServiceWorker();
+      return;
+    }
+    if (!Env.NEXT_PUBLIC_PWA_ENABLED) {
       return;
     }
 

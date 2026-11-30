@@ -87,7 +87,7 @@ test('never stores API, RSC or protected-page responses, and signs out cleanly',
   await waitForControlledPage(page);
   await page.getByLabel('Email', { exact: true }).fill(user.email);
   await page.getByLabel('Password', { exact: true }).fill(user.password);
-  await page.getByRole('button', { name: 'Sign in' }).click();
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page).toHaveURL(/\/dashboard$/u);
   await page.goto('/dashboard/account/security');
   await expect(page.getByText('Active sessions', { exact: true })).toBeVisible();

@@ -4,6 +4,7 @@ import { GeistMono } from 'geist/font/mono';
 import type { Metadata, Viewport } from 'next';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { notFound } from 'next/navigation';
+import Script from 'next/script';
 import type { ReactNode } from 'react';
 
 import { ThemeProvider } from '@/components/providers/theme-provider';
@@ -13,8 +14,9 @@ import { PwaProvider } from '@/components/pwa/pwa-provider';
 import { UpdateToast } from '@/components/pwa/update-toast';
 import { Toaster } from '@/components/ui/sonner';
 import { routing } from '@/i18n/routing';
-import { Env } from '@/libs/env';
+import { Env, IS_PRODUCTION } from '@/libs/env';
 import { APPLE_TOUCH_ICON, PWA_BRAND } from '@/libs/pwa/brand';
+import { DEV_SW_RESET_SCRIPT } from '@/libs/pwa/dev-reset';
 
 import '@/styles/global.css';
 
@@ -50,6 +52,11 @@ export default async function RootLayout({
   return (
     <html lang={locale} suppressHydrationWarning>
       <body className={`${GeistMono.variable} antialiased`}>
+        {IS_PRODUCTION ? null : (
+          <Script id="pwa-dev-reset" strategy="beforeInteractive">
+            {DEV_SW_RESET_SCRIPT}
+          </Script>
+        )}
         <NextIntlClientProvider>
           <ThemeProvider
             attribute="class"

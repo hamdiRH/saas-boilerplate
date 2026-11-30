@@ -7,7 +7,10 @@ export function isServiceWorkerSupported(): boolean {
   return typeof navigator !== 'undefined' && 'serviceWorker' in navigator;
 }
 
-/** Production only: a worker in `next dev` would cache stale chunks and confuse hot reload. */
+/**
+ * Production only. A worker in `next dev` cache-firsts Turbopack chunks and breaks the
+ * module graph. Development tears a leftover worker down in `dev-reset.ts`.
+ */
 export function registerServiceWorker(): Promise<ServiceWorkerRegistration | null> {
   if (!isServiceWorkerSupported()) {
     return Promise.resolve(null);
