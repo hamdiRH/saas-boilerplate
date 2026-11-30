@@ -11,6 +11,7 @@ import { FormError } from '@/components/forms/form-error';
 import { PasswordField } from '@/components/forms/password-field';
 import { SubmitButton } from '@/components/forms/submit-button';
 import { TextField } from '@/components/forms/text-field';
+import { usePasskeyAutofill } from '@/hooks/use-passkey-autofill';
 import { Link, getPathname } from '@/i18n/navigation';
 import { authClient } from '@/libs/auth-client';
 import { authErrorKey } from '@/libs/auth-error-keys';
@@ -24,6 +25,11 @@ export function SignInForm({ callbackUrl }: { callbackUrl: string }) {
   // next/navigation: callbackUrl is a full path (with locale)
   const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
+  // inside SignInForm, after `const router = …`:
+  usePasskeyAutofill(() => {
+    router.push(callbackUrl as Route);
+    router.refresh();
+  });
 
   const form = useForm<SignInInput>({
     defaultValues: { email: '', password: '' },
@@ -56,7 +62,7 @@ export function SignInForm({ callbackUrl }: { callbackUrl: string }) {
     <FormProvider {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="space-y-4">
         <FormError messageKey={formError} />
-        <TextField name="email" label={t('email')} type="email" autoComplete="email" />
+        <TextField name="email" label={t('email')} type="email" autoComplete="username webauthn" />
         <PasswordField name="password" label={t('password')} autoComplete="current-password" />
         <div className="text-end text-sm">
           <Link

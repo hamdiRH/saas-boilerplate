@@ -9,5 +9,5 @@
     "types": []
   },
   "include": ["./*.ts", "../libs/pwa/*.ts"],
-  "exclude": ["../libs/pwa/*.test.ts"]
+  "exclude": ["../libs/pwa/*.test.ts", "../libs/pwa/dev-reset.ts"]
 }

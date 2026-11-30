@@ -87,6 +87,16 @@ export function isCacheableResponse(response: ResponseLike): boolean {
   return response.headers.get('vary')?.trim() !== '*';
 }
 
+/**
+ * `next dev` serves `/_next/static` as `no-cache, must-revalidate` and reuses chunk URLs.
+ * The Cache API does not revalidate, so only `immutable` (content-hashed) responses may be
+ * kept. Anything else must be fetched again.
+ */
+export function isImmutableResponse(response: ResponseLike): boolean {
+  const cacheControl = (response.headers.get('cache-control') ?? '').toLowerCase();
+  return cacheControl.includes('immutable');
+}
+
 const CACHE_PREFIX = 'pwa-';
 
 export type CacheKind = 'precache' | 'public' | 'static';

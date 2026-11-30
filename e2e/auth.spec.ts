@@ -110,7 +110,7 @@ test('forgot → reset → old password dead, new password works', async ({
   await expect(page.locator('form [data-slot="alert"]')).toHaveText('Invalid email or password.');
 
   await page.getByLabel('Password', { exact: true }).fill(newPassword);
-  await page.getByRole('button', { name: 'Sign in' }).click();
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page).toHaveURL(/\/dashboard$/u);
 });
 

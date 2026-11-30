@@ -4,6 +4,7 @@ import {
   cacheName,
   classifyRequest,
   isCacheableResponse,
+  isImmutableResponse,
   isOurCache,
   staleCaches,
 } from '@/libs/pwa/cache-policy';
@@ -41,11 +42,15 @@ async function store(cache: Cache, request: Request, response: Response, max: nu
 async function cacheFirst(request: Request): Promise<Response> {
   const cache = await caches.open(staticName);
   const hit = await cache.match(request);
-  if (hit) {
+  // A dev server reuses chunk URLs. A stored copy that is not immutable is stale.
+  if (hit && isImmutableResponse(hit)) {
     return hit;
   }
+  if (hit) {
+    await cache.delete(request);
+  }
   const response = await fetch(request);
-  if (isCacheableResponse(response)) {
+  if (isCacheableResponse(response) && isImmutableResponse(response)) {
     await store(cache, request, response.clone(), MAX_STATIC_ENTRIES);
   }
   return response;

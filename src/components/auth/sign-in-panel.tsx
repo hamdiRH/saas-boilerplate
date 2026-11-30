@@ -4,6 +4,7 @@ import { useTranslations, useLocale } from 'next-intl';
 import { useState } from 'react';
 
 import { MagicLinkForm } from '@/components/auth/magic-link-form';
+import { PasskeyButton } from '@/components/auth/passkey-button';
 import { SignInForm } from '@/components/auth/sign-in-form';
 import { SocialButtons } from '@/components/auth/social-buttons';
 import { FormError } from '@/components/forms/form-error';
@@ -33,7 +34,7 @@ export function SignInPanel({ callbackUrl, initialErrorKey, magicLinkEnabled, pr
       ) : (
         <MagicLinkForm callbackUrl={callbackUrl} />
       )}
-
+      <PasskeyButton callbackUrl={callbackUrl} />
       {magicLinkEnabled ? (
         <Button
           type="button"
