@@ -340,6 +340,7 @@
     "testBody": "Notifications work on this device."
   },
   "security": {
+    "noPassword": "Your account has no password yet. Use “Forgot password” on the sign-in page to create one.",
     "reauth": {
       "title": "Please sign in again",
       "description": "For your security, this action needs a recent sign-in.",
@@ -407,7 +408,8 @@
       "disabled": "Two-factor authentication disabled.",
       "regenerate": "Regenerate backup codes",
       "regenerated": "New backup codes generated. The old ones no longer work.",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "needsPassword": "Two-factor authentication needs a password. Create one first with “Forgot password” on the sign-in page."
     }
   }
 }

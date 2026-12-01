@@ -1,133 +1,95 @@
+import { hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { Suspense } from 'react';
+import { notFound } from 'next/navigation';
 
 import { ChangePasswordForm } from '@/components/account/change-password-form';
 import { ConnectedAccounts } from '@/components/account/connected-accounts';
 import { DeleteAccountForm } from '@/components/account/delete-account-form';
 import { MfaManage } from '@/components/account/mfa-manage';
 import { PasskeysCard } from '@/components/account/passkeys-card';
+import { SecurityScore } from '@/components/account/security-score';
+import { SecuritySection } from '@/components/account/security-section';
 import { SessionsList } from '@/components/account/sessions-list';
 import { TotpSetup } from '@/components/account/totp-setup';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Skeleton } from '@/components/ui/skeleton';
 import { getSecuritySnapshot } from '@/data/security';
 import { requireSession } from '@/data/session';
 import { listUserSessions } from '@/data/sessions';
+import { routing } from '@/i18n/routing';
 
-interface SecurityPageProps {
-  params: Promise<{ locale: string }>;
-}
-
-async function SecurityContent({ params }: SecurityPageProps) {
+export default async function SecurityPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
-  setRequestLocale(locale as 'fr' | 'en');
+  if (!hasLocale(routing.locales, locale)) {
+    notFound();
+  }
+  setRequestLocale(locale);
+  // each page guards itself — layouts are not guards
   await requireSession();
-  const tPasskeys = await getTranslations('security.passkeys');
-  const t = await getTranslations('account.password');
-  const sessions = await listUserSessions();
-  const tSessions = await getTranslations('account.sessions');
-  const tDanger = await getTranslations('account.danger');
-  const snapshot = await getSecuritySnapshot();
-  const tConnected = await getTranslations('security.connected');
-  const tMfa = await getTranslations('security.mfa');
+
+  const [snapshot, sessions, t] = await Promise.all([
+    getSecuritySnapshot(),
+    listUserSessions(),
+    getTranslations(),
+  ]);
 
   return (
     <div className="space-y-6">
-      <Card>
-        <CardHeader>
-          <CardTitle>{tConnected('title')}</CardTitle>
-          <CardDescription>{tConnected('description')}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <ConnectedAccounts
-            providers={snapshot.providers}
-            linkedAccounts={snapshot.linkedAccounts}
-            accountCount={snapshot.accountCount}
-          />
-        </CardContent>
-      </Card>
-      <Card>
-        <CardHeader>
-          <CardTitle>{t('title')}</CardTitle>
-          <CardDescription>{t('description')}</CardDescription>
-        </CardHeader>
-        <CardContent>
+      <SecurityScore
+        emailVerified={snapshot.emailVerified}
+        twoFactorEnabled={snapshot.twoFactorEnabled}
+        passkeyCount={snapshot.passkeys.length}
+      />
+
+      <SecuritySection
+        title={t('account.password.title')}
+        description={t('account.password.description')}
+      >
+        {snapshot.hasPassword ? (
           <ChangePasswordForm />
-        </CardContent>
-      </Card>
-      <Card>
-        <CardHeader>
-          <CardTitle>{tPasskeys('title')}</CardTitle>
-          <CardDescription>{tPasskeys('description')}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <PasskeysCard passkeys={snapshot.passkeys} />
-        </CardContent>
-      </Card>
-      <Card>
-        <CardHeader>
-          <CardTitle>{tSessions('title')}</CardTitle>
-          <CardDescription>{tSessions('description')}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <SessionsList sessions={sessions} />
-        </CardContent>
-      </Card>
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            <span className="text-destructive">{tDanger('title')}</span>
-          </CardTitle>
-          <CardDescription>{tDanger('description')}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <DeleteAccountForm />
-        </CardContent>
-      </Card>
-      <Card>
-        <CardHeader>
-          <CardTitle>{tMfa('title')}</CardTitle>
-          <CardDescription>{tMfa('description')}</CardDescription>
-        </CardHeader>
-        <CardContent>{snapshot.twoFactorEnabled ? <MfaManage /> : <TotpSetup />}</CardContent>
-      </Card>
-    </div>
-  );
-}
+        ) : (
+          <p className="text-muted-foreground text-sm">{t('security.noPassword')}</p>
+        )}
+      </SecuritySection>
 
-function SecurityFallback() {
-  return (
-    <div className="space-y-6" aria-hidden="true">
-      <Card>
-        <CardHeader>
-          <Skeleton className="h-6 w-40" />
-          <Skeleton className="h-4 w-64" />
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-4">
-            <Skeleton className="h-10 w-full" />
-            <Skeleton className="h-10 w-full" />
-            <Skeleton className="h-10 w-full" />
-          </div>
-        </CardContent>
-      </Card>
-      <Card>
-        <CardHeader>
-          <Skeleton className="h-6 w-40" />
-          <Skeleton className="h-4 w-64" />
-        </CardHeader>
-        <CardContent>
-          <Skeleton className="h-16 w-full" />
-        </CardContent>
-      </Card>
-    </div>
-  );
-}
+      <SecuritySection
+        title={t('security.connected.title')}
+        description={t('security.connected.description')}
+      >
+        <ConnectedAccounts
+          providers={snapshot.providers}
+          linkedAccounts={snapshot.linkedAccounts}
+          accountCount={snapshot.accountCount}
+        />
+      </SecuritySection>
 
-export default function SecurityPage({ params }: SecurityPageProps) {
-  return (
-    <Suspense fallback={<SecurityFallback />}>
-      <SecurityContent params={params} />
-    </Suspense>
+      <SecuritySection
+        title={t('security.passkeys.title')}
+        description={t('security.passkeys.description')}
+      >
+        <PasskeysCard passkeys={snapshot.passkeys} />
+      </SecuritySection>
+
+      <SecuritySection title={t('security.mfa.title')} description={t('security.mfa.description')}>
+        {!snapshot.hasPassword && (
+          <p className="text-muted-foreground text-sm">{t('security.mfa.needsPassword')}</p>
+        )}
+        {snapshot.hasPassword && snapshot.twoFactorEnabled && <MfaManage />}
+        {snapshot.hasPassword && !snapshot.twoFactorEnabled && <TotpSetup />}
+      </SecuritySection>
+
+      <SecuritySection
+        title={t('account.sessions.title')}
+        description={t('account.sessions.description')}
+      >
+        <SessionsList sessions={sessions} />
+      </SecuritySection>
+
+      <SecuritySection
+        tone="danger"
+        title={t('account.danger.title')}
+        description={t('account.danger.description')}
+      >
+        <DeleteAccountForm />
+      </SecuritySection>
+    </div>
   );
 }
