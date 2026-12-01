@@ -1,7 +1,10 @@
+import { randomUUID } from 'node:crypto';
+
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
-import { account, session, user } from '@/db/schema';
+import { createOrganizationWithOwner } from '@/data/org-queries';
+import { account, member, session, user } from '@/db/schema';
 import { createAuth } from '@/libs/auth';
 import { setEmailTransport } from '@/libs/email';
 import { MemoryTransport } from '@/libs/email/memory-transport';
@@ -105,5 +108,32 @@ describe('account deletion', () => {
     expect(await db.select().from(user).where(eq(user.id, row.id))).toHaveLength(0);
     expect(await db.select().from(session).where(eq(session.userId, row.id))).toHaveLength(0);
     expect(await db.select().from(account).where(eq(account.userId, row.id))).toHaveLength(0);
+  });
+
+  it('refuses to delete the only owner of an organization with other members', async () => {
+    const ownerEmail = nextEmail();
+    const mateEmail = nextEmail();
+    await signUpAndVerify(auth, transport, ownerEmail);
+    await signUpAndVerify(auth, transport, mateEmail);
+    const [owner] = await db.select().from(user).where(eq(user.email, ownerEmail));
+    const [mate] = await db.select().from(user).where(eq(user.email, mateEmail));
+    if (!owner || !mate) {
+      throw new Error('Sign-up should have created both organization members');
+    }
+
+    const org = await createOrganizationWithOwner(db, {
+      name: 'Team',
+      slug: `team-${randomUUID().slice(0, 6)}`,
+      ownerId: owner.id,
+    });
+    await db
+      .insert(member)
+      .values({ id: randomUUID(), organizationId: org.id, userId: mate.id, role: 'member' });
+
+    const device = await signIn(auth, ownerEmail);
+    await expect(
+      auth.api.deleteUser({ body: { password: TEST_PASSWORD }, headers: device.headers }),
+    ).rejects.toMatchObject({ body: { code: 'SOLE_OWNER' } });
+    expect(await db.select().from(user).where(eq(user.id, owner.id))).toHaveLength(1);
   });
 });
