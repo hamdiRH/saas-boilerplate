@@ -8,6 +8,7 @@ import { setEmailTransport } from '@/libs/email';
 import { MemoryTransport } from '@/libs/email/memory-transport';
 
 import { cookieHeaderFrom, signIn, signUpAndVerify, TEST_PASSWORD } from '../../src/utils/auth';
+import { enrolTotp } from '../utils/auth';
 import { createTestDb } from '../utils/test-db';
 import type { TestDb } from '../utils/test-db';
 
@@ -39,25 +40,8 @@ const userRow = async (email: string) => {
 
 const fresh = { query: { disableCookieCache: true } } as const;
 
-async function enrol(email: string) {
-  await signUpAndVerify(auth, transport, email);
-  const device = await signIn(auth, email);
-  const enabled = await auth.api.enableTwoFactor({
-    body: { method: 'totp', password: TEST_PASSWORD },
-    headers: device.headers,
-  });
-  if (enabled.method !== 'totp') {
-    throw new Error('Expected TOTP setup response');
-  }
-  const secret = new URL(enabled.totpURI).searchParams.get('secret');
-  if (!secret) {
-    throw new Error('Expected TOTP setup response to include a secret');
-  }
-  await auth.api.verifyTOTP({
-    body: { code: authenticator.generate(secret) },
-    headers: device.headers,
-  });
-  return { backupCodes: enabled.backupCodes, secret };
+function enrol(email: string) {
+  return enrolTotp(auth, transport, email);
 }
 
 async function passwordSignIn(email: string) {
