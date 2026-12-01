@@ -29,6 +29,8 @@
   --color-destructive: var(--destructive);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning: var(--warning);
   --color-muted-foreground: var(--muted-foreground);
   --color-muted: var(--muted);
   --color-secondary-foreground: var(--secondary-foreground);
@@ -68,6 +70,8 @@
   ); /* derived: slate-500; brand Muted #94A3B8 is 2.6:1 on white (fails AA) */
   --accent: oklch(0.958 0.02 279.9); /* derived: primary tint */
   --accent-foreground: oklch(0.511 0.231 277.7);
+  --warning: oklch(0.92 0.15 95);
+  --warning-foreground: oklch(0.25 0.05 70);
   --destructive: oklch(0.577 0.245 27.325);
   --border: oklch(0.928 0.006 264.5);
   --input: oklch(0.928 0.006 264.5);
@@ -104,6 +108,8 @@
   --muted-foreground: oklch(0.711 0.035 256.8);
   --accent: oklch(0.279 0.037 260);
   --accent-foreground: oklch(0.984 0.003 247.9);
+  --warning: oklch(0.36 0.08 75);
+  --warning-foreground: oklch(0.95 0.06 95);
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);

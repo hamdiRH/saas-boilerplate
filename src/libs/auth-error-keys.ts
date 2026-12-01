@@ -12,6 +12,7 @@ const KEYS: Record<string, string> = {
   USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: 'auth.errors.userExists',
   AUTH_CANCELLED: 'auth.errors.passkeyCancelled',
   BANNED_USER: 'auth.errors.banned',
+  BLOCKED_WHILE_IMPERSONATING: 'admin.user.blockedWhileImpersonating',
   INVALID_CODE: 'auth.errors.invalidCode',
   INVALID_BACKUP_CODE: 'auth.errors.invalidCode',
   INVALID_TWO_FACTOR_COOKIE: 'auth.errors.twoFactorExpired',

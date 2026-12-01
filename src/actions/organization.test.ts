@@ -5,12 +5,14 @@ import { AuthorizationError, ReauthRequiredError } from '@/libs/errors';
 import { deleteOrganization } from './organization';
 
 const {
+  audit,
   deleteOrganizationApi,
   getSessionOrThrow,
   headers,
   requireFreshSession,
   requirePermission,
 } = vi.hoisted(() => ({
+  audit: vi.fn(),
   deleteOrganizationApi: vi.fn(),
   getSessionOrThrow: vi.fn(),
   headers: vi.fn(),
@@ -25,6 +27,7 @@ vi.mock('@/data/authz', () => ({
   withOrgPermission: () => () => Promise.resolve({}),
 }));
 vi.mock('@/data/session', () => ({ getSessionOrThrow, requireFreshSession }));
+vi.mock('@/data/audit', () => ({ audit }));
 vi.mock('@/libs/auth', () => ({
   auth: { api: { deleteOrganization: deleteOrganizationApi } },
 }));
@@ -34,6 +37,7 @@ describe('deleteOrganization', () => {
     vi.clearAllMocks();
     getSessionOrThrow.mockResolvedValue({});
     requireFreshSession.mockResolvedValue({});
+    audit.mockResolvedValue(undefined);
     headers.mockResolvedValue(new Headers());
     requirePermission.mockResolvedValue({
       org: { id: 'org-id', name: 'Acme Inc.', slug: 'acme' },
@@ -82,5 +86,13 @@ describe('deleteOrganization', () => {
       body: { organizationId: 'org-id' },
       headers: expect.any(Headers),
     });
+    expect(audit).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({
+        action: 'org.delete',
+        organizationId: 'org-id',
+        targetId: 'org-id',
+      }),
+    );
   });
 });

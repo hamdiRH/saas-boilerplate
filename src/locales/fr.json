@@ -254,6 +254,7 @@
       "roleUser": "Utilisateur",
       "roleAdmin": "Administrateur",
       "protectedTarget": "Le bannissement et la révocation des sessions sont indisponibles pour votre compte et les autres administrateurs.",
+      "blockedWhileImpersonating": "Indisponible pendant une usurpation.",
       "twoFactor": "Authentification à deux facteurs activée",
       "sessions": "Sessions ({count})",
       "noSessions": "Aucune session active.",
@@ -261,7 +262,8 @@
     },
     "banner": {
       "text": "Vous usurpez l'identité de {name} ({email}).",
-      "stop": "Arrêter l'usurpation"
+      "stop": "Arrêter l'usurpation",
+      "stopFailed": "Impossible d'arrêter l'usurpation. Veuillez réessayer."
     }
   },
   "org": {

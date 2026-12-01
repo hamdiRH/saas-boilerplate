@@ -249,6 +249,7 @@
       "roleUser": "User",
       "roleAdmin": "Admin",
       "protectedTarget": "Ban and session controls are unavailable for your own account and other administrators.",
+      "blockedWhileImpersonating": "Not available while impersonating.",
       "twoFactor": "Two-factor authentication enabled",
       "sessions": "Sessions ({count})",
       "noSessions": "No active sessions.",
@@ -256,7 +257,8 @@
     },
     "banner": {
       "text": "You are impersonating {name} ({email}).",
-      "stop": "Stop impersonating"
+      "stop": "Stop impersonating",
+      "stopFailed": "Could not stop impersonating. Please try again."
     }
   },
   "org": {

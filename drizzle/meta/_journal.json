@@ -85,6 +85,20 @@
       "when": 1796152955963,
       "tag": "0011_legal_the_watchers",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796154357421,
+      "tag": "0012_sloppy_sway",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796154365757,
+      "tag": "0013_audit_log_append_only",
+      "breakpoints": true
     }
   ]
 }

@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { passkey } from '@better-auth/passkey';
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
-import { APIError } from 'better-auth/api';
+import { APIError, createAuthMiddleware, getSessionFromCtx } from 'better-auth/api';
 import { nextCookies } from 'better-auth/next-js';
 import { admin, magicLink, organization, twoFactor } from 'better-auth/plugins';
 
@@ -34,6 +34,7 @@ import {
   incompleteProviders,
 } from '@/libs/auth-providers';
 import { Env } from '@/libs/env';
+import { isBlockedWhileImpersonating } from '@/libs/impersonation-guard';
 import { ac, roles } from '@/libs/permissions';
 import { runInBackground } from '@/utils/background';
 
@@ -113,6 +114,20 @@ export function createAuth(database: DbLike) {
         runInBackground(() => sendVerificationEmail({ request, url, user }));
         return Promise.resolve();
       },
+    },
+    hooks: {
+      before: createAuthMiddleware(async (ctx) => {
+        if (!isBlockedWhileImpersonating(ctx.path)) {
+          return;
+        }
+        const current = await getSessionFromCtx(ctx);
+        if (current?.session.impersonatedBy) {
+          throw new APIError('FORBIDDEN', {
+            code: 'BLOCKED_WHILE_IMPERSONATING',
+            message: 'This action is not available while impersonating a user.',
+          });
+        }
+      }),
     },
 
     // Required so cookies set inside Server Actions reach the browser

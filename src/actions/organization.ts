@@ -3,6 +3,7 @@
 import { headers } from 'next/headers';
 import { z } from 'zod';
 
+import { audit } from '@/data/audit';
 import { getOrgMembershipOrThrow, requirePermission, withOrgPermission } from '@/data/authz';
 import { getMembers } from '@/data/organizations';
 import { getSessionOrThrow, requireFreshSession } from '@/data/session';
@@ -20,7 +21,7 @@ const deleteOrganizationSchema = z.object({
 const handleDeleteOrganization = createAction(
   deleteOrganizationSchema,
   async ({ confirm, orgSlug }) => {
-    await requireFreshSession();
+    const currentSession = await requireFreshSession();
     const { org } = await requirePermission(orgSlug, { organization: ['delete'] });
 
     if (confirm.trim() !== org.name) {
@@ -36,6 +37,13 @@ const handleDeleteOrganization = createAction(
       throw mapAuthApiError(error);
     }
 
+    await audit(currentSession, {
+      action: 'org.delete',
+      organizationId: org.id,
+      targetType: 'organization',
+      targetId: org.id,
+      metadata: { name: org.name },
+    });
     return { deleted: true as const };
   },
   { guard: getSessionOrThrow },
@@ -151,7 +159,7 @@ const transferSchema = z.object({ orgSlug: z.string().min(1), memberId: z.string
 const handleTransfer = createAction(
   transferSchema,
   async (input) => {
-    await requireFreshSession();
+    const currentSession = await requireFreshSession();
     const { org, member: actor } = await getOrgMembershipOrThrow(input.orgSlug);
     if (!hasRole(actor.role, 'owner')) {
       throw new AuthorizationError({ messageKey: 'org.errors.notAllowed' });
@@ -175,6 +183,12 @@ const handleTransfer = createAction(
     } catch (error) {
       throw mapAuthApiError(error);
     }
+    await audit(currentSession, {
+      action: 'org.ownership_transfer',
+      organizationId: org.id,
+      targetType: 'member',
+      targetId: target.memberId,
+    });
     return { transferred: true as const };
   },
   { guard: getSessionOrThrow },

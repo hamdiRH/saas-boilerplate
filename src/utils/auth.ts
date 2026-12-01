@@ -24,10 +24,18 @@ export function tokenFromLink(link: string): string {
 
 /** Turns Set-Cookie headers of a response into a Cookie header for the next call. */
 export function cookieHeaderFrom(response: Response): Headers {
-  const cookie = response.headers
-    .getSetCookie()
-    .map((value) => value.split(';')[0])
-    .join('; ');
+  const cookies = new Map<string, string>();
+  for (const value of response.headers.getSetCookie()) {
+    const [cookie] = value.split(';');
+    if (!cookie) {
+      continue;
+    }
+    const separator = cookie.indexOf('=');
+    if (separator > 0) {
+      cookies.set(cookie.slice(0, separator), cookie);
+    }
+  }
+  const cookie = [...cookies.values()].join('; ');
   return new Headers({ cookie });
 }
 
