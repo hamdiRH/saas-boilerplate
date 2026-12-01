@@ -262,7 +262,10 @@
       "slugHint": "Used in the address: /dashboard/{slug}",
       "slugAvailable": "Available",
       "slugTaken": "This URL name is already taken.",
-      "submit": "Create organization"
+      "slugCheckFailed": "Could not check this URL name. It will be validated when you submit.",
+      "submit": "Create organization",
+      "created": "Organization created.",
+      "activeFailed": "Organization created, but could not be activated. It is still accessible."
     },
     "onboarding": {
       "invitationsTitle": "You have pending invitations",

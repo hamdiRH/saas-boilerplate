@@ -56,6 +56,20 @@ export async function createPersonalOrganization(
   });
 }
 
+export function listUserOrganizations(database: DbLike, userId: string) {
+  return database
+    .select({
+      id: organization.id,
+      name: organization.name,
+      slug: organization.slug,
+      role: member.role,
+    })
+    .from(member)
+    .innerJoin(organization, eq(member.organizationId, organization.id))
+    .where(eq(member.userId, userId))
+    .orderBy(organization.name);
+}
+
 export async function findBlockingOrganizations(
   database: DbLike,
   userId: string,

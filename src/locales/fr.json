@@ -267,7 +267,10 @@
       "slugHint": "Utilisé dans l'adresse : /dashboard/{slug}",
       "slugAvailable": "Disponible",
       "slugTaken": "Ce nom d'URL est déjà pris.",
-      "submit": "Créer l'organisation"
+      "slugCheckFailed": "Impossible de vérifier ce nom d'URL. Il sera validé lors de l'envoi.",
+      "submit": "Créer l'organisation",
+      "created": "Organisation créée.",
+      "activeFailed": "Organisation créée, mais impossible de l'activer. Elle reste accessible."
     },
     "onboarding": {
       "invitationsTitle": "Vous avez des invitations en attente",
