@@ -12,6 +12,9 @@ export default defineConfig({
       'server-only': path.resolve(import.meta.dirname, 'tests/stubs/server-only.ts'),
     },
   },
+  optimizeDeps: {
+    include: ['better-auth/plugins/access'],
+  },
   test: {
     coverage: {
       exclude: [

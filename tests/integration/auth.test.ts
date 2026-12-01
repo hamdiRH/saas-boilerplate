@@ -1,6 +1,7 @@
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { createOrganizationWithOwner } from '@/data/org-queries';
 import { member, organization, session, user } from '@/db/schema';
 import { createAuth } from '@/libs/auth';
 import { setEmailTransport } from '@/libs/email';
@@ -142,5 +143,49 @@ describe('password reset', () => {
       body: { email: nextEmail(), redirectTo: '/reset-password' },
     });
     expect(transport.outbox).toHaveLength(0);
+  });
+});
+
+describe('organization access control', () => {
+  it('rejects invitation creation by an organization member', async () => {
+    const ownerEmail = nextEmail();
+    const memberEmail = nextEmail();
+    await signUpAndVerify(auth, transport, ownerEmail);
+    await signUpAndVerify(auth, transport, memberEmail);
+
+    const [owner] = await db.select().from(user).where(eq(user.email, ownerEmail));
+    const [plainMember] = await db.select().from(user).where(eq(user.email, memberEmail));
+    if (!owner || !plainMember) {
+      throw new Error('Sign-up should have created both organization members');
+    }
+
+    const org = await createOrganizationWithOwner(db, {
+      name: 'Permission test',
+      slug: `permission-${Date.now()}`,
+      ownerId: owner.id,
+    });
+    await db.insert(member).values({
+      id: crypto.randomUUID(),
+      organizationId: org.id,
+      userId: plainMember.id,
+      role: 'member',
+    });
+
+    const device = await signIn(auth, memberEmail);
+    const headers = new Headers(device.headers);
+    headers.set('content-type', 'application/json');
+    const response = await auth.handler(
+      new Request('http://localhost/api/auth/organization/invite-member', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          email: nextEmail(),
+          organizationId: org.id,
+          role: 'member',
+        }),
+      }),
+    );
+
+    expect(response.status).toBe(403);
   });
 });
