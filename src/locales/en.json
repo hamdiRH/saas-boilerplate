@@ -315,6 +315,7 @@
       "name": "Name",
       "role": "Role",
       "joined": "Joined",
+      "actions": "Actions",
       "you": "You",
       "remove": "Remove",
       "removed": "Member removed.",

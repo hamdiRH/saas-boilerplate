@@ -16,6 +16,7 @@ import {
   findMembership,
   findBlockingOrganizations,
   listInvitationsForEmail,
+  listMembers,
   listPendingInvitations,
   listUserOrganizations,
   uniqueSlug,
@@ -107,6 +108,38 @@ describe('personal organizations', () => {
     expect(membership?.member.role).toBe('owner');
     expect(await findMembership(db, eve.id, org.slug)).toBeUndefined();
     expect(await findMembership(db, ada.id, 'does-not-exist')).toBeUndefined();
+  });
+
+  it('lists member details scoped to one organization', async () => {
+    const owner = await newUser();
+    const teammate = await newUser();
+    const stranger = await newUser();
+    const org = await createPersonalOrganization(db, {
+      id: owner.id,
+      name: 'Members Co',
+      email: owner.email,
+    });
+    await db
+      .insert(member)
+      .values({ id: randomUUID(), organizationId: org.id, userId: teammate.id, role: 'member' });
+    await createPersonalOrganization(db, {
+      id: stranger.id,
+      name: 'Private Co',
+      email: stranger.email,
+    });
+
+    const members = await listMembers(db, org.id);
+
+    expect(members).toHaveLength(2);
+    expect(members.map((item) => item.email)).toContain(owner.email);
+    expect(members.map((item) => item.email)).toContain(teammate.email);
+    expect(members.map((item) => item.email)).not.toContain(stranger.email);
+    expect(members[0]).toMatchObject({
+      memberId: expect.any(String),
+      userId: expect.any(String),
+      role: expect.any(String),
+      joinedAt: expect.any(Date),
+    });
   });
 
   it('lists pending and unexpired email invitations and loads invitation details', async () => {

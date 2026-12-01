@@ -320,6 +320,7 @@
       "name": "Nom",
       "role": "Rôle",
       "joined": "Arrivée",
+      "actions": "Actions",
       "you": "Vous",
       "remove": "Retirer",
       "removed": "Membre retiré.",

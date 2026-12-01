@@ -4,6 +4,7 @@ import { db } from '@/db/client';
 import {
   findInvitationDetails,
   listInvitationsForEmail,
+  listMembers,
   listPendingInvitations,
   listUserOrganizations,
 } from './org-queries';
@@ -21,6 +22,10 @@ export async function listMyInvitations() {
 
 export function getPendingInvitations(organizationId: string) {
   return listPendingInvitations(db, organizationId);
+}
+
+export function getMembers(organizationId: string) {
+  return listMembers(db, organizationId);
 }
 
 export function getInvitationDetails(invitationId: string) {

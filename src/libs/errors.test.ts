@@ -48,4 +48,10 @@ describe('AppError hierarchy', () => {
     const error = new ValidationError({ fieldErrors: { email: ['validation.email'] } });
     expect(error.fieldErrors?.email).toEqual(['validation.email']);
   });
+
+  it('lets a call site choose a more specific conflict message key', () => {
+    expect(new ConflictError({ messageKey: 'org.errors.lastOwner' }).messageKey).toBe(
+      'org.errors.lastOwner',
+    );
+  });
 });
