@@ -47,6 +47,14 @@ describe('requireSession (no proxy involved)', () => {
     await expect(requireSession()).rejects.toThrow('REDIRECT');
   });
 
+  it('rejects sessions of banned users', async () => {
+    getSessionMock.mockResolvedValue({
+      ...verified,
+      user: { ...verified.user, banned: true },
+    });
+    await expect(requireSession()).rejects.toThrow('REDIRECT');
+  });
+
   it('returns the session when valid', async () => {
     getSessionMock.mockResolvedValue(verified);
     await expect(requireSession()).resolves.toMatchObject({ user: { id: 'u1' } });
@@ -69,6 +77,14 @@ describe('requireGuest', () => {
 describe('getSessionOrThrow / withAuth', () => {
   it('throws AuthenticationError without a session', async () => {
     getSessionMock.mockResolvedValue(null);
+    await expect(getSessionOrThrow()).rejects.toBeInstanceOf(AuthenticationError);
+  });
+
+  it('throws AuthenticationError for banned users', async () => {
+    getSessionMock.mockResolvedValue({
+      ...verified,
+      user: { ...verified.user, banned: true },
+    });
     await expect(getSessionOrThrow()).rejects.toBeInstanceOf(AuthenticationError);
   });
 

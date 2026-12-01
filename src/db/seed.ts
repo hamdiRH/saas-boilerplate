@@ -16,6 +16,7 @@ export const DEMO_USER = {
 } as const;
 
 const PEOPLE = {
+  admin: { email: 'admin@example.com', name: 'Ada Admin', role: 'admin' },
   demo: { email: DEMO_USER.email, name: DEMO_USER.name },
   teammate: { email: 'teammate@example.com', name: 'Taylor Teammate' },
   other: { email: 'other@example.com', name: 'Olivia Other' },
@@ -25,7 +26,11 @@ interface SeedOptions {
   hashPassword: (password: string) => Promise<string>;
 }
 
-async function ensureUser(database: DbLike, hash: string, person: { email: string; name: string }) {
+async function ensureUser(
+  database: DbLike,
+  hash: string,
+  person: { email: string; name: string; role?: string },
+) {
   const [existing] = await database
     .select({ id: user.id })
     .from(user)
@@ -38,7 +43,10 @@ async function ensureUser(database: DbLike, hash: string, person: { email: strin
       emailVerified: true,
       id,
       name: person.name,
+      role: person.role ?? 'user',
     });
+  } else if (person.role) {
+    await database.update(user).set({ role: person.role }).where(eq(user.id, id));
   }
 
   const [credential] = await database
@@ -67,6 +75,7 @@ async function ensureOrg(database: DbLike, slug: string, name: string, ownerId: 
 /** Idempotent: safe to run any number of times. */
 export async function seed(database: DbLike, { hashPassword }: SeedOptions) {
   const hash = await hashPassword(DEMO_PASSWORD);
+  await ensureUser(database, hash, PEOPLE.admin);
   const demoId = await ensureUser(database, hash, PEOPLE.demo);
   const teammateId = await ensureUser(database, hash, PEOPLE.teammate);
   const otherId = await ensureUser(database, hash, PEOPLE.other);

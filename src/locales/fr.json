@@ -107,6 +107,7 @@
       "requestNew": "Demander un nouveau lien"
     },
     "userMenu": {
+      "admin": "Administration",
       "menuLabel": "Menu du compte",
       "signOut": "Se déconnecter",
       "signedInAs": "Connecté en tant que"
@@ -125,7 +126,8 @@
       "invalidCode": "Ce code n'est pas valide. Vérifiez-le et réessayez.",
       "twoFactorExpired": "Votre session de connexion a expiré. Veuillez vous reconnecter.",
       "passkeyFailed": "Impossible d'utiliser votre clé d'accès. Réessayez ou utilisez une autre méthode.",
-      "passkeyCancelled": "Demande de clé d'accès annulée."
+      "passkeyCancelled": "Demande de clé d'accès annulée.",
+      "banned": "Ce compte a été suspendu. Contactez le support si vous pensez à une erreur."
     },
     "magicLink": {
       "title": "Connexion par lien e-mail",
@@ -216,6 +218,11 @@
       "title": "Utilisateurs",
       "description": "Recherchez et gérez tous les comptes de la plateforme.",
       "searchPlaceholder": "Rechercher par e-mail ou nom",
+      "search": "Rechercher",
+      "pagination": "Pages des utilisateurs",
+      "actions": "Actions",
+      "roleUser": "Utilisateur",
+      "roleAdmin": "Administrateur",
       "name": "Nom",
       "email": "E-mail",
       "role": "Rôle",
@@ -243,7 +250,14 @@
       "platformRole": "Rôle plateforme",
       "saveRole": "Enregistrer le rôle",
       "roleSaved": "Rôle mis à jour.",
-      "mfaRequired": "Activez l'authentification à deux facteurs pour utiliser la console d'administration."
+      "mfaRequired": "Activez l'authentification à deux facteurs pour utiliser la console d'administration.",
+      "roleUser": "Utilisateur",
+      "roleAdmin": "Administrateur",
+      "protectedTarget": "Le bannissement et la révocation des sessions sont indisponibles pour votre compte et les autres administrateurs.",
+      "twoFactor": "Authentification à deux facteurs activée",
+      "sessions": "Sessions ({count})",
+      "noSessions": "Aucune session active.",
+      "impersonated": "usurpée"
     },
     "banner": {
       "text": "Vous usurpez l'identité de {name} ({email}).",

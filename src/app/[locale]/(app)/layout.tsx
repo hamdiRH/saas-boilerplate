@@ -33,7 +33,10 @@ async function AuthenticatedAppLayout({ children }: { children: ReactNode }) {
           />
           <div className="ms-auto flex items-center gap-2">
             <ThemeToggle />
-            <UserMenu user={{ email: user.email, name: user.name }} />
+            <UserMenu
+              isAdmin={user.role === 'admin'}
+              user={{ email: user.email, name: user.name }}
+            />
           </div>
         </header>
         <main id="main" className="flex-1 p-6">

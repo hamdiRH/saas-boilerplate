@@ -102,6 +102,7 @@
       "requestNew": "Request a new link"
     },
     "userMenu": {
+      "admin": "Admin",
       "menuLabel": "Account menu",
       "signOut": "Sign out",
       "signedInAs": "Signed in as"
@@ -120,7 +121,8 @@
       "invalidCode": "That code is not valid. Check it and try again.",
       "twoFactorExpired": "Your sign-in session expired. Please sign in again.",
       "passkeyFailed": "We couldn't use your passkey. Try again or use another method.",
-      "passkeyCancelled": "Passkey request cancelled."
+      "passkeyCancelled": "Passkey request cancelled.",
+      "banned": "This account has been suspended. Contact support if you think this is a mistake."
     },
     "magicLink": {
       "title": "Sign in with an email link",
@@ -211,6 +213,11 @@
       "title": "Users",
       "description": "Search and manage every account on the platform.",
       "searchPlaceholder": "Search by email or name",
+      "search": "Search",
+      "pagination": "User pages",
+      "actions": "Actions",
+      "roleUser": "User",
+      "roleAdmin": "Admin",
       "name": "Name",
       "email": "Email",
       "role": "Role",
@@ -238,7 +245,14 @@
       "platformRole": "Platform role",
       "saveRole": "Save role",
       "roleSaved": "Role updated.",
-      "mfaRequired": "Enable two-factor authentication to use the admin console."
+      "mfaRequired": "Enable two-factor authentication to use the admin console.",
+      "roleUser": "User",
+      "roleAdmin": "Admin",
+      "protectedTarget": "Ban and session controls are unavailable for your own account and other administrators.",
+      "twoFactor": "Two-factor authentication enabled",
+      "sessions": "Sessions ({count})",
+      "noSessions": "No active sessions.",
+      "impersonated": "impersonated"
     },
     "banner": {
       "text": "You are impersonating {name} ({email}).",

@@ -1,0 +1,140 @@
+import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { notFound } from 'next/navigation';
+import { Suspense } from 'react';
+import { z } from 'zod';
+
+import { PageHeader } from '@/components/layout/page-header';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { requireAdmin } from '@/data/admin';
+import { adminSearchUsers } from '@/data/admin-pages';
+import { Link } from '@/i18n/navigation';
+
+const PAGE_SIZE = 20;
+const searchParamsSchema = z.object({
+  q: z.string().trim().max(200).optional(),
+  page: z
+    .string()
+    .regex(/^\d{1,5}$/u)
+    .optional(),
+});
+
+interface AdminUsersPageProps {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<{ q?: string; page?: string }>;
+}
+
+async function AdminUsersContent({ params, searchParams }: AdminUsersPageProps) {
+  const { locale } = await params;
+  setRequestLocale(locale as 'en' | 'fr');
+  await requireAdmin();
+
+  const parsedSearchParams = searchParamsSchema.safeParse(await searchParams);
+  if (!parsedSearchParams.success) {
+    notFound();
+  }
+  const { q: rawQuery, page: rawPage } = parsedSearchParams.data;
+  const query = rawQuery || undefined;
+  const page = Math.max(1, Number(rawPage ?? '1'));
+  const { items, total } = await adminSearchUsers({
+    search: query,
+    page,
+    pageSize: PAGE_SIZE,
+  });
+  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const t = await getTranslations('admin.users');
+
+  const href = (target: number) =>
+    `/admin/users?${new URLSearchParams({
+      ...(query ? { q: query } : {}),
+      page: String(target),
+    })}`;
+
+  return (
+    <div className="space-y-6">
+      <PageHeader title={t('title')} description={t('description')} />
+
+      <search>
+        <form className="flex gap-2">
+          <Input
+            name="q"
+            defaultValue={query}
+            maxLength={200}
+            placeholder={t('searchPlaceholder')}
+            aria-label={t('searchPlaceholder')}
+          />
+          <Button type="submit" variant="outline">
+            {t('search')}
+          </Button>
+        </form>
+      </search>
+
+      {items.length === 0 ? (
+        <p className="text-muted-foreground text-sm">{t('noResults')}</p>
+      ) : (
+        <div className="overflow-x-auto rounded-md border">
+          <table className="w-full text-sm">
+            <thead className="bg-muted/50">
+              <tr>
+                <th className="p-3 text-start font-medium">{t('name')}</th>
+                <th className="p-3 text-start font-medium">{t('role')}</th>
+                <th className="p-3 text-start font-medium">{t('status')}</th>
+                <th className="p-3" aria-label={t('actions')} />
+              </tr>
+            </thead>
+            <tbody className="divide-y">
+              {items.map((row) => (
+                <tr key={row.id}>
+                  <td className="p-3">
+                    <p className="font-medium">{row.name || row.email}</p>
+                    <p className="text-muted-foreground text-xs">{row.email}</p>
+                  </td>
+                  <td className="p-3">{row.role === 'admin' ? t('roleAdmin') : t('roleUser')}</td>
+                  <td className="p-3">
+                    <Badge variant={row.banned ? 'destructive' : 'secondary'}>
+                      {row.banned ? t('banned') : t('active')}
+                    </Badge>
+                  </td>
+                  <td className="p-3 text-end">
+                    <Button
+                      render={<Link href={`/admin/users/${row.id}`} />}
+                      size="sm"
+                      variant="outline"
+                    >
+                      {t('view')}
+                    </Button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <nav className="flex items-center justify-between text-sm" aria-label={t('pagination')}>
+        <span>{t('page', { page, pages })}</span>
+        <div className="flex gap-2">
+          {page > 1 ? (
+            <Button render={<Link href={href(page - 1)} />} size="sm" variant="outline">
+              {t('previous')}
+            </Button>
+          ) : null}
+          {page < pages ? (
+            <Button render={<Link href={href(page + 1)} />} size="sm" variant="outline">
+              {t('next')}
+            </Button>
+          ) : null}
+        </div>
+      </nav>
+    </div>
+  );
+}
+
+export default function AdminUsersPage(props: AdminUsersPageProps) {
+  return (
+    <Suspense fallback={null}>
+      <AdminUsersContent {...props} />
+    </Suspense>
+  );
+}
