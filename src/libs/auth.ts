@@ -34,6 +34,7 @@ import {
   incompleteProviders,
 } from '@/libs/auth-providers';
 import { Env } from '@/libs/env';
+import { ac, roles } from '@/libs/permissions';
 import { runInBackground } from '@/utils/background';
 
 import { SESSION_FRESH_SECONDS } from './auth-constants';
@@ -136,6 +137,8 @@ export function createAuth(database: DbLike) {
         organizationLimit: Env.ORG_CREATION_LIMIT_PER_USER,
         creatorRole: 'owner',
         invitationExpiresIn: 60 * 60 * 24 * Env.INVITATION_EXPIRES_DAYS,
+        ac,
+        roles,
         sendInvitationEmail: (data, request) => {
           const url = new URL(
             `/accept-invitation/${encodeURIComponent(data.id)}`,
