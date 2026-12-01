@@ -10,6 +10,7 @@ import {
 } from './organization';
 
 const {
+  audit,
   findMembership,
   getMembers,
   getSessionOrThrow,
@@ -19,6 +20,7 @@ const {
   requireFreshSession,
   updateMemberRoleApi,
 } = vi.hoisted(() => ({
+  audit: vi.fn(),
   findMembership: vi.fn(),
   getMembers: vi.fn(),
   getSessionOrThrow: vi.fn(),
@@ -44,6 +46,7 @@ vi.mock('@/i18n/navigation', () => ({
 }));
 vi.mock('next-intl/server', () => ({ getLocale: () => Promise.resolve('en') }));
 vi.mock('@/data/organizations', () => ({ getMembers }));
+vi.mock('@/data/audit', () => ({ audit }));
 vi.mock('@/data/session', () => ({ getSessionOrThrow, requireFreshSession }));
 vi.mock('@/libs/auth', () => ({
   auth: {
@@ -93,6 +96,7 @@ beforeEach(() => {
   setMembers();
   headers.mockResolvedValue(new Headers());
   requireFreshSession.mockResolvedValue({});
+  audit.mockResolvedValue(undefined);
   updateMemberRoleApi.mockResolvedValue({ success: true });
   removeMemberApi.mockResolvedValue({ success: true });
   leaveOrganizationApi.mockResolvedValue({ success: true });
@@ -185,6 +189,14 @@ describe('member management actions', () => {
       body: { memberId: 'actor-member-id', organizationId: 'org-id', role: 'admin' },
       headers: expect.any(Headers),
     });
+    expect(audit).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({
+        action: 'org.ownership_transfer',
+        organizationId: 'org-id',
+        targetId: 'target-member-id',
+      }),
+    );
   });
 
   it('requires a fresh session before ownership transfer', async () => {

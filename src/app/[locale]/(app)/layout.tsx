@@ -2,6 +2,7 @@ import { getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { Suspense } from 'react';
 
+import { ImpersonationBanner } from '@/components/admin/impersonation-banner';
 import { MobileNav } from '@/components/layout/mobile-nav';
 import { ThemeToggle } from '@/components/layout/theme-toggle';
 import { UserMenu } from '@/components/layout/user-menu';
@@ -19,31 +20,34 @@ async function AuthenticatedAppLayout({ children }: { children: ReactNode }) {
   const [organizations, t] = await Promise.all([listMyOrganizations(), getTranslations()]);
 
   return (
-    <div className="flex min-h-screen">
-      <aside className="hidden w-60 shrink-0 border-e p-4 md:block">
-        <p className="mb-6 font-semibold">{t('common.appName')}</p>
-        <AppNav />
-      </aside>
+    <>
+      <ImpersonationBanner />
+      <div className="flex min-h-screen">
+        <aside className="hidden w-60 shrink-0 border-e p-4 md:block">
+          <p className="mb-6 font-semibold">{t('common.appName')}</p>
+          <AppNav />
+        </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 items-center gap-2 border-b px-4">
-          <MobileNav />
-          <OrgSwitcher
-            organizations={organizations.map(({ id, name, slug }) => ({ id, name, slug }))}
-          />
-          <div className="ms-auto flex items-center gap-2">
-            <ThemeToggle />
-            <UserMenu
-              isAdmin={user.role === 'admin'}
-              user={{ email: user.email, name: user.name }}
+        <div className="flex min-w-0 flex-1 flex-col">
+          <header className="flex h-14 items-center gap-2 border-b px-4">
+            <MobileNav />
+            <OrgSwitcher
+              organizations={organizations.map(({ id, name, slug }) => ({ id, name, slug }))}
             />
-          </div>
-        </header>
-        <main id="main" className="flex-1 p-6">
-          {children}
-        </main>
+            <div className="ms-auto flex items-center gap-2">
+              <ThemeToggle />
+              <UserMenu
+                isAdmin={user.role === 'admin'}
+                user={{ email: user.email, name: user.name }}
+              />
+            </div>
+          </header>
+          <main id="main" className="flex-1 p-6">
+            {children}
+          </main>
+        </div>
       </div>
-    </div>
+    </>
   );
 }
 

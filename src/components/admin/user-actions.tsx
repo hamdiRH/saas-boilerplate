@@ -5,6 +5,7 @@ import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
 import { banUser, revokeUserSessions, setUserRole, unbanUser } from '@/actions/admin';
+import { ImpersonateButton } from '@/components/admin/impersonate-button';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -92,6 +93,7 @@ export function UserActions({ userId, banned, role, isSelf, isAdmin }: Props) {
           >
             {t('revoke')}
           </Button>
+          <ImpersonateButton userId={userId} />
         </div>
       )}
 
