@@ -3,7 +3,7 @@ import { eq } from 'drizzle-orm';
 import { user } from '@/db/schema';
 import type { DbLike } from '@/db/types';
 
-export type MagicLinkDecision = 'send' | 'skip-unknown-user';
+export type MagicLinkDecision = 'send' | 'skip-unknown-user' | 'skip-mfa-user';
 
 /**
  * Decides whether an email actually gets sent. The HTTP response is identical either way;
@@ -14,12 +14,16 @@ export async function decideMagicLink(
   { email, allowSignUp }: { email: string; allowSignUp: boolean },
 ): Promise<MagicLinkDecision> {
   const [existing] = await database
-    .select({ id: user.id })
+    .select({ id: user.id, twoFactorEnabled: user.twoFactorEnabled })
     .from(user)
     .where(eq(user.email, email.toLowerCase()));
 
-  if (!existing && !allowSignUp) {
-    return 'skip-unknown-user';
+  if (!existing) {
+    return allowSignUp ? 'send' : 'skip-unknown-user';
+  }
+  // never bypass the second factor
+  if (existing.twoFactorEnabled) {
+    return 'skip-mfa-user';
   }
   return 'send';
 }

@@ -27,6 +27,24 @@ describe('redactValue', () => {
     expect(redactValue(error)).toBe(error);
     expect(redactValue(42)).toBe(42);
   });
+
+  it('masks second-factor and key material', () => {
+    expect(
+      redactValue({
+        otp: '123456',
+        totpSecret: 'ABC',
+        backupCodes: ['a'],
+        privateKey: 'k',
+        code: 'NOT_FOUND',
+      }),
+    ).toEqual({
+      otp: REDACTED,
+      totpSecret: REDACTED,
+      backupCodes: REDACTED,
+      privateKey: REDACTED,
+      code: 'NOT_FOUND',
+    });
+  });
 });
 
 describe('withRedaction', () => {

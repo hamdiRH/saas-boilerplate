@@ -8,6 +8,7 @@ import { setEmailTransport } from '@/libs/email';
 import { MemoryTransport } from '@/libs/email/memory-transport';
 import { firstLink, tokenFromLink } from '@/utils/auth';
 
+import { enrolTotp } from '../utils/auth';
 import { createTestDb } from '../utils/test-db';
 import type { TestDb } from '../utils/test-db';
 
@@ -48,6 +49,22 @@ describe('decideMagicLink', () => {
       'skip-unknown-user',
     );
     expect(await decideMagicLink(db, { email: 'new@example.com', allowSignUp: true })).toBe('send');
+  });
+
+  it('never sends a magic link to an account protected by two-factor', async () => {
+    const email = nextEmail();
+    await enrolTotp(auth, transport, email);
+    transport.clear();
+
+    expect(await decideMagicLink(db, { email, allowSignUp: true })).toBe('skip-mfa-user');
+
+    await auth.api.signInMagicLink({
+      body: { email, callbackURL: '/dashboard' },
+      headers: new Headers(),
+    });
+    await vi.waitFor(() => {
+      expect(transport.outbox).toHaveLength(0);
+    });
   });
 });
 
