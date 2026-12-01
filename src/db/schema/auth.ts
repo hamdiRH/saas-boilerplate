@@ -18,6 +18,10 @@ export const user = pgTable('user', {
   id: text('id').primaryKey(),
   image: text('image'),
   name: text('name').notNull(),
+  role: text('role').default('user'),
+  banned: boolean('banned').default(false),
+  banReason: text('ban_reason'),
+  banExpires: tz('ban_expires'),
   twoFactorEnabled: boolean('two_factor_enabled').default(false),
   updatedAt: tz('updated_at').notNull().defaultNow(),
 });
@@ -29,6 +33,7 @@ export const session = pgTable(
     expiresAt: tz('expires_at').notNull(),
     id: text('id').primaryKey(),
     activeOrganizationId: text('active_organization_id'),
+    impersonatedBy: text('impersonated_by'),
     ipAddress: text('ip_address'),
     token: text('token').notNull().unique(),
     updatedAt: tz('updated_at').notNull().defaultNow(),

@@ -78,6 +78,13 @@
       "when": 1796147795512,
       "tag": "0010_sparkling_dorian_gray",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796152955963,
+      "tag": "0011_legal_the_watchers",
+      "breakpoints": true
     }
   ]
 }

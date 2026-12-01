@@ -22,7 +22,7 @@ it('is idempotent, stores hashed passwords, and creates isolated tenant data', a
   await seed(db, { hashPassword });
   await seed(db, { hashPassword });
 
-  expect(await db.select().from(user)).toHaveLength(3);
+  expect(await db.select().from(user)).toHaveLength(4);
   expect(await db.select().from(organization)).toHaveLength(2);
   expect(await db.select().from(member)).toHaveLength(3);
   expect(await db.select().from(project)).toHaveLength(5);
@@ -40,7 +40,7 @@ it('is idempotent, stores hashed passwords, and creates isolated tenant data', a
   ).toHaveLength(2);
 
   const accounts = await db.select().from(account);
-  expect(accounts).toHaveLength(3);
+  expect(accounts).toHaveLength(4);
   for (const row of accounts) {
     expect(row.password).toMatch(/^hashed:/u);
   }

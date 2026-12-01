@@ -6,7 +6,7 @@ import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { APIError } from 'better-auth/api';
 import { nextCookies } from 'better-auth/next-js';
-import { magicLink, organization, twoFactor } from 'better-auth/plugins';
+import { admin, magicLink, organization, twoFactor } from 'better-auth/plugins';
 
 import {
   createPersonalOrganization,
@@ -187,6 +187,11 @@ export function createAuth(database: DbLike) {
           rpName: Env.PASSKEY_RP_NAME,
         }),
       ),
+      admin({
+        defaultRole: 'user',
+        adminRoles: ['admin'],
+        impersonationSessionDuration: 60 * 60,
+      }),
       nextCookies(),
     ],
     rateLimit: {

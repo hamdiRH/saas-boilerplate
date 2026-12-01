@@ -1,12 +1,12 @@
+import { getLocale } from 'next-intl/server';
 import { Suspense } from 'react';
 
-import { requireSession } from '@/data/session';
+import { requireAdmin } from '@/data/admin';
+import { redirect } from '@/i18n/navigation';
 
 async function AdminContent() {
-  // Authoritative check (ADR-003). The proxy only looks for a cookie, so it is not a guard.
-  // Sprint 4 swaps this for requireAdmin() once roles exist.
-  await requireSession();
-  return <h1 className="text-xl font-semibold">Admin</h1>;
+  await requireAdmin();
+  return redirect({ href: '/admin/users', locale: await getLocale() });
 }
 
 export default function AdminPage() {

@@ -1,5 +1,10 @@
 import { passkeyClient } from '@better-auth/passkey/client';
-import { magicLinkClient, organizationClient, twoFactorClient } from 'better-auth/client/plugins';
+import {
+  adminClient,
+  magicLinkClient,
+  organizationClient,
+  twoFactorClient,
+} from 'better-auth/client/plugins';
 import { createAuthClient } from 'better-auth/react';
 
 import { ac, roles } from '@/libs/permissions';
@@ -11,5 +16,6 @@ export const authClient = createAuthClient({
     organizationClient({ ac, roles }),
     passkeyClient(),
     twoFactorClient(),
+    adminClient(),
   ],
 });

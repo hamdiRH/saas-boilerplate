@@ -25,4 +25,14 @@ describe.each(PROTECTED_ROOTS)('%s', (root) => {
     // Layouts are NOT re-rendered on client navigations — a layout-only guard is not a guard.
     expect(unguarded, `Pages without a guard:\n${unguarded.join('\n')}`).toEqual([]);
   });
+
+  it('every page under (admin) calls requireAdmin() itself', () => {
+    const adminRoot = path.join('src', 'app', '[locale]', '(admin)');
+    const pages = (readdirSync(adminRoot, { recursive: true }) as string[])
+      .filter((file) => file.endsWith('page.tsx'))
+      .map((file) => path.join(adminRoot, file));
+
+    const unguarded = pages.filter((file) => !/requireAdmin\(/u.test(readFileSync(file, 'utf-8')));
+    expect(unguarded, `Admin pages without requireAdmin():\n${unguarded.join('\n')}`).toEqual([]);
+  });
 });
