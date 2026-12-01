@@ -19,7 +19,11 @@ const {
 }));
 
 vi.mock('next/headers', () => ({ headers }));
-vi.mock('@/data/authz', () => ({ requirePermission }));
+vi.mock('@/data/authz', () => ({
+  getOrgMembershipOrThrow: vi.fn(),
+  requirePermission,
+  withOrgPermission: () => () => Promise.resolve({}),
+}));
 vi.mock('@/data/session', () => ({ getSessionOrThrow, requireFreshSession }));
 vi.mock('@/libs/auth', () => ({
   auth: { api: { deleteOrganization: deleteOrganizationApi } },
