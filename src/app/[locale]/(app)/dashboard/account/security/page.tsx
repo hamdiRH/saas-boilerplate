@@ -4,6 +4,7 @@ import { Suspense } from 'react';
 import { ChangePasswordForm } from '@/components/account/change-password-form';
 import { ConnectedAccounts } from '@/components/account/connected-accounts';
 import { DeleteAccountForm } from '@/components/account/delete-account-form';
+import { MfaManage } from '@/components/account/mfa-manage';
 import { PasskeysCard } from '@/components/account/passkeys-card';
 import { SessionsList } from '@/components/account/sessions-list';
 import { TotpSetup } from '@/components/account/totp-setup';
@@ -88,13 +89,7 @@ async function SecurityContent({ params }: SecurityPageProps) {
           <CardTitle>{tMfa('title')}</CardTitle>
           <CardDescription>{tMfa('description')}</CardDescription>
         </CardHeader>
-        <CardContent>
-          {snapshot.twoFactorEnabled ? (
-            <p className="text-primary text-sm font-medium">{tMfa('on')}</p>
-          ) : (
-            <TotpSetup />
-          )}
-        </CardContent>
+        <CardContent>{snapshot.twoFactorEnabled ? <MfaManage /> : <TotpSetup />}</CardContent>
       </Card>
     </div>
   );

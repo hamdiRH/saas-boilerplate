@@ -98,6 +98,7 @@ export const Env = createEnv({
     PASSKEY_RP_ID: process.env.PASSEKEY_RP_ID,
     PASSKEY_RP_NAME: process.env.PASSKEY_RP_NAME,
     TOTP_ISSUER: process.env.TOTP_ISSUER,
+    AUTH_EMAIL_OTP_ENABLED: process.env.AUTH_EMAIL_OTP_ENABLED,
   },
   server: {
     // CI/e2e only: lets a production build use the embedded database and the console email transport.
@@ -147,6 +148,7 @@ export const Env = createEnv({
     PASSKEY_RP_ID: z.string().min(1).optional(),
     PASSKEY_RP_NAME: z.string().min(1).optional(),
     TOTP_ISSUER: z.string().min(1).optional(),
+    AUTH_EMAIL_OTP_ENABLED: flag('false'),
   },
   skipValidation: !!process.env.SKIP_ENV_VALIDATION,
 });

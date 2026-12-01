@@ -15,6 +15,7 @@ import {
   sendResetPasswordEmail,
   sendVerificationEmail,
   sendMagicLinkEmail,
+  sendOtpEmail,
 } from '@/libs/auth-emails';
 import { ACCOUNT_LINKING } from '@/libs/auth-linking';
 import { decideMagicLink } from '@/libs/auth-magic-link';
@@ -89,8 +90,19 @@ export function createAuth(database: DbLike) {
     // Required so cookies set inside Server Actions reach the browser
     plugins: [
       twoFactor({
-        issuer: Env.TOTP_ISSUER ?? Env.NEXT_PUBLIC_APP_NAME,
         // Backup codes: 10 single-use codes (plugin default) — shown ONCE at enrollment
+        issuer: Env.TOTP_ISSUER ?? Env.NEXT_PUBLIC_APP_NAME,
+        otpOptions: {
+          // minutes the emailed code stays valid
+          period: 5,
+          // 🔍 option shape: `sendOTP({ user, otp }, request)`
+          sendOTP: ({ user, otp }, request) => {
+            if (!Env.AUTH_EMAIL_OTP_ENABLED) {
+              return;
+            }
+            runInBackground(() => sendOtpEmail({ user, code: otp, request: request?.request }));
+          },
+        },
       }),
       magicLink({
         // seconds
