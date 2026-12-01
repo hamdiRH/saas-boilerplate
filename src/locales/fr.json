@@ -345,6 +345,7 @@
     "testBody": "Les notifications fonctionnent sur cet appareil."
   },
   "security": {
+    "noPassword": "Votre compte n'a pas encore de mot de passe. Utilisez « Mot de passe oublié » sur la page de connexion pour en créer un.",
     "reauth": {
       "title": "Veuillez vous reconnecter",
       "description": "Pour votre sécurité, cette action nécessite une connexion récente.",
@@ -412,7 +413,8 @@
       "disabled": "Authentification à deux facteurs désactivée.",
       "regenerate": "Régénérer les codes de secours",
       "regenerated": "Nouveaux codes de secours générés. Les anciens ne fonctionnent plus.",
-      "cancel": "Annuler"
+      "cancel": "Annuler",
+      "needsPassword": "L'authentification à deux facteurs nécessite un mot de passe. Créez-en un d'abord avec « Mot de passe oublié » sur la page de connexion."
     }
   }
 }
