@@ -1,7 +1,12 @@
 import 'server-only';
 import { db } from '@/db/client';
 
-import { listInvitationsForEmail, listUserOrganizations } from './org-queries';
+import {
+  findInvitationDetails,
+  listInvitationsForEmail,
+  listPendingInvitations,
+  listUserOrganizations,
+} from './org-queries';
 import { requireSession } from './session';
 
 export async function listMyOrganizations() {
@@ -12,6 +17,14 @@ export async function listMyOrganizations() {
 export async function listMyInvitations() {
   const { user } = await requireSession();
   return listInvitationsForEmail(db, user.email);
+}
+
+export function getPendingInvitations(organizationId: string) {
+  return listPendingInvitations(db, organizationId);
+}
+
+export function getInvitationDetails(invitationId: string) {
+  return findInvitationDetails(db, invitationId);
 }
 
 export async function getDefaultOrganizationSlug(): Promise<string | null> {

@@ -4,9 +4,8 @@ import type { ReactNode } from 'react';
 
 import { AcceptInvitationButtons } from '@/components/org/accept-invitation-buttons';
 import { buttonVariants } from '@/components/ui/button';
-import { findInvitationDetails } from '@/data/org-queries';
+import { getInvitationDetails } from '@/data/organizations';
 import { getSession } from '@/data/session';
-import { db } from '@/db/client';
 import { Link } from '@/i18n/navigation';
 
 function Notice({ title, children }: { title: string; children?: ReactNode }) {
@@ -52,7 +51,7 @@ export default async function AcceptInvitationPage({
     );
   }
 
-  const details = await findInvitationDetails(db, invitationId);
+  const details = await getInvitationDetails(invitationId);
   const forThisUser = details?.email.toLowerCase() === session.user.email.toLowerCase();
 
   if (!details || !forThisUser) {

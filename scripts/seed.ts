@@ -4,7 +4,7 @@ import { hashPassword } from 'better-auth/crypto';
 import { Env } from '../src/libs/env';
 
 const main = async (): Promise<void> => {
-  const { isSeedAllowed, seed } = await import('../src/db/seed');
+  const { DEMO_PASSWORD, isSeedAllowed, seed } = await import('../src/db/seed');
 
   // 🔒 The demo user has a public password: never seed anything that is not a local database.
   if (
@@ -21,6 +21,9 @@ const main = async (): Promise<void> => {
   const { db } = await import('../src/db/client');
 
   await seed(db, { hashPassword });
+  console.info(
+    `Seeded local accounts: demo@example.com, teammate@example.com, other@example.com (password: ${DEMO_PASSWORD})`,
+  );
   process.exit(0);
 };
 
