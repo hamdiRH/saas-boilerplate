@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { account, user } from '@/db/schema';
+import { account, member, organization, user } from '@/db/schema';
 
 import type { TestDb } from '../../tests/utils/test-db';
 import { createTestDb } from '../../tests/utils/test-db';
@@ -24,6 +24,11 @@ it('is idempotent and stores a hashed password, never the plain one', async () =
   expect(await db.select().from(user)).toHaveLength(1);
   const [row] = await db.select().from(account);
   expect(row?.password).toMatch(/^hashed:/u);
+  const [workspace] = await db.select().from(organization);
+  expect(workspace).toMatchObject({ name: 'Demo workspace', slug: 'demo' });
+  expect(await db.select().from(member)).toMatchObject([
+    expect.objectContaining({ organizationId: workspace?.id, role: 'owner' }),
+  ]);
 });
 
 describe('isSeedAllowed', () => {

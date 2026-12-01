@@ -9,6 +9,7 @@ it('maps known codes, rate limits and unknown errors', () => {
   expect(authErrorKey({ code: 'EMAIL_NOT_VERIFIED', status: 403 })).toBe(
     'auth.errors.emailNotVerified',
   );
+  expect(authErrorKey({ code: 'SOLE_OWNER', status: 400 })).toBe('org.errors.soleOwner');
   expect(authErrorKey({ status: 429 })).toBe('errors.rateLimited');
   expect(authErrorKey({ code: 'SOMETHING_NEW', status: 500 })).toBe('errors.internal');
   expect(authErrorKey(null)).toBe('errors.internal');
