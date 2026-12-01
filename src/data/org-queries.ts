@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
 
-import { and, eq, inArray } from 'drizzle-orm';
+import { and, desc, eq, gt, inArray } from 'drizzle-orm';
 
-import { member, organization } from '@/db/schema';
+import { invitation, member, organization, user } from '@/db/schema';
 import type { DbLike } from '@/db/types';
 import { hasRole } from '@/libs/org-members';
 import { isReservedSlug, slugify } from '@/libs/slug';
@@ -99,6 +99,58 @@ export async function findMembership(
     org: { id: row.orgId, name: row.orgName, slug: row.orgSlug },
     member: { id: row.memberId, role: row.role },
   };
+}
+
+export function listPendingInvitations(database: DbLike, organizationId: string) {
+  return database
+    .select({
+      id: invitation.id,
+      email: invitation.email,
+      role: invitation.role,
+      expiresAt: invitation.expiresAt,
+    })
+    .from(invitation)
+    .where(and(eq(invitation.organizationId, organizationId), eq(invitation.status, 'pending')))
+    .orderBy(desc(invitation.createdAt));
+}
+
+export function listInvitationsForEmail(database: DbLike, email: string) {
+  return database
+    .select({
+      id: invitation.id,
+      role: invitation.role,
+      orgName: organization.name,
+      inviterName: user.name,
+    })
+    .from(invitation)
+    .innerJoin(organization, eq(invitation.organizationId, organization.id))
+    .innerJoin(user, eq(invitation.inviterId, user.id))
+    .where(
+      and(
+        eq(invitation.email, email.toLowerCase()),
+        eq(invitation.status, 'pending'),
+        gt(invitation.expiresAt, new Date()),
+      ),
+    );
+}
+
+export async function findInvitationDetails(database: DbLike, id: string) {
+  const [row] = await database
+    .select({
+      id: invitation.id,
+      email: invitation.email,
+      role: invitation.role,
+      status: invitation.status,
+      expiresAt: invitation.expiresAt,
+      orgName: organization.name,
+      orgSlug: organization.slug,
+      inviterName: user.name,
+    })
+    .from(invitation)
+    .innerJoin(organization, eq(invitation.organizationId, organization.id))
+    .innerJoin(user, eq(invitation.inviterId, user.id))
+    .where(eq(invitation.id, id));
+  return row;
 }
 
 export async function findBlockingOrganizations(

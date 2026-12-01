@@ -306,7 +306,8 @@
       "expired": "This invitation has expired. Ask for a new one.",
       "invalid": "This invitation is no longer valid.",
       "joined": "Welcome to {org}!",
-      "declined": "Invitation declined."
+      "declined": "Invitation declined.",
+      "activeFailed": "You joined, but your active organization could not be updated."
     },
     "members": {
       "title": "Members",

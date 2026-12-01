@@ -18,6 +18,7 @@ import * as schema from '@/db/schema';
 import type { DbLike } from '@/db/types';
 import {
   sendChangeEmailEmail,
+  sendInvitationEmail,
   sendResetPasswordEmail,
   sendVerificationEmail,
   sendMagicLinkEmail,
@@ -135,6 +136,24 @@ export function createAuth(database: DbLike) {
         organizationLimit: Env.ORG_CREATION_LIMIT_PER_USER,
         creatorRole: 'owner',
         invitationExpiresIn: 60 * 60 * 24 * Env.INVITATION_EXPIRES_DAYS,
+        sendInvitationEmail: (data, request) => {
+          const url = new URL(
+            `/accept-invitation/${encodeURIComponent(data.id)}`,
+            Env.NEXT_PUBLIC_APP_URL,
+          ).toString();
+          runInBackground(() =>
+            sendInvitationEmail({
+              to: data.email,
+              inviter: data.inviter.user.name || data.inviter.user.email,
+              org: data.organization.name,
+              role: data.role,
+              url,
+              request,
+            }),
+          );
+          return Promise.resolve();
+        },
+        cancelPendingInvitationsOnReInvite: true,
       }),
       magicLink({
         // seconds

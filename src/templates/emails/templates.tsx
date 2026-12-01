@@ -102,3 +102,30 @@ export function OtpEmail({ locale, name, code }: Base & { code: string }) {
     />
   );
 }
+
+export function InvitationEmail({
+  locale,
+  inviter,
+  org,
+  role,
+  url,
+}: {
+  locale: Locale;
+  inviter: string;
+  org: string;
+  role: string;
+  url: string;
+}) {
+  const t = getEmailTranslator(locale);
+  return (
+    <ActionEmail
+      lang={locale}
+      heading={t('invitation.heading')}
+      greeting={t('invitation.greeting')}
+      body={t('invitation.body', { inviter, org, role })}
+      action={{ label: t('invitation.button'), url }}
+      ignore={t('invitation.ignore')}
+      footer={t('footer', { appName: Env.NEXT_PUBLIC_APP_NAME })}
+    />
+  );
+}
