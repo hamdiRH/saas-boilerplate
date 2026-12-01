@@ -4,6 +4,7 @@ import { getEmailTranslator } from '@/templates/emails/i18n';
 import { renderEmail } from '@/templates/emails/render';
 import {
   ChangeEmailEmail,
+  InvitationEmail,
   MagicLinkEmail,
   OtpEmail,
   PasswordChangedEmail,
@@ -112,5 +113,34 @@ export async function sendOtpEmail({ user, code, request }: Input & { code: stri
     html,
     text,
     tags: { type: 'email-otp' },
+  });
+}
+
+export async function sendInvitationEmail({
+  to,
+  inviter,
+  org,
+  role,
+  url,
+  request,
+}: {
+  to: string;
+  inviter: string;
+  org: string;
+  role: string;
+  url: string;
+  request?: Request;
+}) {
+  const locale = localeFromRequest(request);
+  const t = getEmailTranslator(locale);
+  const { html, text } = await renderEmail(
+    <InvitationEmail locale={locale} inviter={inviter} org={org} role={role} url={url} />,
+  );
+  await sendEmail({
+    to,
+    subject: t('invitation.subject', { inviter, org }),
+    html,
+    text,
+    tags: { type: 'invitation' },
   });
 }

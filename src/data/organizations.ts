@@ -1,12 +1,17 @@
 import 'server-only';
 import { db } from '@/db/client';
 
-import { listUserOrganizations } from './org-queries';
+import { listInvitationsForEmail, listUserOrganizations } from './org-queries';
 import { requireSession } from './session';
 
 export async function listMyOrganizations() {
   const { user } = await requireSession();
   return listUserOrganizations(db, user.id);
+}
+
+export async function listMyInvitations() {
+  const { user } = await requireSession();
+  return listInvitationsForEmail(db, user.email);
 }
 
 export async function getDefaultOrganizationSlug(): Promise<string | null> {

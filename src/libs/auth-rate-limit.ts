@@ -6,6 +6,7 @@ export const AUTH_RATE_LIMIT_RULES = {
   '/sign-in/email': { max: 5, window: 60 },
   '/sign-in/magic-link': { max: 3, window: 60 },
   '/sign-up/email': { max: 5, window: 60 },
+  '/organization/invite-member': { max: 5, window: 60 },
   // Guessable one-time codes get a strict 10-minute window.
   '/two-factor/send-otp': { max: 3, window: 600 },
   '/two-factor/verify-backup-code': { max: 5, window: 600 },

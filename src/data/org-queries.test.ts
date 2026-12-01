@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { member, organization, user } from '@/db/schema';
+import { invitation, member, organization, user } from '@/db/schema';
 
 import { userFactory } from '../../tests/factories/user.factory';
 import { createTestDb } from '../../tests/utils/test-db';
@@ -12,8 +12,11 @@ import {
   createOrganizationWithOwner,
   createPersonalOrganization,
   deleteSoleMemberOrganizations,
+  findInvitationDetails,
   findMembership,
   findBlockingOrganizations,
+  listInvitationsForEmail,
+  listPendingInvitations,
   listUserOrganizations,
   uniqueSlug,
 } from './org-queries';
@@ -104,6 +107,78 @@ describe('personal organizations', () => {
     expect(membership?.member.role).toBe('owner');
     expect(await findMembership(db, eve.id, org.slug)).toBeUndefined();
     expect(await findMembership(db, ada.id, 'does-not-exist')).toBeUndefined();
+  });
+
+  it('lists pending and unexpired email invitations and loads invitation details', async () => {
+    const inviter = await newUser();
+    const org = await createPersonalOrganization(db, {
+      id: inviter.id,
+      name: 'Invited Co',
+      email: inviter.email,
+    });
+    const now = new Date();
+    const pendingId = randomUUID();
+    const expiredId = randomUUID();
+    const acceptedId = randomUUID();
+    const otherEmailId = randomUUID();
+
+    await db.insert(invitation).values([
+      {
+        id: pendingId,
+        organizationId: org.id,
+        email: 'invitee@example.com',
+        role: 'member',
+        status: 'pending',
+        expiresAt: new Date(now.getTime() + 60_000),
+        createdAt: new Date(now.getTime() - 1000),
+        inviterId: inviter.id,
+      },
+      {
+        id: expiredId,
+        organizationId: org.id,
+        email: 'invitee@example.com',
+        role: 'admin',
+        status: 'pending',
+        expiresAt: new Date(now.getTime() - 60_000),
+        createdAt: new Date(now.getTime() - 2000),
+        inviterId: inviter.id,
+      },
+      {
+        id: acceptedId,
+        organizationId: org.id,
+        email: 'invitee@example.com',
+        role: 'member',
+        status: 'accepted',
+        expiresAt: new Date(now.getTime() + 60_000),
+        createdAt: now,
+        inviterId: inviter.id,
+      },
+      {
+        id: otherEmailId,
+        organizationId: org.id,
+        email: 'other@example.com',
+        role: 'member',
+        status: 'pending',
+        expiresAt: new Date(now.getTime() + 60_000),
+        createdAt: now,
+        inviterId: inviter.id,
+      },
+    ]);
+
+    const pending = await listPendingInvitations(db, org.id);
+    expect(pending.map((item) => item.id)).toEqual([otherEmailId, pendingId, expiredId]);
+    const forEmail = await listInvitationsForEmail(db, 'Invitee@Example.com');
+    expect(forEmail.map((item) => item.id)).toEqual([pendingId]);
+    expect(forEmail[0]).toMatchObject({
+      orgName: "Invited Co's workspace",
+      inviterName: inviter.name,
+    });
+    expect(await findInvitationDetails(db, pendingId)).toMatchObject({
+      email: 'invitee@example.com',
+      orgName: "Invited Co's workspace",
+      orgSlug: org.slug,
+      inviterName: inviter.name,
+    });
   });
 });
 
