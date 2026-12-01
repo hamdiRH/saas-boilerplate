@@ -4,8 +4,7 @@ import { PageHeader } from '@/components/layout/page-header';
 import { InviteMemberForm } from '@/components/org/invite-member-form';
 import { PendingInvitations } from '@/components/org/pending-invitations';
 import { requireOrgMember } from '@/data/authz';
-import { listPendingInvitations } from '@/data/org-queries';
-import { db } from '@/db/client';
+import { getPendingInvitations } from '@/data/organizations';
 
 export default async function MembersPage({
   params,
@@ -16,7 +15,7 @@ export default async function MembersPage({
   setRequestLocale(locale as 'en' | 'fr');
   const { org } = await requireOrgMember(orgSlug);
   const [invitations, t] = await Promise.all([
-    listPendingInvitations(db, org.id),
+    getPendingInvitations(org.id),
     getTranslations('org'),
   ]);
   const now = new Date();

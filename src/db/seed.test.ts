@@ -1,6 +1,7 @@
+import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { account, member, organization, user } from '@/db/schema';
+import { account, member, organization, project, user } from '@/db/schema';
 
 import type { TestDb } from '../../tests/utils/test-db';
 import { createTestDb } from '../../tests/utils/test-db';
@@ -17,18 +18,32 @@ beforeAll(async () => {
 }, 30_000);
 afterAll(() => destroy());
 
-it('is idempotent and stores a hashed password, never the plain one', async () => {
+it('is idempotent, stores hashed passwords, and creates isolated tenant data', async () => {
   await seed(db, { hashPassword });
   await seed(db, { hashPassword });
 
-  expect(await db.select().from(user)).toHaveLength(1);
-  const [row] = await db.select().from(account);
-  expect(row?.password).toMatch(/^hashed:/u);
-  const [workspace] = await db.select().from(organization);
-  expect(workspace).toMatchObject({ name: 'Demo workspace', slug: 'demo' });
-  expect(await db.select().from(member)).toMatchObject([
-    expect.objectContaining({ organizationId: workspace?.id, role: 'owner' }),
-  ]);
+  expect(await db.select().from(user)).toHaveLength(3);
+  expect(await db.select().from(organization)).toHaveLength(2);
+  expect(await db.select().from(member)).toHaveLength(3);
+  expect(await db.select().from(project)).toHaveLength(5);
+
+  const [demoOrg] = await db.select().from(organization).where(eq(organization.slug, 'demo'));
+  const [otherOrg] = await db.select().from(organization).where(eq(organization.slug, 'other-co'));
+  if (!demoOrg || !otherOrg) {
+    throw new Error('Seeding should have created both organizations');
+  }
+  expect(
+    await db.select().from(project).where(eq(project.organizationId, demoOrg.id)),
+  ).toHaveLength(3);
+  expect(
+    await db.select().from(project).where(eq(project.organizationId, otherOrg.id)),
+  ).toHaveLength(2);
+
+  const accounts = await db.select().from(account);
+  expect(accounts).toHaveLength(3);
+  for (const row of accounts) {
+    expect(row.password).toMatch(/^hashed:/u);
+  }
 });
 
 describe('isSeedAllowed', () => {

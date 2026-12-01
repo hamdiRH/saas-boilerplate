@@ -71,6 +71,13 @@
       "when": 1796142960182,
       "tag": "0009_magical_vargas",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796147795512,
+      "tag": "0010_sparkling_dorian_gray",
+      "breakpoints": true
     }
   ]
 }
