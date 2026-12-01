@@ -361,8 +361,10 @@
       "save": "Save changes",
       "saved": "Project updated.",
       "delete": "Delete",
+      "deleteFailed": "Could not delete the project. Please try again.",
       "deleted": "Project deleted.",
       "deleteConfirm": "Delete this project? This cannot be undone.",
+      "cancel": "Cancel",
       "empty": "No projects yet.",
       "searchPlaceholder": "Search projects",
       "page": "Page {page} of {pages}",
@@ -407,7 +409,8 @@
     "slugFormat": "Use lowercase letters, numbers and hyphens (3–40 characters)",
     "slugReserved": "This URL name is reserved",
     "projectName": "Enter a project name (1–80 characters)",
-    "projectDescription": "The description is too long (500 characters max)"
+    "projectDescription": "The description is too long (500 characters max)",
+    "projectSearch": "Search must be at most 80 characters"
   },
   "errors": {
     "title": "Something went wrong",
