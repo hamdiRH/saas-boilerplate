@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 
+import { OrgProvider } from '@/components/org/org-provider';
 import { requireOrgMember } from '@/data/authz';
 
 export default async function OrgLayout({
@@ -7,9 +8,10 @@ export default async function OrgLayout({
   params,
 }: {
   children: ReactNode;
-  params: Promise<{ orgSlug: string }>;
+  params: Promise<{ locale: string; orgSlug: string }>;
 }) {
   const { orgSlug } = await params;
-  await requireOrgMember(orgSlug);
-  return children;
+  const { org, member } = await requireOrgMember(orgSlug);
+
+  return <OrgProvider value={{ org, role: member.role }}>{children}</OrgProvider>;
 }

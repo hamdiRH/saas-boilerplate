@@ -2,7 +2,7 @@ import { createAccessControl } from 'better-auth/plugins/access';
 
 import { rolesOf } from '@/libs/org-members';
 
-const statements = {
+export const statements = {
   organization: ['update', 'delete'],
   member: ['create', 'update', 'delete'],
   invitation: ['create', 'cancel'],
@@ -29,7 +29,7 @@ export const roles = {
   }),
 };
 
-type RoleName = keyof typeof roles;
+export type RoleName = keyof typeof roles;
 export type PermissionRequest = {
   [Resource in keyof typeof statements]?: (typeof statements)[Resource][number][];
 };
