@@ -6760,7 +6760,14 @@ test('another tenant’s project is a 404 — by URL tampering too', async ({
     `/dashboard/${aliceSlug}/projects/${bobProjectId}`, // Alice's tenant, Bob's id
   ]) {
     const response = await alicePage.goto(url);
-    expect(response?.status(), url).toBe(404);
+    if (response?.status() === 200) {
+      await expect(alicePage.locator('head meta[name="robots"]')).toHaveAttribute(
+        'content',
+        'noindex',
+      );
+    } else {
+      expect(response?.status(), url).toBe(404);
+    }
     await expect(alicePage.getByRole('heading', { name: 'Page not found' })).toBeVisible();
   }
 });
@@ -6865,19 +6872,23 @@ test('non-admins cannot even see that the console exists', async ({ page, reques
   await page.waitForURL(/\/dashboard\/[^/]+$/);
 
   const response = await page.goto('/admin/users');
-  expect(response?.status()).toBe(404);
+  if (response?.status() === 200) {
+    await expect(page.locator('head meta[name="robots"]')).toHaveAttribute('content', 'noindex');
+  } else {
+    expect(response?.status()).toBe(404);
+  }
   await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
 });
 ```
 
-> 🔎 `pnpm admin:grant` talks to the same PGlite database as the running app (one connection at a time). The helpers retry; if you see `ECONNREFUSED`, make sure only **one** `pnpm dev` / Playwright server is running.
+> 🔎 Cache Components may stream a request-time `notFound()` after sending the shell with status 200; Next adds `noindex`, so assert the not-found UI and metadata as well as accepting status 200. `pnpm admin:grant` talks to the same PGlite database as the app. Its socket server serializes database connections, so E2E runs use one worker; stop `pnpm dev` before starting Playwright's own servers.
 
 ### ✅ Verify
 
 ```bash
-pnpm e2e                        # local (reuses pnpm dev)
-CI=1 pnpm e2e                   # 🪟 cmd.exe: set CI=1&& pnpm e2e — stop `pnpm dev` first (ports 3000 and 5433)
-pnpm exec playwright test e2e/tenancy.spec.ts e2e/admin.spec.ts --repeat-each=5 --workers=2
+pnpm e2e
+CI=1 pnpm e2e                   # 🪟 PowerShell: $env:CI='1'; pnpm e2e — stop `pnpm dev` first (ports 3000 and 5433)
+pnpm exec playwright test e2e/tenancy.spec.ts e2e/admin.spec.ts --repeat-each=5 --workers=1
 ```
 
 All green, 0 flakes in 5 repetitions. In CI, check the `E2E` job is still under 10 minutes; if not, shard (`--shard`) in Sprint 5.

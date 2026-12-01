@@ -1,9 +1,11 @@
 import type { Route } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import type { ReactNode } from 'react';
+import { Suspense } from 'react';
 
 import { AcceptInvitationButtons } from '@/components/org/accept-invitation-buttons';
 import { buttonVariants } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
 import { getInvitationDetails } from '@/data/organizations';
 import { getSession } from '@/data/session';
 import { Link } from '@/i18n/navigation';
@@ -17,11 +19,11 @@ function Notice({ title, children }: { title: string; children?: ReactNode }) {
   );
 }
 
-export default async function AcceptInvitationPage({
-  params,
-}: {
+interface AcceptInvitationPageProps {
   params: Promise<{ locale: string; invitationId: string }>;
-}) {
+}
+
+async function AcceptInvitationContent({ params }: AcceptInvitationPageProps) {
   const { locale, invitationId } = await params;
   setRequestLocale(locale as 'en' | 'fr');
   const [t, tRoles, session] = await Promise.all([
@@ -85,5 +87,21 @@ export default async function AcceptInvitationPage({
         orgSlug={details.orgSlug}
       />
     </>
+  );
+}
+
+export default function AcceptInvitationPage(props: AcceptInvitationPageProps) {
+  return (
+    <Suspense
+      fallback={
+        <div className="space-y-4" aria-hidden="true">
+          <Skeleton className="mx-auto h-6 w-40" />
+          <Skeleton className="mx-auto h-4 w-56" />
+          <Skeleton className="h-9 w-full" />
+        </div>
+      }
+    >
+      <AcceptInvitationContent {...props} />
+    </Suspense>
   );
 }

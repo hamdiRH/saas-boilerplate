@@ -5,6 +5,7 @@ import { firstLink, waitForEmail } from './helpers/inbox';
 import { createUser, PASSWORD, randomIp, uniqueEmail } from './helpers/users';
 
 async function signInViaUi(page: Page, email: string, password: string) {
+  await page.waitForLoadState('networkidle');
   const form = page.locator('form').filter({
     has: page.getByRole('button', { name: 'Sign in' }),
   });
@@ -18,10 +19,19 @@ test('sign up → verify → dashboard → sign out → sign in', async ({ page 
   const since = Date.now();
 
   await page.goto('/sign-up');
-  await page.getByLabel('Name', { exact: true }).fill('Ada Lovelace');
-  await page.getByLabel('Email', { exact: true }).fill(email);
-  await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
-  await page.getByLabel('Confirm password', { exact: true }).fill(PASSWORD);
+  await page.waitForLoadState('networkidle');
+  const nameField = page.getByLabel('Name', { exact: true });
+  const emailField = page.getByLabel('Email', { exact: true });
+  const passwordField = page.getByLabel('Password', { exact: true });
+  const confirmPasswordField = page.getByLabel('Confirm password', { exact: true });
+  await nameField.fill('Ada Lovelace');
+  await emailField.fill(email);
+  await passwordField.fill(PASSWORD);
+  await confirmPasswordField.fill(PASSWORD);
+  await expect(nameField).toHaveValue('Ada Lovelace');
+  await expect(emailField).toHaveValue(email);
+  await expect(passwordField).toHaveValue(PASSWORD);
+  await expect(confirmPasswordField).toHaveValue(PASSWORD);
   await page.getByRole('button', { name: 'Create account' }).click();
 
   await expect(page.getByRole('heading', { name: 'Check your email' })).toBeVisible();
@@ -33,9 +43,10 @@ test('sign up → verify → dashboard → sign out → sign in', async ({ page 
   await expect(page.getByRole('heading', { name: 'Email verified' })).toBeVisible();
 
   await page.getByRole('link', { name: 'Continue to dashboard' }).click();
-  await expect(page).toHaveURL(/\/dashboard$/u);
-  await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
-  await expect(page.getByText('Welcome back, Ada Lovelace')).toBeVisible();
+  await expect(page).toHaveURL(/\/dashboard\/[^/]+$/u);
+  await expect(
+    page.getByRole('heading', { name: "Welcome to Ada Lovelace's workspace" }),
+  ).toBeVisible();
 
   await page.getByRole('button', { name: 'Account menu' }).click();
   await page.getByRole('menuitem', { name: 'Sign out' }).click();
@@ -45,7 +56,7 @@ test('sign up → verify → dashboard → sign out → sign in', async ({ page 
   await expect(page).toHaveURL(/\/sign-in\?callbackUrl=%2Fdashboard/u);
 
   await signInViaUi(page, email, PASSWORD);
-  await expect(page).toHaveURL(/\/dashboard$/u);
+  await expect(page).toHaveURL(/\/dashboard\/[^/]+$/u);
 });
 
 test('wrong password shows a generic error', async ({ page, request, baseURL }) => {
@@ -111,7 +122,7 @@ test('forgot → reset → old password dead, new password works', async ({
 
   await page.getByLabel('Password', { exact: true }).fill(newPassword);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await expect(page).toHaveURL(/\/dashboard$/u);
+  await expect(page).toHaveURL(/\/dashboard\/[^/]+$/u);
 });
 
 test('the proxy redirects anonymous visitors and remembers the destination', async ({
@@ -134,7 +145,7 @@ test('callbackUrl pointing to another site is ignored', async ({ page, request, 
   await page.goto('/sign-in?callbackUrl=https%3A%2F%2Fevil.example%2Fphish');
   await signInViaUi(page, user.email, user.password);
 
-  await expect(page).toHaveURL(/localhost:3000\/dashboard$/u);
+  await expect(page).toHaveURL(/localhost:3000\/dashboard\/[^/]+$/u);
 });
 
 test('the French experience: page and email', async ({ page }) => {

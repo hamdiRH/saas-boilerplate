@@ -28,6 +28,8 @@ export default defineConfig({
   retries: isCI ? 1 : 0,
   testDir: 'e2e',
   timeout: 60_000,
+  // The embedded PGlite socket server serializes database connections.
+  workers: 1,
   use: { baseURL, trace: 'on-first-retry' },
   webServer: [
     {
