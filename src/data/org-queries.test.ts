@@ -12,6 +12,7 @@ import {
   createOrganizationWithOwner,
   createPersonalOrganization,
   deleteSoleMemberOrganizations,
+  findMembership,
   findBlockingOrganizations,
   listUserOrganizations,
   uniqueSlug,
@@ -88,6 +89,21 @@ describe('personal organizations', () => {
     const mine = await listUserOrganizations(db, ada.id);
     expect(mine.map((item) => item.id)).toEqual([org.id]);
     expect(mine[0]?.role).toBe('owner');
+  });
+
+  it('finds memberships only for the matching user and organization slug', async () => {
+    const ada = await newUser();
+    const eve = await newUser();
+    const org = await createPersonalOrganization(db, {
+      id: ada.id,
+      name: 'Private Co',
+      email: ada.email,
+    });
+
+    const membership = await findMembership(db, ada.id, org.slug);
+    expect(membership?.member.role).toBe('owner');
+    expect(await findMembership(db, eve.id, org.slug)).toBeUndefined();
+    expect(await findMembership(db, ada.id, 'does-not-exist')).toBeUndefined();
   });
 });
 

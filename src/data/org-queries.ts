@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import { eq, inArray } from 'drizzle-orm';
+import { and, eq, inArray } from 'drizzle-orm';
 
 import { member, organization } from '@/db/schema';
 import type { DbLike } from '@/db/types';
@@ -68,6 +68,37 @@ export function listUserOrganizations(database: DbLike, userId: string) {
     .innerJoin(organization, eq(member.organizationId, organization.id))
     .where(eq(member.userId, userId))
     .orderBy(organization.name);
+}
+
+interface Membership {
+  org: { id: string; name: string; slug: string };
+  member: { id: string; role: string };
+}
+
+export async function findMembership(
+  database: DbLike,
+  userId: string,
+  slug: string,
+): Promise<Membership | undefined> {
+  const [row] = await database
+    .select({
+      orgId: organization.id,
+      orgName: organization.name,
+      orgSlug: organization.slug,
+      memberId: member.id,
+      role: member.role,
+    })
+    .from(member)
+    .innerJoin(organization, eq(member.organizationId, organization.id))
+    .where(and(eq(member.userId, userId), eq(organization.slug, slug)));
+
+  if (!row) {
+    return undefined;
+  }
+  return {
+    org: { id: row.orgId, name: row.orgName, slug: row.orgSlug },
+    member: { id: row.memberId, role: row.role },
+  };
 }
 
 export async function findBlockingOrganizations(

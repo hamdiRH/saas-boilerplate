@@ -4,7 +4,7 @@ import { db } from '@/db/client';
 import { listUserOrganizations } from './org-queries';
 import { requireSession } from './session';
 
-async function listMyOrganizations() {
+export async function listMyOrganizations() {
   const { user } = await requireSession();
   return listUserOrganizations(db, user.id);
 }
