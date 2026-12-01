@@ -71,3 +71,5 @@ e2e/.auth
 /public/sw.js
 
 *.p8
+
+backup-codes.txt

@@ -13,14 +13,96 @@ import { TextField } from '@/components/forms/text-field';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Field, FieldLabel } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { authClient } from '@/libs/auth-client';
 import { authErrorKey } from '@/libs/auth-error-keys';
 import { backupCodeSchema, totpSchema } from '@/validations/security';
 import type { BackupCodeInput, TotpInput } from '@/validations/security';
 
-type Mode = 'totp' | 'backup';
+type Mode = 'totp' | 'backup' | 'email';
 interface Props {
   callbackUrl: string;
+  emailOtpEnabled?: boolean;
+}
+
+function TextFieldLite({
+  value,
+  onChange,
+  label,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  label: string;
+}) {
+  return (
+    <div className="space-y-2">
+      <Label htmlFor="otp-code">{label}</Label>
+      <Input
+        id="otp-code"
+        inputMode="numeric"
+        autoComplete="one-time-code"
+        maxLength={6}
+        value={value}
+        onChange={(event) => onChange(event.target.value.replaceAll(/\D/gu, ''))}
+      />
+    </div>
+  );
+}
+
+function EmailOtpForm({ callbackUrl }: { callbackUrl: string }) {
+  const t = useTranslations('auth.twoFactor');
+  const router = useRouter();
+  const [sent, setSent] = useState(false);
+  const [code, setCode] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function send() {
+    setError(null);
+    setBusy(true);
+    const { error: failure } = await authClient.twoFactor.sendOtp();
+    setBusy(false);
+    if (failure) {
+      return setError(authErrorKey(failure));
+    }
+    setSent(true);
+  }
+
+  async function verify(event: React.FormEvent) {
+    event.preventDefault();
+    setError(null);
+    setBusy(true);
+    const { error: failure } = await authClient.twoFactor.verifyOtp({ code });
+    setBusy(false);
+    if (failure) {
+      return setError(authErrorKey(failure, 'auth.errors.invalidCode'));
+    }
+    router.push(callbackUrl as Route);
+    router.refresh();
+  }
+
+  return (
+    <div className="space-y-4">
+      <FormError messageKey={error} />
+      {sent ? (
+        <form onSubmit={verify} className="space-y-4">
+          <p className="text-muted-foreground text-sm">{t('emailSent')}</p>
+          <TextFieldLite value={code} onChange={setCode} label={t('code')} />
+          <Button type="submit" className="w-full" disabled={busy || code.length !== 6}>
+            {t('submit')}
+          </Button>
+        </form>
+      ) : (
+        <>
+          <p className="text-muted-foreground text-sm">{t('emailDescription')}</p>
+          <Button type="button" className="w-full" disabled={busy} onClick={send}>
+            {t('sendEmail')}
+          </Button>
+        </>
+      )}
+    </div>
+  );
 }
 
 function TrustDevice({
@@ -179,25 +261,31 @@ function BackupForm({ callbackUrl }: Props) {
   );
 }
 
-export function TwoFactorForm({ callbackUrl }: Props) {
+export function TwoFactorForm({ callbackUrl, emailOtpEnabled = false }: Props) {
   const t = useTranslations('auth.twoFactor');
   const [mode, setMode] = useState<Mode>('totp');
 
   return (
-    <div className="space-y-4">
-      {mode === 'totp' ? (
-        <TotpForm callbackUrl={callbackUrl} />
-      ) : (
-        <BackupForm callbackUrl={callbackUrl} />
+    <div className="space-y-2">
+      {mode === 'totp' ? <TotpForm callbackUrl={callbackUrl} /> : null}
+      {mode === 'backup' ? <BackupForm callbackUrl={callbackUrl} /> : null}
+      {mode === 'email' ? <EmailOtpForm callbackUrl={callbackUrl} /> : null}
+
+      {mode === 'totp' ? null : (
+        <Button type="button" variant="ghost" className="w-full" onClick={() => setMode('totp')}>
+          {t('useApp')}
+        </Button>
       )}
-      <Button
-        type="button"
-        variant="ghost"
-        className="w-full"
-        onClick={() => setMode(mode === 'totp' ? 'backup' : 'totp')}
-      >
-        {mode === 'totp' ? t('useBackup') : t('useApp')}
-      </Button>
+      {mode === 'backup' ? null : (
+        <Button type="button" variant="ghost" className="w-full" onClick={() => setMode('backup')}>
+          {t('useBackup')}
+        </Button>
+      )}
+      {emailOtpEnabled && mode !== 'email' ? (
+        <Button type="button" variant="ghost" className="w-full" onClick={() => setMode('email')}>
+          {t('useEmail')}
+        </Button>
+      ) : null}
     </div>
   );
 }
