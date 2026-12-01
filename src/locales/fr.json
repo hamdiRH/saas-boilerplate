@@ -258,7 +258,11 @@
       "settings": "Paramètres"
     },
     "roles": { "owner": "Propriétaire", "admin": "Administrateur", "member": "Membre" },
-    "switcher": { "label": "Changer d'organisation", "create": "Créer une organisation" },
+    "switcher": {
+      "label": "Changer d'organisation",
+      "create": "Créer une organisation",
+      "activeFailed": "Impossible de mettre à jour votre organisation active."
+    },
     "create": {
       "title": "Créez votre organisation",
       "description": "Une organisation est un espace de travail partagé pour votre équipe.",

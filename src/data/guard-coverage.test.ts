@@ -18,7 +18,8 @@ describe.each(PROTECTED_ROOTS)('%s', (root) => {
     expect(pages.length).toBeGreaterThan(0);
 
     const unguarded = pages.filter(
-      (file) => !/require(?:Session|Admin)\(/u.test(readFileSync(file, 'utf-8')),
+      (file) =>
+        !/require(?:Session|Admin|OrgMember|PagePermission)\(/u.test(readFileSync(file, 'utf-8')),
     );
 
     // Layouts are NOT re-rendered on client navigations — a layout-only guard is not a guard.

@@ -253,7 +253,11 @@
       "settings": "Settings"
     },
     "roles": { "owner": "Owner", "admin": "Admin", "member": "Member" },
-    "switcher": { "label": "Switch organization", "create": "Create organization" },
+    "switcher": {
+      "label": "Switch organization",
+      "create": "Create organization",
+      "activeFailed": "Could not update your active organization."
+    },
     "create": {
       "title": "Create your organization",
       "description": "An organization is a shared workspace for your team.",
