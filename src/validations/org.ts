@@ -18,6 +18,10 @@ const orgSlug = z.string().superRefine((value, ctx) => {
   }
 });
 
-export const createOrgSchema = z.object({ name: orgName, slug: orgSlug });
+const orgShape = { name: orgName, slug: orgSlug };
+
+export const createOrgSchema = z.object(orgShape);
+export const updateOrgSchema = z.object(orgShape);
 
 export type CreateOrgInput = z.infer<typeof createOrgSchema>;
+export type UpdateOrgInput = z.infer<typeof updateOrgSchema>;
