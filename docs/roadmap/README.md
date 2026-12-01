@@ -21,7 +21,7 @@ The delivery plan for the SaaS boilerplate. One file per sprint, plus this index
 | 2.3 | Azure DevOps Integration (infrastructure) | Planned | `sprint-02.3-azure-devops.md` | [tutorial](../tutorial/sprint-02.3-tutorial.md) |
 | 2.6 | PWA & Service Worker Infrastructure | Planned | `sprint-02.6-pwa.md` | [tutorial](../tutorial/sprint-02.6-tutorial.md) |
 | 3 | Advanced Authentication (Magic Links, Social, Passkeys, MFA) | Planned | `sprint-03-auth-advanced.md` (not in repo) | [tutorial](../tutorial/sprint-03-tutorial.md) |
-| 4 | Multi-tenancy, RBAC, Admin & Impersonation | Planned | `sprint-04-tenancy-rbac-admin.md` (not in repo) | [tutorial](../tutorial/sprint-04-tutorial.md) |
+| 4 | Multi-tenancy, RBAC, Admin & Impersonation | Done | `sprint-04-tenancy-rbac-admin.md` (not in repo) | [tutorial](../tutorial/sprint-04-tutorial.md) |
 | 5 | Quality & Testing Maturity | Planned | `sprint-05-quality-testing.md` (not in repo) | [tutorial](../tutorial/sprint-05-tutorial.md) |
 | 6 | Observability, Security & Analytics | Planned | `sprint-06-observability-security.md` (not in repo) | [tutorial](../tutorial/sprint-06-tutorial.md) |
 | 7 | SEO, Marketing, i18n Sync, Performance & Accessibility | Planned | `sprint-07-seo-marketing-perf.md` (not in repo) | [tutorial](../tutorial/sprint-07-tutorial.md) |

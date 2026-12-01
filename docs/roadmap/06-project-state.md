@@ -2,6 +2,19 @@
 
 Update this file at the end of every sprint. It is the first file an agent or a new developer reads.
 
+## Sprint 4 — completed
+
+- **Last completed sprint:** Sprint 4 · **Current sprint:** Sprint 5 · **Release target:** 0.5 MVP
+- **Tables:** `organization`, `member`, `invitation`, `project`, `audit_log` (append-only trigger); `session.active_organization_id`, `session.impersonated_by`, and `user.role`, `user.banned`, `user.ban_reason`, `user.ban_expires`
+- **Env vars:** `AUTO_CREATE_PERSONAL_ORG`, `ORG_CREATION_LIMIT_PER_USER`, `INVITATION_EXPIRES_DAYS`, `ADMIN_EMAILS`, `ADMIN_REQUIRE_MFA`
+- **Routes:** `/dashboard/<orgSlug>` and its `projects`, `projects/[id]`, `members`, and `settings` pages; `/dashboard/new-organization`; `/accept-invitation/[invitationId]`; `/admin/users` and `/admin/users/[userId]`
+- **Helpers:** `requireOrgMember`, `requirePagePermission`, `requirePermission`, `withOrgPermission`, `requireAdmin`, `getAdminOrThrow`, `tenantDb`, `audit`, `hasPermission`, `wouldLeaveNoOwner`, `canManageTarget`
+- **Demo data:** `demo@example.com` (owner of `demo`), `teammate@example.com` (member of `demo`), `other@example.com` (owner of `other-co`), and `admin@example.com`; all use `Demo-Password-123` in the local seed
+- **Decisions:** ADR-005 accepted; tenant scoping uses `tenantDb` and isolation tests, while RLS is deferred as `TD-02`; organization roles are separate from platform-admin role; admin trust-device behavior remains enabled (`TD-12`)
+- **Deviations:** Better Auth 1.7.28 API names were verified against the pinned version (`organization.inviteMember`, `acceptInvitation`, `setActive`, plus the admin ban/impersonation methods); no tenant or authorization assertions were relaxed. Next.js 16 requires the invitation page's request-time content below a Suspense boundary; streamed not-found responses may carry HTTP 200 while rendering not-found UI and `noindex`; Playwright uses one worker because parallel E2E requests can reset the single-connection PGlite server
+- **Measured:** `pnpm check` passed with 365 unit and 50 browser tests; `CI=1 pnpm e2e` passed 30/30; the tenancy/admin E2E repeat run passed 25/25; `tests/integration/tenancy.test.ts` contains 12 isolation and authorization cases
+- **Release:** Work is pushed to `staging`; no `main` merge or `v0.5.0` tag was made
+
 ## Sprint 1 — completed
 
 - **Last completed sprint:** Sprint 1 · **Current sprint:** Sprint 2

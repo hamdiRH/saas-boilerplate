@@ -19,6 +19,7 @@ SaaS boilerplate — Next.js 16 (App Router), React 19, TypeScript (strict), Tai
 - `pnpm check` — runs everything above; **run before declaring any task done**
 - `pnpm commit` — interactive conventional commit
 - `pnpm db:cleanup` (purge expired sessions/tokens/rate limits) / `db:generate` / `db:migrate` / `db:reset` / `db:seed` / `db:studio` / `db:check` — Drizzle workflow (`db:seed` and `db:reset` only touch local databases)
+- `pnpm admin:grant` — grant platform-admin access to verified users listed in `ADMIN_EMAILS`
 - `pnpm setup:env` — generates `.env.local` with a random `BETTER_AUTH_SECRET`
 - `pnpm auth:schema` — regenerate the Better Auth schema reference after plugin changes
 - `pnpm email:dev` — preview email templates
@@ -34,7 +35,7 @@ src/db/           schema, client, seed        drizzle/            generated SQL 
 src/i18n/         next-intl routing/nav       src/locales/        en.json, fr.json (add keys to BOTH)
 src/actions/      Server Actions ('use server' only — no components)
 src/validations/  Zod schemas shared client/server
-src/data/         data-access layer: session guards (requireSession, withAuth), tenant helpers later
+src/data/         data-access layer: session/org/admin guards, tenant-scoped repositories
 src/hooks/        client hooks                src/templates/emails/  React Email templates
 src/libs/email/   email transports           scripts/            Node scripts (db, checks)
 tests/            test setup & utils          e2e/                Playwright
@@ -85,9 +86,11 @@ Auth: `src/libs/auth.ts` is server-only; `src/libs/auth-client.ts` is for the br
 ## Security
 
 - Authorization is enforced **server-side** in the data-access layer; `proxy.ts` is only an optimistic redirect.
-- Tenant data is accessed only through `tenantDb` helpers (from Sprint 4).
+- Tenant data is accessed only through `tenantDb(orgId)` in `src/data/tenant-db.ts`. Feature code in `src/app`, `src/components`, and `src/actions` must not import `@/db/client` or `@/db/schema`; `src/data/tenant-boundary.test.ts` enforces this boundary.
 - Validate all external input with Zod. Never log secrets, tokens, or passwords.
-- EVERY `page.tsx` under `src/app/[locale]/(app)` **and** `(admin)` calls `requireSession()`; Server Actions use `withAuth()`. A layout is never a guard (enforced by `src/data/guard-coverage.test.ts`).
+- Every page under `src/app/[locale]/(app)` explicitly enforces its own session and organization guard (`requireSession`, `requireOrgMember`, or `requirePagePermission`); every page under `(admin)` calls `requireAdmin()`. Server Actions use `withAuth()`; tenant mutations also use `withOrgPermission(...)`, and platform-admin mutations call `getAdminOrThrow()`. Layouts are never guards (page coverage is tested in `src/data/guard-coverage.test.ts`).
+- Foreign-tenant resource IDs and non-admin admin-page requests return not-found responses. Add each new permission to `src/libs/permissions.ts`, the permission matrix tests, and `docs/guides/rbac.md`.
+- Administrative mutations (including bans, role changes, session revocation, impersonation, organization deletion, and ownership transfer) write an `audit(...)` event. Never grant the `owner` role through invitations or role changes; ownership changes only through the ownership-transfer flow.
 - Never import `@/libs/auth` in client code — use `@/libs/auth-client`. Never read tokens/hashes in components.
 - Post-login redirects go through `sanitizeCallbackUrl`. Auth errors shown to users stay generic.
 
