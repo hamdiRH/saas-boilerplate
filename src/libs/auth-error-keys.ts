@@ -15,6 +15,10 @@ const KEYS: Record<string, string> = {
   INVALID_BACKUP_CODE: 'auth.errors.invalidCode',
   INVALID_TWO_FACTOR_COOKIE: 'auth.errors.twoFactorExpired',
   SOLE_OWNER: 'org.errors.soleOwner',
+  ORGANIZATION_ALREADY_EXISTS: 'org.create.slugTaken',
+  ORGANIZATION_SLUG_ALREADY_TAKEN: 'org.create.slugTaken',
+  SLUG_IS_TAKEN: 'org.create.slugTaken',
+  YOU_HAVE_REACHED_THE_MAXIMUM_NUMBER_OF_ORGANIZATIONS: 'org.errors.limit',
 };
 
 interface AuthClientError {
@@ -31,5 +35,11 @@ export function authErrorKey(
     return 'errors.rateLimited';
   }
   const key = error?.code ? KEYS[error.code] : undefined;
-  return key ?? fallback;
+  if (key) {
+    return key;
+  }
+  if (error?.status === 403) {
+    return 'errors.forbidden';
+  }
+  return fallback;
 }

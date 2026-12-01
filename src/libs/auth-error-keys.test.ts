@@ -23,3 +23,13 @@ it('uses the per-feature fallback and maps cancelled passkey prompts', () => {
     'auth.errors.passkeyCancelled',
   );
 });
+
+it('maps organization errors and falls back for unmapped forbidden errors', () => {
+  expect(authErrorKey({ code: 'ORGANIZATION_SLUG_ALREADY_TAKEN', status: 400 })).toBe(
+    'org.create.slugTaken',
+  );
+  expect(authErrorKey({ status: 403 })).toBe('errors.forbidden');
+  expect(authErrorKey({ code: 'EMAIL_NOT_VERIFIED', status: 403 })).toBe(
+    'auth.errors.emailNotVerified',
+  );
+});

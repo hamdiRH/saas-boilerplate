@@ -13,6 +13,7 @@ import {
   createPersonalOrganization,
   deleteSoleMemberOrganizations,
   findBlockingOrganizations,
+  listUserOrganizations,
   uniqueSlug,
 } from './org-queries';
 
@@ -68,6 +69,25 @@ describe('personal organizations', () => {
 
   it('never assigns a reserved slug', async () => {
     expect(await uniqueSlug(db, 'admin')).not.toBe('admin');
+  });
+
+  it('lists only organizations the user belongs to, with their role', async () => {
+    const ada = await newUser();
+    const stranger = await newUser();
+    const org = await createPersonalOrganization(db, {
+      id: ada.id,
+      name: 'Lister',
+      email: ada.email,
+    });
+    await createPersonalOrganization(db, {
+      id: stranger.id,
+      name: 'Other',
+      email: stranger.email,
+    });
+
+    const mine = await listUserOrganizations(db, ada.id);
+    expect(mine.map((item) => item.id)).toEqual([org.id]);
+    expect(mine[0]?.role).toBe('owner');
   });
 });
 
