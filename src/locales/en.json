@@ -342,6 +342,7 @@
         "confirmTitle": "Delete this organization?",
         "confirmDescription": "Type {name} to confirm. This cannot be undone.",
         "confirmLabel": "Organization name",
+        "cancel": "Cancel",
         "submit": "Delete permanently",
         "deleted": "Organization deleted."
       }

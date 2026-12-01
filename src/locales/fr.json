@@ -347,6 +347,7 @@
         "confirmTitle": "Supprimer cette organisation ?",
         "confirmDescription": "Saisissez {name} pour confirmer. Cette action est irréversible.",
         "confirmLabel": "Nom de l'organisation",
+        "cancel": "Annuler",
         "submit": "Supprimer définitivement",
         "deleted": "Organisation supprimée."
       }
