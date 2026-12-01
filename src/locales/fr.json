@@ -366,8 +366,10 @@
       "save": "Enregistrer",
       "saved": "Projet mis à jour.",
       "delete": "Supprimer",
+      "deleteFailed": "Impossible de supprimer le projet. Veuillez réessayer.",
       "deleted": "Projet supprimé.",
       "deleteConfirm": "Supprimer ce projet ? Cette action est irréversible.",
+      "cancel": "Annuler",
       "empty": "Aucun projet pour l'instant.",
       "searchPlaceholder": "Rechercher un projet",
       "page": "Page {page} sur {pages}",
@@ -412,7 +414,8 @@
     "slugFormat": "Utilisez des minuscules, des chiffres et des tirets (3 à 40 caractères)",
     "slugReserved": "Ce nom d'URL est réservé",
     "projectName": "Saisissez un nom de projet (1 à 80 caractères)",
-    "projectDescription": "La description est trop longue (500 caractères max)"
+    "projectDescription": "La description est trop longue (500 caractères max)",
+    "projectSearch": "La recherche ne doit pas dépasser 80 caractères"
   },
   "errors": {
     "title": "Une erreur est survenue",
