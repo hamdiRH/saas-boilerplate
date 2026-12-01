@@ -2,6 +2,8 @@ import { randomUUID } from 'node:crypto';
 
 import { eq } from 'drizzle-orm';
 
+import { createOrganizationWithOwner } from '@/data/org-queries';
+
 import { isLocalUrl, localDatabaseUrl } from './pool-config';
 import { account, user } from './schema';
 import type { DbLike } from './types';
@@ -40,6 +42,11 @@ export async function seed(db: DbLike, { hashPassword }: SeedOptions) {
     password: await hashPassword(DEMO_USER.password),
     providerId: 'credential',
     userId,
+  });
+  await createOrganizationWithOwner(db, {
+    name: 'Demo workspace',
+    slug: 'demo',
+    ownerId: userId,
   });
 }
 

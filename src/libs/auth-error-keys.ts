@@ -14,6 +14,7 @@ const KEYS: Record<string, string> = {
   INVALID_CODE: 'auth.errors.invalidCode',
   INVALID_BACKUP_CODE: 'auth.errors.invalidCode',
   INVALID_TWO_FACTOR_COOKIE: 'auth.errors.twoFactorExpired',
+  SOLE_OWNER: 'org.errors.soleOwner',
 };
 
 interface AuthClientError {

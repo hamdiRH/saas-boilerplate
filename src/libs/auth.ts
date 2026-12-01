@@ -4,9 +4,15 @@ import { randomUUID } from 'node:crypto';
 import { passkey } from '@better-auth/passkey';
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
+import { APIError } from 'better-auth/api';
 import { nextCookies } from 'better-auth/next-js';
-import { magicLink, twoFactor } from 'better-auth/plugins';
+import { magicLink, organization, twoFactor } from 'better-auth/plugins';
 
+import {
+  createPersonalOrganization,
+  deleteSoleMemberOrganizations,
+  findBlockingOrganizations,
+} from '@/data/org-queries';
 import { db } from '@/db/client';
 import * as schema from '@/db/schema';
 import type { DbLike } from '@/db/types';
@@ -61,6 +67,26 @@ export function createAuth(database: DbLike) {
     appName: Env.NEXT_PUBLIC_APP_NAME,
     baseURL: Env.NEXT_PUBLIC_APP_URL,
     database: drizzleAdapter(database, { provider: 'pg', schema }),
+    databaseHooks: {
+      user: {
+        create: {
+          after: async (created) => {
+            if (!Env.AUTO_CREATE_PERSONAL_ORG) {
+              return;
+            }
+            try {
+              await createPersonalOrganization(database, {
+                id: created.id,
+                name: created.name,
+                email: created.email,
+              });
+            } catch (error) {
+              getLogger('auth').error('Could not create the personal organization', { error });
+            }
+          },
+        },
+      },
+    },
     emailAndPassword: {
       enabled: true,
       maxPasswordLength: 128,
@@ -103,6 +129,12 @@ export function createAuth(database: DbLike) {
             runInBackground(() => sendOtpEmail({ user, code: otp, request: request?.request }));
           },
         },
+      }),
+      organization({
+        allowUserToCreateOrganization: true,
+        organizationLimit: Env.ORG_CREATION_LIMIT_PER_USER,
+        creatorRole: 'owner',
+        invitationExpiresIn: 60 * 60 * 24 * Env.INVITATION_EXPIRES_DAYS,
       }),
       magicLink({
         // seconds
@@ -166,8 +198,16 @@ export function createAuth(database: DbLike) {
       },
       deleteUser: {
         enabled: true,
-        // Deletion must be blocked or ownership transferred when the user is the sole owner
-        // of an organization that still has other members.
+        beforeDelete: async (target) => {
+          const blockingOrganizations = await findBlockingOrganizations(database, target.id);
+          if (blockingOrganizations.length > 0) {
+            throw new APIError('BAD_REQUEST', {
+              code: 'SOLE_OWNER',
+              message: 'Transfer ownership of your organizations before deleting your account.',
+            });
+          }
+          await deleteSoleMemberOrganizations(database, target.id);
+        },
       },
     },
 

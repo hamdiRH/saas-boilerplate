@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { session, user } from '@/db/schema';
+import { member, organization, session, user } from '@/db/schema';
 import { createAuth } from '@/libs/auth';
 import { setEmailTransport } from '@/libs/email';
 import { MemoryTransport } from '@/libs/email/memory-transport';
@@ -52,6 +52,27 @@ describe('sign-up and email verification', () => {
     expect(row.emailVerified).toBe(false);
     expect(await db.select().from(session).where(eq(session.userId, row.id))).toHaveLength(0);
     expect(firstLink(transport.last(email))).toContain('/api/auth/verify-email');
+  });
+
+  it('creates a personal organization for a newly registered user', async () => {
+    const email = nextEmail();
+    await signUpAndVerify(auth, transport, email);
+
+    const [account] = await db.select().from(user).where(eq(user.email, email));
+    if (!account) {
+      throw new Error('Sign-up should have created the user');
+    }
+    const [workspace] = await db
+      .select()
+      .from(organization)
+      .innerJoin(member, eq(member.organizationId, organization.id))
+      .where(eq(member.userId, account.id));
+
+    expect(workspace?.organization).toMatchObject({
+      name: "Test User's workspace",
+      slug: 'test-user',
+    });
+    expect(workspace?.member.role).toBe('owner');
   });
 
   it('blocks sign-in until the email is verified, then allows it', async () => {

@@ -64,6 +64,13 @@
       "when": 1796064496737,
       "tag": "0008_gigantic_warstar",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796142960182,
+      "tag": "0009_magical_vargas",
+      "breakpoints": true
     }
   ]
 }

@@ -28,6 +28,7 @@ export const session = pgTable(
     createdAt: tz('created_at').notNull().defaultNow(),
     expiresAt: tz('expires_at').notNull(),
     id: text('id').primaryKey(),
+    activeOrganizationId: text('active_organization_id'),
     ipAddress: text('ip_address'),
     token: text('token').notNull().unique(),
     updatedAt: tz('updated_at').notNull().defaultNow(),

@@ -1,0 +1,121 @@
+import { randomUUID } from 'node:crypto';
+
+import { eq } from 'drizzle-orm';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
+import { member, organization, user } from '@/db/schema';
+
+import { userFactory } from '../../tests/factories/user.factory';
+import { createTestDb } from '../../tests/utils/test-db';
+import type { TestDb } from '../../tests/utils/test-db';
+import {
+  createOrganizationWithOwner,
+  createPersonalOrganization,
+  deleteSoleMemberOrganizations,
+  findBlockingOrganizations,
+  uniqueSlug,
+} from './org-queries';
+
+let db: TestDb;
+let destroy: () => Promise<void>;
+
+beforeAll(async () => {
+  ({ db, destroy } = await createTestDb());
+}, 30_000);
+afterAll(() => destroy());
+
+async function newUser() {
+  const row = userFactory.build();
+  await db.insert(user).values(row);
+  return row;
+}
+
+describe('personal organizations', () => {
+  it('does not leave an organization behind when owner creation fails', async () => {
+    const slug = `orphan-${randomUUID().slice(0, 8)}`;
+    await expect(
+      createOrganizationWithOwner(db, {
+        name: 'Orphan candidate',
+        slug,
+        ownerId: randomUUID(),
+      }),
+    ).rejects.toThrow();
+    expect(await db.select().from(organization).where(eq(organization.slug, slug))).toHaveLength(0);
+  });
+
+  it('creates a workspace owned by the user with a unique slug', async () => {
+    const firstOwner = await newUser();
+    const first = await createPersonalOrganization(db, {
+      id: firstOwner.id,
+      name: 'Ada',
+      email: firstOwner.email,
+    });
+    const secondOwner = await newUser();
+    const second = await createPersonalOrganization(db, {
+      id: secondOwner.id,
+      name: 'Ada',
+      email: secondOwner.email,
+    });
+
+    expect(first.slug).toBe('ada');
+    expect(second.slug).not.toBe('ada');
+    const [ownerMembership] = await db
+      .select()
+      .from(member)
+      .where(eq(member.organizationId, first.id));
+    expect(ownerMembership).toMatchObject({ userId: firstOwner.id, role: 'owner' });
+  });
+
+  it('never assigns a reserved slug', async () => {
+    expect(await uniqueSlug(db, 'admin')).not.toBe('admin');
+  });
+});
+
+describe('account-deletion organization rules', () => {
+  it('blocks deletion when the user is the sole owner of a shared organization', async () => {
+    const owner = await newUser();
+    const teammate = await newUser();
+    const org = await createOrganizationWithOwner(db, {
+      name: 'Team',
+      slug: `team-${randomUUID().slice(0, 6)}`,
+      ownerId: owner.id,
+    });
+    await db
+      .insert(member)
+      .values({ id: randomUUID(), organizationId: org.id, userId: teammate.id, role: 'member' });
+
+    expect(await findBlockingOrganizations(db, owner.id)).toEqual([org.id]);
+    expect(await findBlockingOrganizations(db, teammate.id)).toEqual([]);
+  });
+
+  it('allows deletion with another owner and removes empty organizations', async () => {
+    const firstOwner = await newUser();
+    const secondOwner = await newUser();
+    const shared = await createOrganizationWithOwner(db, {
+      name: 'Shared',
+      slug: `shared-${randomUUID().slice(0, 6)}`,
+      ownerId: firstOwner.id,
+    });
+    await db.insert(member).values({
+      id: randomUUID(),
+      organizationId: shared.id,
+      userId: secondOwner.id,
+      role: 'owner',
+    });
+    const solo = await createPersonalOrganization(db, {
+      id: firstOwner.id,
+      name: 'Solo A',
+      email: firstOwner.email,
+    });
+
+    expect(await findBlockingOrganizations(db, firstOwner.id)).toEqual([]);
+
+    await deleteSoleMemberOrganizations(db, firstOwner.id);
+    expect(await db.select().from(organization).where(eq(organization.id, solo.id))).toHaveLength(
+      0,
+    );
+    expect(await db.select().from(organization).where(eq(organization.id, shared.id))).toHaveLength(
+      1,
+    );
+  });
+});
