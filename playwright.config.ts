@@ -14,6 +14,9 @@ const appEnv = {
   HOSTNAME: '0.0.0.0',
   NEXT_PUBLIC_APP_NAME: 'Nexora',
   PORT: '3000',
+  // Dummy values: they only make the GitHub button appear — we never complete a real OAuth flow
+  GITHUB_CLIENT_ID: 'e2e-github-id',
+  GITHUB_CLIENT_SECRET: 'e2e-github-secret',
 };
 
 export default defineConfig({
