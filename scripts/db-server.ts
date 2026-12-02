@@ -7,7 +7,7 @@ import { migrate } from 'drizzle-orm/pglite/migrator';
 import { Env } from '../src/libs/env';
 
 const port = Env.DB_SERVER_PORT;
-const dataDir = './local.db';
+const dataDir = Env.DB_DATA_DIR ?? './local.db';
 
 const main = async (): Promise<void> => {
   // Persisted on disk, so local data survives restarts.

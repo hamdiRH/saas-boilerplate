@@ -2,6 +2,13 @@
 
 Update this file at the end of every sprint. It is the first file an agent or a new developer reads.
 
+## Sprint 5 — in progress
+
+- **Last completed task:** S5-T04 · **Next task:** S5-T05
+- **E2E isolation:** Playwright uses its own PGlite database on port 5434 (`local.e2e.db`) and app on port 3100; `E2E_DEV=1` opts into the development server locally
+- **E2E personas:** Global setup creates owner, organization admin, member, and platform-admin sessions through the app API; persona state is stored under ignored `e2e/.auth/`
+- **Measured:** `pnpm e2e` passed 30 tests with 4 PWA tests skipped in 3.3 minutes; `CI=1` E2E passed all 34 tests in 2.1 minutes. No comparable pre-S5-T04 duration was recorded.
+
 ## Sprint 4 — completed
 
 - **Last completed sprint:** Sprint 4 · **Current sprint:** Sprint 5 · **Release target:** 0.5 MVP

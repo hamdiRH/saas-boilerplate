@@ -48,6 +48,8 @@ next-env.d.ts
 # local database (Sprint 1)
 local.db
 local.db-*
+local.e2e.db
+local.e2e.db-*
 
 
 

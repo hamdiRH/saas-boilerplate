@@ -7,6 +7,7 @@
 | `pnpm test:all`      | Both Vitest projects                                |
 | `pnpm test:coverage` | Coverage report                                     |
 | `pnpm e2e`           | End-to-end tests with Playwright                    |
+| `pnpm e2e:reset`     | Clear the isolated E2E database and saved personas  |
 | `pnpm storybook`     | Component workshop with accessibility checks        |
 
 ## Building blocks
@@ -16,6 +17,9 @@
 - **`createUserWithSession()` / `signIn()`** — real users with real cookies.
 - **`buildWorld()`** — two organizations, users for each role, a platform admin, and projects. Use it for permission and tenant-boundary tests.
 - **Playwright tests** — browser-based user flows live in `e2e/`.
+- **E2E personas** — `ownerPage`, `adminPage`, `memberPage`, and `platformAdminPage` start signed in against the isolated E2E database.
+
+The E2E runner starts its own PGlite database on port 5434 and app on port 3100. Use `pnpm e2e:reset` before a clean run; it removes only E2E database/auth state and preserves the shared `.emails` directory.
 
 ## Rules
 

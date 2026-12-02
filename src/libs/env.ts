@@ -72,6 +72,7 @@ export const Env = createEnv({
     BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET,
     DATABASE_URL: process.env.DATABASE_URL,
     DATABASE_URL_UNPOOLED: process.env.DATABASE_URL_UNPOOLED,
+    DB_DATA_DIR: process.env.DB_DATA_DIR,
     DB_SERVER_PORT: process.env.DB_SERVER_PORT,
     EMAIL_FROM: process.env.EMAIL_FROM,
     EMAIL_TRANSPORT: process.env.EMAIL_TRANSPORT,
@@ -120,6 +121,7 @@ export const Env = createEnv({
     DATABASE_URL: z.url().optional(),
     // Direct (non-pooled) URL used for migrations in production
     DATABASE_URL_UNPOOLED: z.url().optional(),
+    DB_DATA_DIR: z.string().min(1).optional(),
     DB_SERVER_PORT: z.coerce.number().int().positive().default(5433),
     EMAIL_FROM: z.string().min(3).optional(),
     // Optional override. Default: resend if a key exists, console in development, otherwise unset (sending fails loudly).

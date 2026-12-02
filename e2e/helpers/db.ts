@@ -5,7 +5,7 @@ import type { QueryResultRow } from 'pg';
 
 async function executeQuery<T extends QueryResultRow>(sql: string, params: unknown[]) {
   const pool = new Pool({
-    connectionString: 'postgres://postgres:postgres@127.0.0.1:5433/postgres',
+    connectionString: 'postgres://postgres:postgres@127.0.0.1:5434/postgres',
     max: 1,
   });
   try {
@@ -32,7 +32,7 @@ async function retryQuery<T extends QueryResultRow>(
   }
 }
 
-/** Read-only access for assertions while the PGlite server serializes connections. */
+/** Setup and assertion queries while PGlite serializes connections; specs should only read. */
 export function queryDb<T extends QueryResultRow = QueryResultRow>(
   sql: string,
   params: unknown[] = [],

@@ -137,11 +137,6 @@ test.describe('two-factor authentication', () => {
 });
 
 test.describe('social sign-in', () => {
-  test.skip(
-    !process.env.CI,
-    'Needs the dummy GITHUB_* env that Playwright sets for CI-mode servers: run with CI=1',
-  );
-
   test('only configured providers are offered and the redirect is correct', async ({ page }) => {
     await page.goto('/sign-in');
     await expect(page.getByRole('button', { name: 'Continue with GitHub' })).toBeVisible();
@@ -156,7 +151,7 @@ test.describe('social sign-in', () => {
     const url = new URL(authorizeRequest.url());
     expect(url.searchParams.get('client_id')).toBe('e2e-github-id');
     expect(url.searchParams.get('redirect_uri')).toBe(
-      'http://localhost:3000/api/auth/callback/github',
+      'http://localhost:3100/api/auth/callback/github',
     );
     // CSRF protection is on.
     expect(url.searchParams.get('state')).toBeTruthy();

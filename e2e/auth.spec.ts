@@ -145,7 +145,7 @@ test('callbackUrl pointing to another site is ignored', async ({ page, request, 
   await page.goto('/sign-in?callbackUrl=https%3A%2F%2Fevil.example%2Fphish');
   await signInViaUi(page, user.email, user.password);
 
-  await expect(page).toHaveURL(/localhost:3000\/dashboard\/[^/]+$/u);
+  await expect(page).toHaveURL(/localhost:3100\/dashboard\/[^/]+$/u);
 });
 
 test('the French experience: page and email', async ({ page }) => {
@@ -167,11 +167,6 @@ test('the French experience: page and email', async ({ page }) => {
 });
 
 test('repeated failed sign-ins are rate limited', async ({ request, baseURL }) => {
-  test.skip(
-    !process.env.CI,
-    'Rate limiting is off in local dev. Run against a production build with: CI=1 pnpm e2e',
-  );
-
   if (!baseURL) {
     throw new Error('Playwright baseURL must be configured');
   }
