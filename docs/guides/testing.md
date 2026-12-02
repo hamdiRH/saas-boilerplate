@@ -1,14 +1,16 @@
 # Testing
 
-| Command              | What it runs                                        |
-| -------------------- | --------------------------------------------------- |
-| `pnpm test`          | Unit and integration tests (Node, in-memory PGlite) |
-| `pnpm test:browser`  | Component tests in real Chromium                    |
-| `pnpm test:all`      | Both Vitest projects                                |
-| `pnpm test:coverage` | Coverage report                                     |
-| `pnpm e2e`           | End-to-end tests with Playwright                    |
-| `pnpm e2e:reset`     | Clear the isolated E2E database and saved personas  |
-| `pnpm storybook`     | Component workshop with accessibility checks        |
+| Command                  | What it runs                                        |
+| ------------------------ | --------------------------------------------------- |
+| `pnpm test`              | Unit and integration tests (Node, in-memory PGlite) |
+| `pnpm test:browser`      | Component tests in real Chromium                    |
+| `pnpm test:all`          | Both Vitest projects                                |
+| `pnpm test:coverage`     | Coverage report                                     |
+| `pnpm e2e`               | End-to-end tests with Playwright                    |
+| `pnpm e2e:reset`         | Clear the isolated E2E database and saved personas  |
+| `pnpm e2e:visual`        | Compare the visual screenshot matrix to baselines   |
+| `pnpm e2e:visual:update` | Update visual baselines (CI/Linux only)             |
+| `pnpm storybook`         | Component workshop with accessibility checks        |
 
 ## Building blocks
 
