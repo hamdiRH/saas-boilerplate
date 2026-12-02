@@ -4,10 +4,11 @@ Update this file at the end of every sprint. It is the first file an agent or a 
 
 ## Sprint 5 — in progress
 
-- **Last completed task:** S5-T05 · **Next task:** S5-T06
+- **Last completed task:** S5-T06 · **Next task:** S5-T07
 - **E2E isolation:** Playwright uses its own PGlite database on port 5434 (`local.e2e.db`) and app on port 3100; `E2E_DEV=1` opts into the development server locally
 - **E2E personas:** Global setup creates owner, organization admin, member, and platform-admin sessions through the app API; persona state is stored under ignored `e2e/.auth/`
-- **Visual harness:** 64 screenshot cases cover six public pages and two authenticated pages across en/fr, light/dark, and desktop/mobile. Local snapshots were generated and compared successfully but removed; official baselines are deferred to S5-T06 CI.
+- **Visual harness:** 64 screenshot cases cover six public pages and two authenticated pages across en/fr, light/dark, and desktop/mobile. Local snapshots were generated and compared successfully but removed; official baselines will be produced by the T06 CI workflow.
+- **Visual baseline process:** `.github/workflows/visual-update.yml` regenerates baselines on Linux for labeled same-repository PRs or manual dispatch; the pre-commit hook blocks local snapshot commits. The workflow is ready; initial committed baselines await its first authorized run.
 - **Measured:** `pnpm e2e` passed 30 tests with 4 PWA tests skipped in 3.3 minutes; `CI=1` E2E passed all 34 tests in 2.1 minutes; `pnpm e2e:visual:update` generated 64 snapshots and `pnpm e2e:visual` compared all 64 in 3.1 minutes. A deliberate large visual change caused the corresponding screenshot tests to fail. No comparable pre-S5-T04 duration was recorded.
 
 ## Sprint 4 — completed
