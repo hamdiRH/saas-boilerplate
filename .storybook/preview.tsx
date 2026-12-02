@@ -12,7 +12,7 @@ const messages = { en, fr } as const;
 const withIntl: Decorator = (Story, context) => {
   const locale = context.globals.locale === 'fr' ? 'fr' : 'en';
   return (
-    <NextIntlClientProvider locale={locale} messages={messages[locale]}>
+    <NextIntlClientProvider locale={locale} messages={messages[locale]} timeZone="UTC">
       <Story />
     </NextIntlClientProvider>
   );

@@ -21,7 +21,7 @@ export function LocaleSwitcher() {
           locale={locale}
           lang={locale}
           hrefLang={locale}
-          aria-label={t(locale)}
+          aria-label={`${locale} (${t(locale)})`}
           aria-current={locale === current ? 'true' : undefined}
           className={cn(
             'rounded px-2 py-1 uppercase',
