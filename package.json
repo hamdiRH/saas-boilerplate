@@ -29,6 +29,7 @@
     "test": "vitest run --project unit",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
+    "coverage:summary": "node scripts/coverage-summary.mjs",
     "test:browser": "vitest run --project browser",
     "test:all": "vitest run",
     "check:agents": "node scripts/check-agent-files.mjs",

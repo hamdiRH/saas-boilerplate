@@ -22,11 +22,22 @@ export default defineConfig({
         'src/**/*.stories.*',
         'src/**/*.d.ts',
         'src/types/**',
+        'src/locales/**',
         '**/*.test.*',
+        'src/app/**/{page,layout,loading,error,global-error,not-found,default,template}.tsx',
+        'src/proxy.ts',
       ],
       include: ['src/**/*.{ts,tsx}'],
       provider: 'v8',
-      reporter: ['text', 'lcov'],
+      reporter: ['text-summary', 'lcov', 'html', 'json-summary'],
+      thresholds: {
+        branches: 52,
+        functions: 51,
+        lines: 50,
+        statements: 50,
+        'src/data/**': { lines: 63 },
+        'src/libs/**': { lines: 80 },
+      },
     },
     env: {
       // Safe defaults so modules that import Env.ts can load in tests
