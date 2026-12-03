@@ -85,7 +85,7 @@ it('only the invited address can accept', async () => {
     .from(member)
     .where(eq(member.organizationId, invite.organizationId));
   expect(members).toHaveLength(1);
-});
+}, 15_000);
 
 it('the invited user joins with the invited role', async () => {
   const { invite, invitee } = await inviteFlow();
@@ -96,7 +96,7 @@ it('the invited user joins with the invited role', async () => {
     .from(member)
     .where(eq(member.organizationId, invite.organizationId));
   expect(members.map((item) => item.role).toSorted()).toEqual(['member', 'owner']);
-});
+}, 15_000);
 
 it('an expired invitation cannot be accepted', async () => {
   const { invite, invitee } = await inviteFlow();
@@ -108,7 +108,7 @@ it('an expired invitation cannot be accepted', async () => {
   await expect(
     auth.api.acceptInvitation({ body: { invitationId: invite.id }, headers: invitee.headers }),
   ).rejects.toThrow();
-});
+}, 15_000);
 
 it('a plain member cannot invite people', async () => {
   const { invite, invitee, org } = await inviteFlow();
@@ -120,4 +120,4 @@ it('a plain member cannot invite people', async () => {
       headers: invitee.headers,
     }),
   ).rejects.toThrow();
-});
+}, 15_000);

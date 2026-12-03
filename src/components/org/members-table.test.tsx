@@ -97,3 +97,16 @@ test('members see the directory and their own leave action without management co
   expect(screen.getByRole('button', { name: 'Remove' }).elements()).toHaveLength(0);
   await expect.element(screen.getByRole('button', { name: 'Leave organization' })).toBeVisible();
 });
+
+test('removes a manageable member and refreshes the directory', async () => {
+  const screen = await renderWithIntl(
+    <MembersTable actorRole="owner" currentMemberId="owner-id" members={members} orgSlug="acme" />,
+  );
+  await screen.getByRole('button', { name: 'Remove' }).first().click();
+
+  await vi.waitFor(() =>
+    expect(removeMember).toHaveBeenCalledWith({ orgSlug: 'acme', memberId: 'admin-id' }),
+  );
+  expect(toastSuccess).toHaveBeenCalledOnce();
+  expect(refresh).toHaveBeenCalledOnce();
+});

@@ -22,6 +22,17 @@ beforeEach(() => {
   inviteMember.mockResolvedValue({ data: { id: 'invitation-id' }, error: null });
 });
 
+test('rejects invalid email addresses without calling the auth client', async () => {
+  const screen = await renderWithIntl(
+    <InviteMemberForm organizationId="org-123" roles={['admin', 'member']} />,
+  );
+  await screen.getByLabelText('Email address').fill('not-an-email');
+  await screen.getByRole('button', { name: 'Send invitation' }).click();
+
+  await expect.element(screen.getByText('Enter a valid email address')).toBeVisible();
+  expect(inviteMember).not.toHaveBeenCalled();
+});
+
 test('sends an invitation using the selected organization and default member role', async () => {
   const screen = await renderWithIntl(
     <InviteMemberForm organizationId="org-123" roles={['admin', 'member']} />,
@@ -54,4 +65,13 @@ test('shows a useful error when the invited email already has a pending invitati
     .element(screen.getByText('This person already has a pending invitation.'))
     .toBeVisible();
   expect(refresh).not.toHaveBeenCalled();
+});
+
+test('renders invitation controls in French', async () => {
+  const screen = await renderWithIntl(
+    <InviteMemberForm organizationId="org-123" roles={['member']} />,
+    { locale: 'fr' },
+  );
+
+  await expect.element(screen.getByRole('button', { name: "Envoyer l'invitation" })).toBeVisible();
 });

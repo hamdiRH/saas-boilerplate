@@ -4,12 +4,16 @@ Update this file at the end of every sprint. It is the first file an agent or a 
 
 ## Sprint 5 — in progress
 
-- **Last completed task:** S5-T07 · **Next task:** S5-T08
+- **Last completed task:** S5-T13 · **Next task:** Sprint 5 wrap-up
 - **E2E isolation:** Playwright uses its own PGlite database on port 5434 (`local.e2e.db`) and app on port 3100; `E2E_DEV=1` opts into the development server locally
 - **E2E personas:** Global setup creates owner, organization admin, member, and platform-admin sessions through the app API; persona state is stored under ignored `e2e/.auth/`
 - **Visual harness:** 64 screenshot cases cover six public pages and two authenticated pages across en/fr, light/dark, and desktop/mobile. Local snapshots were generated and compared successfully but removed; official baselines will be produced by the T06 CI workflow.
 - **Visual baseline process:** `.github/workflows/visual-update.yml` regenerates baselines on Linux for labeled same-repository PRs or manual dispatch; the pre-commit hook blocks local snapshot commits. The workflow is ready; initial committed baselines await its first authorized run.
-- **Coverage baseline (S5-T07):** 52.56% lines, 53.03% functions, 52.48% statements, and 54.29% branches; enforced floors are 50/51/50/52. `src/data/**` measured 65.85% lines (floor 63), and `src/libs/**` 82.71% (floor 80).
+- **Coverage (S5-T13):** 68.06% lines, 67.04% functions, 67.77% statements, and 64.18% branches; enforced floors are 68/67/67/64. UI line coverage: forms 96%, auth 84%, org 72%, account 83%. `src/data/**` is 74.39% (floor 74) and `src/libs/**` is 83.88% (floor 83).
+- **Coverage deviation:** The tutorial's 80/80/70 global and 85% `src/data/**` / `src/libs/**` goals were not reached by the scoped component work. Floors were raised to the highest whole percentages below measured coverage; no code was excluded. The remaining gap includes untested PWA/service-worker and other non-UI modules.
+- **Browser stability:** 89 component tests passed in five consecutive runs.
+- **Mutation spot-checks:** Removing the backup-code completion guard, the MFA redirect branch, or the default invitation role caused its targeted regression test to fail.
+- **Measured:** `pnpm test:coverage` passed 114 files and 622 tests at the final thresholds. Auth-backed invitation and TOTP integration cases use 15-second per-test timeouts so coverage instrumentation does not exceed Vitest's 5-second default.
 - **Measured:** `pnpm e2e` passed 30 tests with 4 PWA tests skipped in 3.3 minutes; `CI=1` E2E passed all 34 tests in 2.1 minutes; `pnpm e2e:visual:update` generated 64 snapshots and `pnpm e2e:visual` compared all 64 in 3.1 minutes. A deliberate large visual change caused the corresponding screenshot tests to fail. No comparable pre-S5-T04 duration was recorded.
 
 ## Sprint 4 — completed
