@@ -13,27 +13,39 @@ permissions:
   contents: read
 
 env:
-  # Valid dummy values so the build passes env validation (no secrets needed for CI)
-  NEXT_PUBLIC_APP_URL: http://localhost:3000
-  NEXT_PUBLIC_APP_NAME: Nexora
+  # Valid dummy values so the build passes env validation (no real secrets in PR CI)
+  NEXT_PUBLIC_APP_URL: http://localhost:3100 # must match the E2E app URL: NEXT_PUBLIC_* is baked in at build time
+  NEXT_PUBLIC_APP_NAME: SaaS Boilerplate
   BETTER_AUTH_SECRET: ci-only-secret-ci-only-secret-0123456789
-  # CI only: lets a production build use the embedded database and the console email transport.
-  # Never set this on a real deployment.
-  ALLOW_LOCAL_SERVICES: 'true'
 
 jobs:
+  # Docs-only PRs skip the heavy jobs
+  changes:
+    name: Changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: filter
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            code:
+              - '**'
+              - '!docs/**'
+              - '!**/*.md'
+
   quality:
-    name: Quality (types, lint, format, knip)
+    name: Quality
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4 # reads "packageManager" from package.json
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm format:check
@@ -43,45 +55,52 @@ jobs:
       - run: pnpm db:check
 
   test:
-    name: Tests (unit + browser)
+    name: Tests + coverage
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - name: Cache Playwright browsers
-        uses: actions/cache@v4
+      - uses: ./.github/actions/setup
+      - uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
       - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm test
-      - run: pnpm test:browser
+      - run: pnpm test:coverage # unit + browser, merged, thresholds enforced
+      - uses: codecov/codecov-action@v5
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: coverage/lcov.info
+          fail_ci_if_error: false # forks have no token; a Codecov outage must not block merges
 
   build:
     name: Build
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - name: Cache Next.js build
-        uses: actions/cache@v4
+      - uses: ./.github/actions/setup
+      - uses: actions/cache@v4
         with:
           path: .next/cache
           key: nextjs-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('src/**') }}
           restore-keys: nextjs-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
       - run: pnpm build
+
+  storybook:
+    name: Storybook
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - run: pnpm build-storybook
 
   commitlint:
     name: Commit messages
@@ -95,30 +114,19 @@ jobs:
       - uses: wagoid/commitlint-github-action@v6
         with:
           configFile: commitlint.config.mjs
-  e2e:
-    name: E2E
+
+  # The ONLY check branch protection needs. Skipped jobs count as success; failed/cancelled ones don't.
+  ci-ok:
+    name: CI OK
+    if: always()
+    needs: [changes, quality, test, build, storybook, commitlint]
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - name: Cache Playwright browsers
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
-      - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm e2e
-      - uses: actions/upload-artifact@v4
-        if: failure()
-        with:
-          name: playwright-report
-          path: |
-            playwright-report
-            test-results
-          retention-days: 7
+      - name: Verify every job passed or was skipped
+        run: |
+          echo '${{ toJSON(needs) }}'
+          if echo '${{ toJSON(needs) }}' | grep -E '"result": "(failure|cancelled)"'; then
+            echo "❌ At least one job failed"; exit 1
+          fi
+          echo "✅ All required jobs passed (or were skipped)"

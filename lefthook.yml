@@ -46,7 +46,7 @@ pre-commit:
   parallel: false
   commands:
     lint-staged:
-      run: pnpm exec lint-staged
+      run: pnpm exec lint-staged --relative --max-arg-length 4096
     visual-baselines:
       glob: 'e2e/visual/__screenshots__/**'
       run: node scripts/check-visual-baselines.mjs
