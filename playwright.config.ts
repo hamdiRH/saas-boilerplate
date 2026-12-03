@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const isCI = !!process.env.CI;
+const usePrebuiltBuild = process.env.E2E_PREBUILT === '1';
 const baseURL = 'http://localhost:3000';
 
 // The console transport writes .emails/*.json for E2E verification.
@@ -38,7 +39,7 @@ export default defineConfig({
       timeout: 120_000,
     },
     {
-      command: 'pnpm build && pnpm start',
+      command: usePrebuiltBuild ? 'pnpm start' : 'pnpm build && pnpm start',
       env: appEnv,
       reuseExistingServer: false,
       timeout: 300_000,
