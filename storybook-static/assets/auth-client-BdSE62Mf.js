@@ -1,1 +1,0 @@
-import{n as e}from"./rolldown-runtime-2s6bX4vc.js";var t,n,r;function i(){return(i=e((()=>{t=()=>Promise.resolve({data:null,error:null}),n=new Proxy(t,{get:(e,t)=>t===`then`?void 0:n}),r=n})))()}export{i as n,r as t};
