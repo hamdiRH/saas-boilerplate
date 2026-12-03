@@ -1,12 +1,19 @@
 import { z } from 'zod';
 
+import { NO_NULL_BYTES_MESSAGE, noNullBytes } from './common';
+
 export const projectSchema = z.object({
   name: z
     .string()
     .trim()
     .min(1, { message: 'validation.projectName' })
-    .max(80, { message: 'validation.projectName' }),
-  description: z.string().trim().max(500, { message: 'validation.projectDescription' }),
+    .max(80, { message: 'validation.projectName' })
+    .refine(noNullBytes, NO_NULL_BYTES_MESSAGE),
+  description: z
+    .string()
+    .trim()
+    .max(500, { message: 'validation.projectDescription' })
+    .refine(noNullBytes, NO_NULL_BYTES_MESSAGE),
   status: z.enum(['active', 'archived']),
 });
 

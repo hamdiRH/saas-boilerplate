@@ -2,11 +2,14 @@ import { z } from 'zod';
 
 import { checkSlug } from '@/libs/slug';
 
+import { NO_NULL_BYTES_MESSAGE, noNullBytes } from './common';
+
 const orgName = z
   .string()
   .trim()
   .min(2, { message: 'validation.orgName' })
-  .max(60, { message: 'validation.orgName' });
+  .max(60, { message: 'validation.orgName' })
+  .refine(noNullBytes, NO_NULL_BYTES_MESSAGE);
 
 const orgSlug = z.string().superRefine((value, ctx) => {
   const result = checkSlug(value);

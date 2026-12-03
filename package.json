@@ -32,6 +32,7 @@
     "test": "vitest run --project unit",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
+    "test:timing": "vitest run --config vitest.timing.config.mts --project timing --silent=false",
     "coverage:summary": "node scripts/coverage-summary.mjs",
     "test:browser": "vitest run --project browser",
     "test:all": "vitest run",

@@ -3159,14 +3159,8 @@ describe('authentication does not reveal which emails exist', () => {
 ```ts
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 
-vi.mock('next/headers', async () => (await import('./mocks')).nextHeadersModule());
-vi.mock('next/navigation', async () => (await import('./mocks')).nextNavigationModule());
-vi.mock('next-intl/server', async () => (await import('./mocks')).nextIntlServerModule());
-vi.mock('@/i18n/navigation', async () => (await import('./mocks')).intlNavigationModule());
-vi.mock('@/db/client', async () => (await import('./mocks')).testDbModule());
-
 import { db as mockedDb } from '@/db/client';
-import { auth } from '@/libs/Auth';
+import { auth } from '@/libs/auth';
 import { setEmailTransport } from '@/libs/email';
 import { MemoryTransport } from '@/libs/email/memory-transport';
 
@@ -3174,53 +3168,103 @@ import { createUserWithSession } from '../utils/auth';
 import type { TestDb } from '../utils/test-db';
 import { testDb } from './mocks';
 
+vi.mock('next/headers', async () => {
+  const mocks = await import('./mocks');
+  return mocks.nextHeadersModule();
+});
+vi.mock('next/navigation', async () => {
+  const mocks = await import('./mocks');
+  return mocks.nextNavigationModule();
+});
+vi.mock('next-intl/server', async () => {
+  const mocks = await import('./mocks');
+  return mocks.nextIntlServerModule();
+});
+vi.mock('@/i18n/navigation', async () => {
+  const mocks = await import('./mocks');
+  return mocks.intlNavigationModule();
+});
+vi.mock('@/db/client', async () => {
+  const mocks = await import('./mocks');
+  return mocks.testDbModule();
+});
+
 const db = mockedDb as unknown as TestDb;
 const transport = new MemoryTransport();
 let knownEmail = '';
 
 beforeAll(async () => {
   setEmailTransport(transport);
-  knownEmail = (await createUserWithSession({ db, auth, transport })).email;
+  const user = await createUserWithSession({ db, auth, transport });
+  knownEmail = user.email;
 }, 60_000);
 afterAll(async () => {
   setEmailTransport(undefined);
   await testDb.destroy();
 });
 
-const median = (values: number[]) =>
-  [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)]!;
+const median = (values: number[]) => {
+  const sorted = values.toSorted((left, right) => left - right);
+  const middle = sorted[Math.floor(values.length / 2)];
+  if (middle === undefined) {
+    throw new Error('Cannot compute the median of an empty sample.');
+  }
+  return middle;
+};
 
 async function timeSignIn(email: string) {
   const samples: number[] = [];
   for (let i = 0; i < 9; i += 1) {
     const started = performance.now();
+    // oxlint-disable-next-line eslint/no-await-in-loop -- Keep each timing sample sequential.
     await auth.api
       .signInEmail({ body: { email, password: 'definitely-wrong-123' } })
-      .catch(() => undefined);
+      .catch(() => null);
     samples.push(performance.now() - started);
   }
   return median(samples);
 }
 
-// Run with: pnpm test:timing   (noisy on shared machines, so it is not part of the normal suite)
-it.skipIf(!process.env.RUN_TIMING_TESTS)(
-  'sign-in takes about as long for unknown emails as for known ones',
-  async () => {
-    const known = await timeSignIn(knownEmail);
-    const unknown = await timeSignIn('nobody-at-all@example.com');
-    const ratio = known / unknown;
+it('sign-in takes about as long for unknown emails as for known ones', async () => {
+  const known = await timeSignIn(knownEmail);
+  const unknown = await timeSignIn('nobody-at-all@example.com');
+  const ratio = known / unknown;
 
-    console.info(
-      `median known=${known.toFixed(0)}ms unknown=${unknown.toFixed(0)}ms ratio=${ratio.toFixed(2)}`,
-    );
-    expect(ratio).toBeGreaterThan(0.4);
-    expect(ratio).toBeLessThan(2.5);
-  },
-  120_000,
+  console.info(
+    `median known=${known.toFixed(0)}ms unknown=${unknown.toFixed(0)}ms ratio=${ratio.toFixed(2)}`,
+  );
+  expect(ratio).toBeGreaterThan(0.4);
+  expect(ratio).toBeLessThan(2.5);
+}, 120_000);
+```
+
+📄 **Exclude `tests/security/timing.test.ts` from the regular unit project in `vitest.config.mts`**, then create `vitest.timing.config.mts`:
+
+```ts
+import { defineConfig, mergeConfig } from 'vitest/config';
+
+import baseConfig from './vitest.config.mjs';
+
+export default mergeConfig(
+  baseConfig,
+  defineConfig({
+    test: {
+      projects: [
+        {
+          extends: true,
+          test: {
+            environment: 'node',
+            include: ['tests/security/timing.test.ts'],
+            name: 'timing',
+          },
+        },
+      ],
+    },
+  }),
 );
 ```
 
-📄 **Edit `package.json`:** `"test:timing": "cross-env RUN_TIMING_TESTS=1 vitest run --project unit tests/security/timing.test.ts"`
+📄 **Edit `package.json`:** `"test:timing": "vitest run --config vitest.timing.config.mts --project timing --silent=false"`. This keeps the opt-in timing check separate without reading `process.env` in test code and prints the measured ratio.
 
 ### ✅ Verify
 
