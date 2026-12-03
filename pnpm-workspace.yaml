@@ -33,3 +33,5 @@ skills:
     - .cursor/skills
     - .gemini/skills
     - .github/skills
+overrides:
+  'cross-spawn@>=7.0.0 <7.1.0': 7.1.2
