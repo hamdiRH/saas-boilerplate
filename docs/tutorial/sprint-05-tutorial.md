@@ -2412,18 +2412,19 @@ import { createTestDb } from '../utils/test-db';
 /** The "current request" — tests set `headers` to the cookies of whoever is calling. */
 export const actor = { headers: new Headers() };
 
-export const testDb: { destroy: () => Promise<void> } = { destroy: async () => undefined };
+export const testDb: { destroy: () => Promise<void> } = { destroy: () => Promise.resolve() };
 
 export const nextHeadersModule = () => ({
-  headers: async () => actor.headers,
+  headers: () => Promise.resolve(actor.headers),
   // Better Auth's nextCookies plugin may touch cookies(); nothing to persist in tests
-  cookies: async () => ({
-    get: () => undefined,
-    getAll: () => [],
-    set: () => undefined,
-    delete: () => undefined,
-    has: () => false,
-  }),
+  cookies: () =>
+    Promise.resolve({
+      get: () => null,
+      getAll: () => [],
+      set: () => null,
+      delete: () => null,
+      has: () => false,
+    }),
 });
 
 export const nextNavigationModule = () => ({
@@ -2436,8 +2437,8 @@ export const nextNavigationModule = () => ({
 });
 
 export const nextIntlServerModule = () => ({
-  getLocale: async () => 'en',
-  getTranslations: async () => (key: string) => key,
+  getLocale: () => Promise.resolve('en'),
+  getTranslations: () => Promise.resolve((key: string) => key),
 });
 
 export const intlNavigationModule = () => ({
@@ -2504,6 +2505,10 @@ export const ACTION_REGISTRY: Record<string, Coverage> = {
     requirement: 'platform admin (admin success path: e2e/admin.spec.ts)',
   },
   stopImpersonation: { kind: 'matrix', requirement: 'signed in AND impersonating' },
+
+  subscribePush: { kind: 'matrix', requirement: 'signed in; push feature enabled' },
+  unsubscribePush: { kind: 'matrix', requirement: 'signed in; own subscriptions only' },
+  sendTestPush: { kind: 'matrix', requirement: 'signed in; push feature enabled' },
 };
 ```
 
@@ -2524,10 +2529,10 @@ function exportedActions(): string[] {
     .filter((file) => file.endsWith('.ts'))
     .flatMap((file) =>
       [
-        ...readFileSync(path.join(ACTIONS_DIR, file), 'utf8').matchAll(
-          /export async function (\w+)\(/g,
+        ...readFileSync(path.join(ACTIONS_DIR, file), 'utf-8').matchAll(
+          /export async function \w+\(/gu,
         ),
-      ].map((match) => match[1]!),
+      ].map((match) => match[0].slice('export async function '.length, -1)),
     );
 }
 
@@ -2558,13 +2563,6 @@ it('exempt rows must explain where the action is covered', () => {
 ```ts
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
-// ── Fake ONLY the Next.js plumbing and the database module; everything else is the real thing ──
-vi.mock('next/headers', async () => (await import('./mocks')).nextHeadersModule());
-vi.mock('next/navigation', async () => (await import('./mocks')).nextNavigationModule());
-vi.mock('next-intl/server', async () => (await import('./mocks')).nextIntlServerModule());
-vi.mock('@/i18n/navigation', async () => (await import('./mocks')).intlNavigationModule());
-vi.mock('@/db/client', async () => (await import('./mocks')).testDbModule());
-
 import { changePassword, revokeOtherSessions, revokeSession } from '@/actions/account';
 import {
   banUser,
@@ -2581,20 +2579,43 @@ import {
   updateMemberRole,
 } from '@/actions/organization';
 import { createProject, deleteProject, updateProject } from '@/actions/projects';
+import { sendTestPush, subscribePush, unsubscribePush } from '@/actions/push';
+import { getAdminOrThrow } from '@/data/admin';
 import { createTenantDb } from '@/data/tenant-db';
 import { db as mockedDb } from '@/db/client';
 import { user } from '@/db/schema';
-import { auth } from '@/libs/Auth';
+import { auth } from '@/libs/auth';
 import { setEmailTransport } from '@/libs/email';
 import { MemoryTransport } from '@/libs/email/memory-transport';
 import type { ActionResult } from '@/utils/action';
 
 import { userFactory } from '../factories/user.factory';
-import { signIn } from '../utils/auth';
 import type { TestDb } from '../utils/test-db';
 import { buildWorld, type World } from '../utils/world';
 import { ACTION_REGISTRY } from './action-registry';
 import { actor, testDb } from './mocks';
+
+// ── Fake ONLY the Next.js plumbing and the database module; everything else is the real thing ──
+vi.mock('next/headers', async () => {
+  const mocks = await import('./mocks');
+  return mocks.nextHeadersModule();
+});
+vi.mock('next/navigation', async () => {
+  const mocks = await import('./mocks');
+  return mocks.nextNavigationModule();
+});
+vi.mock('next-intl/server', async () => {
+  const mocks = await import('./mocks');
+  return mocks.nextIntlServerModule();
+});
+vi.mock('@/i18n/navigation', async () => {
+  const mocks = await import('./mocks');
+  return mocks.intlNavigationModule();
+});
+vi.mock('@/db/client', async () => {
+  const mocks = await import('./mocks');
+  return mocks.testDbModule();
+});
 
 type Outcome = 'ok' | 'UNAUTHENTICATED' | 'FORBIDDEN' | 'NOT_FOUND' | 'VALIDATION_ERROR';
 const ACTORS = [
@@ -2774,6 +2795,25 @@ const CASES: Record<string, Case> = {
     call: () => revokeOtherSessions(),
     expected: signedIn('ok'),
   },
+
+  subscribePush: {
+    input: () => ({
+      endpoint: 'https://push.example.com/subscription',
+      keys: { auth: 'auth-key', p256dh: 'public-key' },
+    }),
+    call: subscribePush,
+    expected: signedIn('NOT_FOUND'),
+  },
+  unsubscribePush: {
+    input: () => ({ endpoint: 'https://push.example.com/subscription' }),
+    call: unsubscribePush,
+    expected: signedIn('ok'),
+  },
+  sendTestPush: {
+    input: () => ({}),
+    call: sendTestPush,
+    expected: signedIn('NOT_FOUND'),
+  },
 };
 
 describe('the matrix covers exactly what the registry says it covers', () => {
@@ -2783,6 +2823,22 @@ describe('the matrix covers exactly what the registry says it covers', () => {
       .map(([name]) => name)
       .sort();
     expect(Object.keys(CASES).sort()).toEqual(declared);
+  });
+});
+
+describe('the platform-admin guard', () => {
+  it.each(ACTORS)('handles %s', async (who) => {
+    actor.headers = headersFor(who);
+
+    if (who === 'platformAdmin') {
+      await expect(getAdminOrThrow()).resolves.toMatchObject({
+        user: { id: world.people.platformAdmin.id },
+      });
+      return;
+    }
+
+    const code = who === 'anon' ? 'UNAUTHENTICATED' : 'FORBIDDEN';
+    await expect(getAdminOrThrow()).rejects.toMatchObject({ code });
   });
 });
 
@@ -2809,10 +2865,10 @@ for (const [name, testCase] of Object.entries(CASES)) {
 pnpm test tests/security                 # the whole suite (≈ 15–40 s, six real sign-ins)
 ```
 
-Expect ~**110** assertions, all green. Now prove the suite has teeth — **each of these must make it fail** (revert after each):
+Expect ~**130** assertions, all green. The three push actions are included too (push is disabled in the test environment). Now prove the suite has teeth — **each of these must make it fail** (revert after each):
 
 1. In `deleteProject` (`src/actions/projects.ts`) change `{ project: ['delete'] }` to `{ project: ['read'] }` → `deleteProject as memberA` fails.
-2. In `getAdminOrThrow` remove the `isPlatformAdmin` check → every `platformOnly` case fails for owners/members.
+2. In `getAdminOrThrow` remove the `isPlatformAdmin` check → the direct platform-admin guard cases fail for owners/members (Better Auth also rejects its own admin APIs).
 3. In `src/actions/projects.ts` add a new exported action `export async function archiveProject() {…}` → `action-coverage.test.ts` fails with _"New action(s) without a security classification: archiveProject"_.
 4. In `getOrgMembershipOrThrow` return the membership without checking the user → `outsider`/`ownerB` cases fail.
 
