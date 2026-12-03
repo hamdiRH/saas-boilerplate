@@ -55,6 +55,7 @@ jobs:
       - run: pnpm knip
       - run: pnpm check:env
       - run: pnpm check:agents
+      - run: pnpm i18n:check
       - run: pnpm db:check
 
   test:

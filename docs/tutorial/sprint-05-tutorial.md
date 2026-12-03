@@ -2349,7 +2349,7 @@ i18n:
 pnpm i18n:unused
 ```
 
-You will see **many** "unused" keys — and most are **false positives**, because we build keys dynamically:
+You will see **many** "unused" keys — and most are **false positives**, because we build keys dynamically. The command can exit non-zero when it finds candidates, so it is deliberately excluded from `pnpm check` and CI:
 
 - `t(\`strength.${label}\`)`, `tRoles(role)`, `t(item.key)` (computed at runtime)
 - Zod messages like `'validation.email'` and error maps like `'auth.errors.invalidCredentials'` (strings in code, not `t()` calls)

@@ -53,6 +53,7 @@ Auth: `src/libs/auth.ts` is server-only; `src/libs/auth-client.ts` is for the br
 - No business logic inside components; put it in `src/services/` and data access in `src/data/` (when they exist).
 - Reuse shadcn primitives; compose classes with `cn()` from `@/utils/cn`. Never nest a link inside a `Button`: style the `Link` with `buttonVariants()`.
 - User-facing strings: always via next-intl (`useTranslations`/`getTranslations`); Zod messages are i18n keys.
+- Run `pnpm i18n:check` after changing locale files; keep both languages in the same commit.
 - Mutations: Server Action built with `createAction(schema, handler, { guard })` returning `ActionResult<T>`; throw `AppError` subclasses. Authenticated actions pass `guard: getSessionOrThrow` so the session is checked **before** input validation.
 - Database changes: edit `src/db/schema/*` → `pnpm db:generate` → commit the SQL in `drizzle/`. Never edit generated SQL by hand.
 - Internal links: `Link` from `@/i18n/navigation`, never `next/link`.

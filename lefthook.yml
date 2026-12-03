@@ -56,6 +56,8 @@ commit-msg:
       run: pnpm exec commitlint --edit {1}
 pre-push:
   commands:
+    i18n:
+      run: pnpm i18n:check
     typecheck:
       run: pnpm typecheck
     tests:
