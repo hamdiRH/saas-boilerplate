@@ -24,7 +24,11 @@ export async function makeAdmin(email: string) {
       });
       return;
     } catch (error) {
-      if (!(error instanceof Error) || !error.message.includes('ECONNRESET') || attempt === 4) {
+      if (
+        !(error instanceof Error) ||
+        !/ECONNRESET|Connection terminated/u.test(error.message) ||
+        attempt === 4
+      ) {
         throw error;
       }
       // oxlint-disable-next-line eslint/no-await-in-loop

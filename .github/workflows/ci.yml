@@ -16,7 +16,7 @@ permissions:
 env:
   # Valid dummy values so the build passes env validation (no real secrets in PR CI)
   NEXT_PUBLIC_APP_URL: http://localhost:3100 # must match the E2E app URL: NEXT_PUBLIC_* is baked in at build time
-  NEXT_PUBLIC_APP_NAME: SaaS Boilerplate
+  NEXT_PUBLIC_APP_NAME: Nexora
   BETTER_AUTH_SECRET: ci-only-secret-ci-only-secret-0123456789
   ALLOW_LOCAL_SERVICES: 'true'
 
@@ -133,6 +133,7 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
       - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm build:sw # public/sw.js is generated and not part of the .next artifact
       - run: pnpm exec playwright test --shard=${{ matrix.shard }}/2
       - uses: actions/upload-artifact@v4
         if: failure()

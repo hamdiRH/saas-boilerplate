@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 const isCI = !!process.env.CI;
 const usePrebuiltBuild = process.env.E2E_PREBUILT === '1';
-const E2E_PORT = 3000;
+const E2E_PORT = 3100;
 const E2E_DB_PORT = 5434;
 const baseURL = `http://localhost:${E2E_PORT}`;
 

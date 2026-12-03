@@ -51,7 +51,7 @@ test.describe('passkeys', () => {
     await expect(page).toHaveURL(/\/dashboard\/[^/]+$/u);
 
     await page.goto('/dashboard/account/security');
-    await page.getByLabel('Passkey name').fill('E2E key');
+    await page.getByRole('textbox', { name: 'Passkey name' }).fill('E2E key');
     await page.getByRole('button', { name: 'Add a passkey' }).click();
     await expect(page.getByText('Passkey added.')).toBeVisible();
     await expect(page.getByText('E2E key')).toBeVisible();

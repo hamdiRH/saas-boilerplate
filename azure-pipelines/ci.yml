@@ -14,6 +14,8 @@ variables:
   # CI only: lets a production build use the embedded DB and the console email transport.
   # NEVER set this in a CD file or on a real deployment.
   ALLOW_LOCAL_SERVICES: 'true'
+  # Azure does not set CI itself: enables E2E retries and the HTML report that gets published
+  CI: 'true'
   NEXT_PUBLIC_APP_URL: http://localhost:3000
   NEXT_PUBLIC_APP_NAME: Nexora
   # Dummy value, same as .github/workflows/ci.yml. Not a secret.
