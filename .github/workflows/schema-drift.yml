@@ -1,0 +1,23 @@
+name: Auth schema drift
+
+on:
+  schedule:
+    - cron: '0 6 * * 1' # Mondays 06:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  NEXT_PUBLIC_APP_URL: http://localhost:3100
+  NEXT_PUBLIC_APP_NAME: SaaS Boilerplate
+  BETTER_AUTH_SECRET: ci-only-secret-ci-only-secret-0123456789
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - run: pnpm auth:schema:check

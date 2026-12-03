@@ -1,9 +1,10 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const isCI = !!process.env.CI;
-const E2E_PORT = 3100;
+const usePrebuiltBuild = process.env.E2E_PREBUILT === '1';
+const E2E_PORT = 3000;
 const E2E_DB_PORT = 5434;
-export const baseURL = `http://localhost:${E2E_PORT}`;
+const baseURL = `http://localhost:${E2E_PORT}`;
 
 const appEnv = {
   ALLOW_LOCAL_SERVICES: 'true',
@@ -24,7 +25,7 @@ const appEnv = {
 
 const useDevServer = !isCI && process.env.E2E_DEV === '1';
 let appCommand = 'pnpm build && pnpm start';
-if (process.env.E2E_PREBUILT) {
+if (usePrebuiltBuild) {
   appCommand = 'pnpm start';
 }
 if (useDevServer) {

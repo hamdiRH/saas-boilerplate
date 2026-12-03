@@ -11,6 +11,7 @@ concurrency:
 
 permissions:
   contents: read
+  pull-requests: read
 
 env:
   # Valid dummy values so the build passes env validation (no real secrets in PR CI)
@@ -20,7 +21,6 @@ env:
   ALLOW_LOCAL_SERVICES: 'true'
 
 jobs:
-  # Docs-only PRs skip the heavy jobs
   changes:
     name: Changes
     runs-on: ubuntu-latest
@@ -29,6 +29,8 @@ jobs:
       code: ${{ steps.filter.outputs.code }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - id: filter
         uses: dorny/paths-filter@v3
         with:
@@ -39,7 +41,7 @@ jobs:
               - '!**/*.md'
 
   quality:
-    name: Quality
+    name: Quality (types, lint, format, knip)
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
@@ -56,7 +58,7 @@ jobs:
       - run: pnpm db:check
 
   test:
-    name: Tests + coverage
+    name: Tests (unit + browser)
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
@@ -91,17 +93,54 @@ jobs:
           key: nextjs-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('src/**') }}
           restore-keys: nextjs-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
       - run: pnpm build
+      - run: pnpm bundle:size
+      - uses: actions/upload-artifact@v4
+        with:
+          name: next-build
+          path: |
+            .next
+            !.next/cache
+          include-hidden-files: true # .next starts with a dot
+          retention-days: 1
 
-  storybook:
-    name: Storybook
-    needs: changes
+  e2e:
+    name: E2E (shard ${{ matrix.shard }}/2)
+    needs: [changes, build]
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    env:
+      E2E_PREBUILT: '1'
     steps:
       - uses: actions/checkout@v4
-      - uses: ./.github/actions/setup
-      - run: pnpm build-storybook
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v4
+        with:
+          name: next-build
+          path: .next
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec playwright test --shard=${{ matrix.shard }}/2
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report-shard-${{ matrix.shard }}
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7
 
   commitlint:
     name: Commit messages
@@ -116,11 +155,10 @@ jobs:
         with:
           configFile: commitlint.config.mjs
 
-  # The ONLY check branch protection needs. Skipped jobs count as success; failed/cancelled ones don't.
   ci-ok:
     name: CI OK
     if: always()
-    needs: [changes, quality, test, build, storybook, commitlint]
+    needs: [changes, quality, test, build, e2e, commitlint]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

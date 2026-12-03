@@ -8,6 +8,7 @@
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "build:sw": "node scripts/build-sw.mjs",
+    "bundle:size": "node scripts/check-bundle-size.mjs",
     "start": "node scripts/start-standalone.mjs",
     "docker:up": "pnpm setup:env && docker compose --env-file .env.local up --build",
     "docker:down": "docker compose down",
@@ -58,7 +59,8 @@
     "azure:sync": "node scripts/azure-boards-sync-check.mjs --org=uzumaki26",
     "pwa:icons": "node scripts/generate-pwa-icons.mjs",
     "auth:redirect-uris": "node scripts/auth-redirect-uris.mjs",
-    "apple:secret": "tsx scripts/apple-secret.ts"
+    "apple:secret": "tsx scripts/apple-secret.ts",
+    "auth:schema:check": "node scripts/check-auth-schema.mjs"
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",
