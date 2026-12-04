@@ -417,6 +417,7 @@
     "required": "Ce champ est obligatoire",
     "nameMin": "Le nom doit contenir au moins 2 caractères",
     "email": "Saisissez une adresse e-mail valide",
+    "emailRejected": "Veuillez utiliser une adresse e-mail valide et permanente.",
     "messageMin": "Le message doit contenir au moins 10 caractères",
     "messageMax": "Le message ne doit pas dépasser 1000 caractères",
     "invalid": "Valeur invalide",

@@ -15,12 +15,22 @@ const mocks = vi.hoisted(() => ({
   logError: vi.fn(),
   logWarning: vi.fn(),
   shield: vi.fn((options: Record<string, unknown>) => ({ rule: 'shield', ...options })),
+  slidingWindow: vi.fn((options: Record<string, unknown>) => ({
+    rule: 'slidingWindow',
+    ...options,
+  })),
+  validateEmail: vi.fn((options: Record<string, unknown>) => ({
+    rule: 'validateEmail',
+    ...options,
+  })),
 }));
 
 vi.mock('@arcjet/next', () => ({
   default: mocks.arcjet,
   detectBot: mocks.detectBot,
   shield: mocks.shield,
+  slidingWindow: mocks.slidingWindow,
+  validateEmail: mocks.validateEmail,
 }));
 vi.mock('@/libs/env', () => ({ Env: mocks.env }));
 vi.mock('@/libs/logger', () => ({
@@ -53,6 +63,7 @@ const client = (result: DecisionLike | Error): ProtectClient => ({
 
 beforeEach(() => {
   vi.clearAllMocks();
+  mocks.arcjet.mockImplementation(() => ({ protect: vi.fn() }));
   Object.assign(mocks.env, {
     ARCJET_KEY: undefined,
     ARCJET_MODE: undefined,
@@ -79,6 +90,23 @@ describe('evaluate', () => {
         { request, pathname: '/api/auth/sign-in/email' },
       ),
     ).toEqual({ allowed: false, reason: 'rate_limit', status: 429 });
+  });
+
+  it('uses the auth profile only for auth APIs, leaving pages without the auth rate limit', async () => {
+    const general = client(decision(false));
+    const auth = client(decision(true, { isRateLimit: () => true }));
+
+    await expect(
+      evaluate({ general, auth }, { request, pathname: '/api/auth/get-session' }),
+    ).resolves.toEqual({ allowed: false, reason: 'rate_limit', status: 429 });
+    expect(general.protect).not.toHaveBeenCalled();
+    expect(auth.protect).toHaveBeenCalledWith(request);
+
+    await expect(evaluate({ general, auth }, { request, pathname: '/dashboard' })).resolves.toEqual(
+      { allowed: true },
+    );
+    expect(general.protect).toHaveBeenCalledWith(request);
+    expect(auth.protect).toHaveBeenCalledTimes(1);
   });
 
   it('only applies the email client to email-bearing auth routes', async () => {
@@ -134,6 +162,64 @@ describe('evaluate', () => {
     });
     expect(mocks.arcjet).not.toHaveBeenCalled();
   });
+
+  it('reads and forwards an email only for supported auth routes', async () => {
+    Object.assign(mocks.env, { ARCJET_KEY: 'ajkey_test' });
+    const calls: { request: Request; options?: unknown }[] = [];
+    const recordProtection = (incomingRequest: Request, options?: unknown) => {
+      calls.push({ request: incomingRequest, options });
+      return Promise.resolve(decision(false));
+    };
+    mocks.arcjet.mockImplementation(() => ({ protect: vi.fn(recordProtection) }));
+    vi.resetModules();
+
+    const { protectRequest: protectConfiguredRequest } = await import('./arcjet');
+    const signupRequest = new Request('http://localhost/api/auth/sign-up/email', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ email: ' Ada@Example.COM ' }),
+    });
+
+    await expect(
+      protectConfiguredRequest(signupRequest, { pathname: '/api/auth/sign-up/email' }),
+    ).resolves.toEqual({ allowed: true });
+
+    expect(mocks.arcjet).toHaveBeenCalledTimes(3);
+    expect(calls).toEqual([
+      { request: signupRequest, options: undefined },
+      {
+        request: signupRequest,
+        options: { email: 'ada@example.com', userEmail: 'ada@example.com' },
+      },
+    ]);
+    expect(signupRequest.bodyUsed).toBe(false);
+  });
+
+  it('does not read the email body when the auth profile denies the request', async () => {
+    Object.assign(mocks.env, { ARCJET_KEY: 'ajkey_test' });
+    const authProtect = vi.fn(() => Promise.resolve(decision(true, { isRateLimit: () => true })));
+    const emailProtect = vi.fn();
+    mocks.arcjet
+      .mockImplementationOnce(() => ({ protect: vi.fn() }))
+      .mockImplementationOnce(() => ({ protect: authProtect }))
+      .mockImplementationOnce(() => ({ protect: emailProtect }));
+    vi.resetModules();
+
+    const { protectRequest: protectConfiguredRequest } = await import('./arcjet');
+    const signupRequest = new Request('http://localhost/api/auth/sign-up/email', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ email: 'ada@example.com' }),
+    });
+
+    await expect(
+      protectConfiguredRequest(signupRequest, { pathname: '/api/auth/sign-up/email' }),
+    ).resolves.toEqual({ allowed: false, reason: 'rate_limit', status: 429 });
+
+    expect(authProtect).toHaveBeenCalledWith(signupRequest);
+    expect(emailProtect).not.toHaveBeenCalled();
+    expect(signupRequest.bodyUsed).toBe(false);
+  });
 });
 
 it.each([
@@ -152,12 +238,57 @@ it.each([
 
     await import('./arcjet');
 
-    expect(mocks.arcjet).toHaveBeenCalledWith(
-      expect.objectContaining({ characteristics: ['ip.src'], key: 'ajkey_test' }),
+    expect(mocks.arcjet).toHaveBeenCalledTimes(3);
+    expect(mocks.arcjet).toHaveBeenNthCalledWith(
+      1,
+      expect.objectContaining({
+        characteristics: ['ip.src'],
+        key: 'ajkey_test',
+        rules: expect.arrayContaining([
+          expect.objectContaining({ mode: expected, rule: 'shield' }),
+          expect.objectContaining({ mode: expected, rule: 'bot' }),
+        ]),
+      }),
     );
+    expect(mocks.arcjet).toHaveBeenNthCalledWith(
+      2,
+      expect.objectContaining({
+        characteristics: ['ip.src'],
+        key: 'ajkey_test',
+        rules: expect.arrayContaining([
+          expect.objectContaining({ interval: '1m', max: 60, rule: 'slidingWindow' }),
+        ]),
+      }),
+    );
+    expect(mocks.arcjet).toHaveBeenNthCalledWith(
+      3,
+      expect.objectContaining({
+        characteristics: ['userEmail'],
+        key: 'ajkey_test',
+        rules: expect.arrayContaining([
+          expect.objectContaining({ deny: ['DISPOSABLE', 'INVALID', 'NO_MX_RECORDS'] }),
+          expect.objectContaining({ interval: '1h', max: 5, rule: 'slidingWindow' }),
+        ]),
+      }),
+    );
+    expect(mocks.shield).toHaveBeenCalledTimes(2);
     expect(mocks.shield).toHaveBeenCalledWith({ mode: expected });
+    expect(mocks.validateEmail).toHaveBeenCalledWith({
+      deny: ['DISPOSABLE', 'INVALID', 'NO_MX_RECORDS'],
+      mode: expected,
+    });
     expect(mocks.detectBot).toHaveBeenCalledWith({
       allow: ['CATEGORY:SEARCH_ENGINE', 'CATEGORY:PREVIEW', 'CATEGORY:MONITOR'],
+      mode: expected,
+    });
+    expect(mocks.slidingWindow).toHaveBeenNthCalledWith(1, {
+      interval: '1m',
+      max: 60,
+      mode: expected,
+    });
+    expect(mocks.slidingWindow).toHaveBeenNthCalledWith(2, {
+      interval: '1h',
+      max: 5,
       mode: expected,
     });
   },

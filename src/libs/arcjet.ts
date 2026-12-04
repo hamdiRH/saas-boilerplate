@@ -1,4 +1,4 @@
-import arcjet, { detectBot, shield } from '@arcjet/next';
+import arcjet, { detectBot, shield, slidingWindow, validateEmail } from '@arcjet/next';
 
 import type { DecisionLike, Verdict } from '@/libs/arcjet-decision';
 import { interpretDecision, wouldHaveDenied } from '@/libs/arcjet-decision';
@@ -6,14 +6,23 @@ import { classifyRoute, kindsWithEmail } from '@/libs/arcjet-routes';
 import type { RouteKind } from '@/libs/arcjet-routes';
 import { Env } from '@/libs/env';
 import { getLogger } from '@/libs/logger';
+import { readEmail } from '@/libs/request-body';
 
 export interface ProtectClient {
-  protect: (request: Request, options?: Record<string, unknown>) => Promise<DecisionLike>;
+  protect: (request: Request) => Promise<DecisionLike>;
+}
+
+export interface EmailProtectClient {
+  protect: (
+    request: Request,
+    options: { email: string; userEmail: string },
+  ) => Promise<DecisionLike>;
 }
 
 export interface Clients {
   general?: ProtectClient;
-  email?: ProtectClient;
+  auth?: ProtectClient;
+  email?: EmailProtectClient;
 }
 
 interface Input {
@@ -25,19 +34,17 @@ interface Input {
 const ALLOWED: Verdict = { allowed: true };
 
 async function evaluateClient(
-  client: ProtectClient | undefined,
-  request: Request,
+  protect: (() => Promise<DecisionLike>) | undefined,
   pathname: string,
   kind: RouteKind,
-  options?: Record<string, unknown>,
 ): Promise<Verdict> {
-  if (!client) {
+  if (!protect) {
     return ALLOWED;
   }
 
   const log = getLogger('security');
   try {
-    const decision = await client.protect(request, options);
+    const decision = await protect();
     if (wouldHaveDenied(decision)) {
       log.warning('Arcjet DRY_RUN would block {kind} {path}', { kind, path: pathname });
     }
@@ -62,16 +69,23 @@ export async function evaluate(
   { request, pathname, email }: Input,
   kind: RouteKind = classifyRoute(pathname),
 ): Promise<Verdict> {
-  const generalVerdict = await evaluateClient(clients.general, request, pathname, kind);
+  const requestClient = kind === 'page' ? clients.general : (clients.auth ?? clients.general);
+  const generalVerdict = await evaluateClient(
+    requestClient ? () => requestClient.protect(request) : undefined,
+    pathname,
+    kind,
+  );
   if (!generalVerdict.allowed) {
     return generalVerdict;
   }
 
   if (email && kindsWithEmail.includes(kind)) {
-    const emailVerdict = await evaluateClient(clients.email, request, pathname, kind, {
-      email,
-      userEmail: email,
-    });
+    const emailClient = clients.email;
+    const emailVerdict = await evaluateClient(
+      emailClient ? () => emailClient.protect(request, { email, userEmail: email }) : undefined,
+      pathname,
+      kind,
+    );
     if (!emailVerdict.allowed) {
       return emailVerdict;
     }
@@ -82,20 +96,55 @@ export async function evaluate(
 
 const mode = Env.ARCJET_MODE ?? (Env.NODE_ENV === 'production' ? 'LIVE' : 'DRY_RUN');
 
+const createBaseRules = () => [
+  shield({ mode }),
+  detectBot({
+    mode,
+    allow: ['CATEGORY:SEARCH_ENGINE', 'CATEGORY:PREVIEW', 'CATEGORY:MONITOR'],
+  }),
+];
+
 const general: ProtectClient | undefined = Env.ARCJET_KEY
   ? arcjet({
       key: Env.ARCJET_KEY,
       characteristics: ['ip.src'],
+      rules: createBaseRules(),
+    })
+  : undefined;
+
+const auth: ProtectClient | undefined = Env.ARCJET_KEY
+  ? arcjet({
+      key: Env.ARCJET_KEY,
+      characteristics: ['ip.src'],
+      rules: [...createBaseRules(), slidingWindow({ mode, interval: '1m', max: 60 })],
+    })
+  : undefined;
+
+const email: EmailProtectClient | undefined = Env.ARCJET_KEY
+  ? arcjet({
+      key: Env.ARCJET_KEY,
+      characteristics: ['userEmail'],
       rules: [
-        shield({ mode }),
-        detectBot({
-          mode,
-          allow: ['CATEGORY:SEARCH_ENGINE', 'CATEGORY:PREVIEW', 'CATEGORY:MONITOR'],
-        }),
+        validateEmail({ mode, deny: ['DISPOSABLE', 'INVALID', 'NO_MX_RECORDS'] }),
+        slidingWindow({ mode, interval: '1h', max: 5 }),
       ],
     })
   : undefined;
 
-export function protectRequest(request: Request, input: Omit<Input, 'request'>): Promise<Verdict> {
-  return evaluate({ general }, { request, ...input });
+export async function protectRequest(
+  request: Request,
+  { pathname }: Omit<Input, 'request' | 'email'>,
+): Promise<Verdict> {
+  const kind = classifyRoute(pathname);
+  const requestVerdict = await evaluate({ general, auth }, { request, pathname }, kind);
+  if (!requestVerdict.allowed || !Env.ARCJET_KEY || !kindsWithEmail.includes(kind)) {
+    return requestVerdict;
+  }
+
+  const address = await readEmail(request);
+  if (!address) {
+    return requestVerdict;
+  }
+
+  return evaluate({ email }, { request, pathname, email: address }, kind);
 }

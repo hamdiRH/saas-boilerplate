@@ -1665,28 +1665,94 @@ git switch main && git pull && git switch -c feat/s6-t07-arcjet-limits
 📄 **Create `src/libs/request-body.ts`:**
 
 ```ts
-const MAX_BODY_BYTES = 10_000; // auth bodies are tiny; never buffer something huge in the proxy
+import { getLogger } from '@/libs/logger';
+
+const MAX_BODY_BYTES = 10_000;
+const logger = getLogger('security');
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+interface CollectedBody {
+  chunks: Uint8Array[];
+  byteLength: number;
+}
+
+async function cancelOversizedBody(reader: ReadableStreamDefaultReader<Uint8Array>): Promise<void> {
+  try {
+    await reader.cancel();
+  } catch (error) {
+    if (error instanceof Error) {
+      logger.error(error, { operation: 'cancel-oversized-request-body' });
+    } else {
+      logger.error('Request body clone cancellation failed', { error });
+    }
+  }
+}
+
+async function collectBody(
+  reader: ReadableStreamDefaultReader<Uint8Array>,
+  chunks: Uint8Array[],
+  byteLength: number,
+): Promise<CollectedBody | undefined> {
+  const { done, value } = await reader.read();
+  if (done) return { chunks, byteLength };
+
+  const nextByteLength = byteLength + value.byteLength;
+  if (nextByteLength > MAX_BODY_BYTES) {
+    void cancelOversizedBody(reader);
+    return undefined;
+  }
+
+  chunks.push(value);
+  return collectBody(reader, chunks, nextByteLength);
+}
+
+async function readJsonBody(request: Request): Promise<unknown | undefined> {
+  const { body } = request.clone();
+  if (!body) return undefined;
+
+  const reader = body.getReader();
+  let collected: CollectedBody | undefined;
+  try {
+    collected = await collectBody(reader, [], 0);
+  } finally {
+    reader.releaseLock();
+  }
+  if (!collected) return undefined;
+
+  const bytes = new Uint8Array(collected.byteLength);
+  let offset = 0;
+  for (const chunk of collected.chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+
+  try {
+    return JSON.parse(new TextDecoder().decode(bytes)) as unknown;
+  } catch (error) {
+    if (error instanceof SyntaxError) return undefined;
+    throw error;
+  }
+}
 
 /** The `email` of a JSON auth request, lower-cased — without consuming the original body. */
 export async function readEmail(request: Request): Promise<string | undefined> {
   if (request.method !== 'POST') return undefined;
-  if (!request.headers.get('content-type')?.includes('application/json')) return undefined;
-  if (Number(request.headers.get('content-length') ?? 0) > MAX_BODY_BYTES) return undefined;
+  const mediaType = request.headers.get('content-type')?.split(';', 1)[0]?.trim().toLowerCase();
+  if (mediaType !== 'application/json') return undefined;
+  const contentLength = request.headers.get('content-length');
+  if (contentLength !== null && Number(contentLength) > MAX_BODY_BYTES) return undefined;
 
-  try {
-    const body: unknown = await request.clone().json();
-    const email =
-      typeof body === 'object' && body !== null
-        ? (body as Record<string, unknown>).email
-        : undefined;
-    return typeof email === 'string' && email.length <= 254
-      ? email.trim().toLowerCase()
-      : undefined;
-  } catch {
-    return undefined; // not JSON / malformed → Better Auth will reject it itself
-  }
+  const body = await readJsonBody(request);
+  if (!isRecord(body) || typeof body.email !== 'string') return undefined;
+  const email = body.email.trim().toLowerCase();
+  return email.length > 0 && email.length <= 254 ? email : undefined;
 }
 ```
+
+In the reader, parse only a bounded stream from `request.clone()` so an absent or false `Content-Length` cannot cause the proxy to buffer an unbounded body. Syntax errors return `undefined` so Better Auth can reject the original request; stream read errors are not swallowed.
 
 📄 **Create `src/libs/request-body.test.ts`:**
 
@@ -1695,13 +1761,10 @@ import { describe, expect, it } from 'vitest';
 
 import { readEmail } from './request-body';
 
-const post = (
-  body: unknown,
-  headers: Record<string, string> = { 'content-type': 'application/json' },
-) =>
+const post = (body: unknown, headers?: Record<string, string>) =>
   new Request('http://localhost/api/auth/sign-up/email', {
     method: 'POST',
-    headers,
+    headers: headers ?? { 'content-type': 'application/json' },
     body: typeof body === 'string' ? body : JSON.stringify(body),
   });
 
@@ -1709,15 +1772,22 @@ describe('readEmail', () => {
   it('returns the normalised email and leaves the body readable', async () => {
     const request = post({ email: ' Ada@Example.COM ', password: 'x' });
     expect(await readEmail(request)).toBe('ada@example.com');
-    expect(await request.json()).toMatchObject({ password: 'x' }); // original body untouched
+    expect(await request.json()).toMatchObject({ password: 'x' });
   });
 
-  it('ignores GET, non-JSON, malformed and silly values', async () => {
+  it('ignores GET, non-JSON, malformed and invalid values', async () => {
     expect(await readEmail(new Request('http://x/', { method: 'GET' }))).toBeUndefined();
     expect(await readEmail(post('email=a@b.c', { 'content-type': 'text/plain' }))).toBeUndefined();
     expect(await readEmail(post('{nope'))).toBeUndefined();
     expect(await readEmail(post({ email: 42 }))).toBeUndefined();
-    expect(await readEmail(post({ email: 'a'.repeat(300) }))).toBeUndefined();
+    expect(await readEmail(post({ email: 'a'.repeat(255) }))).toBeUndefined();
+  });
+
+  it('ignores oversized bodies even when Content-Length is absent', async () => {
+    const request = post({ email: 'ada@example.com', padding: 'x'.repeat(10_000) });
+    expect(request.headers.has('content-length')).toBe(false);
+    expect(await readEmail(request)).toBeUndefined();
+    expect(request.bodyUsed).toBe(false);
   });
 });
 ```
@@ -1732,48 +1802,87 @@ import arcjet, { detectBot, shield, slidingWindow, validateEmail } from '@arcjet
 import { readEmail } from '@/libs/request-body';
 ```
 
-Replace the `general` client with one that also rate-limits the auth API **per IP**, and add the per-email client:
+Arcjet applies all rules configured on a client each time that client protects a request. Keep separate page and auth clients so page traffic does not consume the auth API's per-IP bucket. Extend `Clients` with an `auth` client and an email client that requires its email context:
 
 ```ts
+export interface EmailProtectClient {
+  protect: (
+    request: Request,
+    options: { email: string; userEmail: string },
+  ) => Promise<DecisionLike>;
+}
+
+export interface Clients {
+  general?: ProtectClient;
+  auth?: ProtectClient;
+  email?: EmailProtectClient;
+}
+```
+
+In `evaluate`, choose the auth profile for every non-page route, falling back to `general` for existing fake clients in tests:
+
+```ts
+const requestClient = kind === 'page' ? clients.general : (clients.auth ?? clients.general);
+```
+
+Configure the page and auth profiles with the same base bot/WAF rules, but rate-limit only the auth profile:
+
+```ts
+const createBaseRules = () => [
+  shield({ mode }),
+  detectBot({
+    mode,
+    allow: ['CATEGORY:SEARCH_ENGINE', 'CATEGORY:PREVIEW', 'CATEGORY:MONITOR'],
+  }),
+];
+
 const general: ProtectClient | undefined = Env.ARCJET_KEY
   ? arcjet({
       key: Env.ARCJET_KEY,
       characteristics: ['ip.src'],
-      rules: [
-        shield({ mode }),
-        detectBot({
-          mode,
-          allow: ['CATEGORY:SEARCH_ENGINE', 'CATEGORY:PREVIEW', 'CATEGORY:MONITOR'],
-        }),
-        // Generous for humans, hopeless for scripts. (Pages are not limited: CDNs and monitors need them.)
-        // Stricter per-endpoint limits already exist inside Better Auth (src/libs/auth-rate-limit.ts).
-        slidingWindow({ mode, interval: '1m', max: 60 }),
-      ],
+      rules: createBaseRules(),
+    })
+  : undefined;
+
+const auth: ProtectClient | undefined = Env.ARCJET_KEY
+  ? arcjet({
+      key: Env.ARCJET_KEY,
+      characteristics: ['ip.src'],
+      rules: [...createBaseRules(), slidingWindow({ mode, interval: '1m', max: 60 })],
     })
   : undefined;
 
 // Per-ADDRESS protection: rotating IPs doesn't help an attacker who targets one inbox.
-const email: ProtectClient | undefined = Env.ARCJET_KEY
+const email: EmailProtectClient | undefined = Env.ARCJET_KEY
   ? arcjet({
       key: Env.ARCJET_KEY,
-      characteristics: ['userEmail'], // a custom characteristic we supply in protect(…, { userEmail })
+      characteristics: ['userEmail'],
       rules: [
         validateEmail({ mode, deny: ['DISPOSABLE', 'INVALID', 'NO_MX_RECORDS'] }),
-        slidingWindow({ mode, interval: '1h', max: 5 }), // at most 5 sign-up / reset / magic-link emails per address per hour
+        slidingWindow({ mode, interval: '1h', max: 5 }),
       ],
     })
   : undefined;
 ```
 
-and update the exported function so it reads the email only for the endpoints that need it:
+Only after the route's WAF, bot, and per-IP checks pass, read a bounded email body when the key is configured and the route needs an address. A denied request never triggers body parsing or per-email validation.
 
 ```ts
 import { classifyRoute, kindsWithEmail } from '@/libs/arcjet-routes';
 
-export async function protectRequest(request: Request, { pathname }: { pathname: string }) {
+export async function protectRequest(
+  request: Request,
+  { pathname }: { pathname: string },
+): Promise<Verdict> {
   const kind = classifyRoute(pathname);
-  const address = kindsWithEmail.includes(kind) ? await readEmail(request) : undefined;
-  return evaluate({ general, email }, { request, pathname, email: address }, kind);
+  const requestVerdict = await evaluate({ general, auth }, { request, pathname }, kind);
+  if (!requestVerdict.allowed || !Env.ARCJET_KEY || !kindsWithEmail.includes(kind)) {
+    return requestVerdict;
+  }
+
+  const address = await readEmail(request);
+  if (!address) return requestVerdict;
+  return evaluate({ email }, { request, pathname, email: address }, kind);
 }
 ```
 
