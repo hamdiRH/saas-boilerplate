@@ -2,13 +2,14 @@ import { beforeEach, expect, it, vi } from 'vitest';
 
 import { ConflictError } from '@/libs/errors';
 
-import { reportError } from './sentry';
+import { reportError, setRequestTag } from './sentry';
 
 const {
   captureException,
   captureRouterTransitionStart,
   env,
   init,
+  setTag,
   spotlightBrowserIntegration,
   spotlightIntegration,
 } = vi.hoisted(() => ({
@@ -19,6 +20,7 @@ const {
     NEXT_PUBLIC_SENTRY_SPOTLIGHT: false,
   },
   init: vi.fn(),
+  setTag: vi.fn(),
   spotlightBrowserIntegration: vi.fn(() => ({ name: 'SpotlightBrowser' })),
   spotlightIntegration: vi.fn(() => ({ name: 'Spotlight' })),
 }));
@@ -26,6 +28,7 @@ const {
 vi.mock('@sentry/nextjs', () => ({
   captureException,
   captureRouterTransitionStart,
+  getCurrentScope: () => ({ setTag }),
   init,
   spotlightBrowserIntegration,
   spotlightIntegration,
@@ -44,6 +47,12 @@ it('does not send events when Sentry is disabled', () => {
     reportError(new Error('boom'), { requestId: 'r1', extra: { password: 'secret' } }),
   ).not.toThrow();
   expect(captureException).not.toHaveBeenCalled();
+});
+
+it('adds the request ID to the current Sentry scope', () => {
+  setRequestTag('trace-12345678');
+
+  expect(setTag).toHaveBeenCalledWith('requestId', 'trace-12345678');
 });
 
 it('does not initialize either SDK runtime without a DSN', async () => {

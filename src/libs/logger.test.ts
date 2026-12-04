@@ -1,3 +1,5 @@
+import { AsyncLocalStorage } from 'node:async_hooks';
+
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => {
@@ -61,6 +63,7 @@ describe('logger Better Stack configuration', () => {
     expect(mocks.createBetterStackSink).not.toHaveBeenCalled();
     expect(mocks.configureSync).toHaveBeenCalledWith(
       expect.objectContaining({
+        contextLocalStorage: expect.any(AsyncLocalStorage),
         loggers: expect.arrayContaining([
           expect.objectContaining({ category: ['app'], sinks: ['console'] }),
         ]),

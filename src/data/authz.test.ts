@@ -1,4 +1,7 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { AsyncLocalStorage } from 'node:async_hooks';
+
+import { configureSync, getLogger, resetSync } from '@logtape/logtape';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AuthorizationError, NotFoundError } from '@/libs/errors';
 
@@ -12,6 +15,7 @@ import {
 
 const sessionMock = vi.hoisted(() => vi.fn());
 const membershipMock = vi.hoisted(() => vi.fn());
+const contextRecords: Record<string, unknown>[] = [];
 
 vi.mock('@/data/session', () => ({
   getSessionOrThrow: sessionMock,
@@ -40,7 +44,23 @@ const as = (role: string) => ({
 beforeEach(() => {
   sessionMock.mockReset().mockResolvedValue(session);
   membershipMock.mockReset();
+  contextRecords.length = 0;
+  configureSync({
+    reset: true,
+    contextLocalStorage: new AsyncLocalStorage<Record<string, unknown>>(),
+    sinks: {
+      records: (record) => {
+        contextRecords.push(record.properties);
+      },
+    },
+    loggers: [
+      { category: ['authz-test'], sinks: ['records'] },
+      { category: ['logtape', 'meta'], lowestLevel: 'fatal', sinks: [] },
+    ],
+  });
 });
+
+afterEach(() => resetSync());
 
 describe('action authorization helpers', () => {
   it('treats a non-member as not found', async () => {
@@ -73,11 +93,21 @@ describe('action authorization helpers', () => {
 
   it('does not run a protected handler without permission', async () => {
     membershipMock.mockResolvedValue(as('member'));
-    const handler = vi.fn(() => Promise.resolve('ran'));
+    const handler = vi.fn(async () => {
+      await Promise.resolve();
+      getLogger(['authz-test']).info('authorized action');
+      return 'ran';
+    });
     await expect(
       withOrgPermission({ project: ['delete'] }, handler)({ orgSlug: 'acme' }),
     ).rejects.toBeInstanceOf(AuthorizationError);
     expect(handler).not.toHaveBeenCalled();
+
+    membershipMock.mockResolvedValue(as('owner'));
+    await expect(
+      withOrgPermission({ project: ['delete'] }, handler)({ orgSlug: 'acme' }),
+    ).resolves.toBe('ran');
+    expect(contextRecords[0]).toMatchObject({ orgId: 'o1', userId: 'u1' });
   });
 });
 

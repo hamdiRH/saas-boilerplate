@@ -1,3 +1,5 @@
+import { AsyncLocalStorage } from 'node:async_hooks';
+
 import {
   configureSync,
   getAnsiColorFormatter,
@@ -37,6 +39,7 @@ if (!globalForLog.__logtapeConfigured) {
   const betterStackSink = betterStack ? withRedaction(betterStack) : consoleSink;
 
   configureSync({
+    contextLocalStorage: new AsyncLocalStorage<Record<string, unknown>>(),
     loggers: [
       {
         category: ['app'],

@@ -17,6 +17,7 @@ import type { ContactInput } from '@/validations/contact';
 export function ContactForm() {
   const t = useTranslations('contact');
   const [formError, setFormError] = useState<string | null>(null);
+  const [formReference, setFormReference] = useState<string | null>(null);
 
   const form = useForm<ContactInput>({
     defaultValues: { email: '', message: '', name: '' },
@@ -25,6 +26,7 @@ export function ContactForm() {
 
   async function onSubmit(values: ContactInput) {
     setFormError(null);
+    setFormReference(null);
     const result = await submitContact(values);
 
     if (result.ok) {
@@ -45,12 +47,13 @@ export function ContactForm() {
     }
 
     setFormError(result.error.messageKey);
+    setFormReference(result.error.reference ?? null);
   }
 
   return (
     <FormProvider {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="space-y-4">
-        <FormError messageKey={formError} />
+        <FormError messageKey={formError} reference={formReference} />
         <TextField name="name" label={t('name')} autoComplete="name" />
         <TextField name="email" label={t('email')} type="email" autoComplete="email" />
         <TextareaField name="message" label={t('message')} rows={5} />

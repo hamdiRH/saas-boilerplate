@@ -15,3 +15,10 @@
 - The sink sends JSON batches over HTTPS with a bounded in-memory queue, a request timeout, and brief retries for network errors, HTTP 408/429, and server errors. When the queue is full, oldest records are dropped and a warning is written to the console-only LogTape meta category. Final delivery failures are logged there without including tokens, log payloads, or response bodies.
 - Log properties and interpolated message values are redacted before delivery. Server Actions schedule `flushLogs()` through the existing `runInBackground()` helper so pending batches can be sent after the response.
 - In serverless deployments a function can be frozen before an in-memory batch is delivered. See **TD-14** in [project state](../roadmap/06-project-state.md); use Better Stack's Vercel integration for production delivery guarantees.
+
+## Following one request
+
+- Responses handled by `src/proxy.ts` carry an `x-request-id` header. The existing matcher excludes API and tRPC paths.
+- Search `requestId:"<id>"` in Better Stack or the terminal logs. Authenticated Server Action logs also include `userId`; organization actions also include `orgId`.
+- Search the Sentry `requestId` tag to find the matching event.
+- Unexpected Server Action errors show the request ID as a **Reference** in forms that render `FormError`.

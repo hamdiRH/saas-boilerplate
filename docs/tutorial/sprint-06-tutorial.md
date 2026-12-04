@@ -947,11 +947,11 @@ export default function proxy(request: NextRequest) {
 }
 ```
 
-> 🔍 Confirm in the next-intl docs that passing a **new `NextRequest` with modified headers** into the middleware keeps them on the rewritten request. If a server component can't read `x-request-id`, fall back to the context helper's generated id (below) — the **response header** still carries the proxy's id for support.
+> 🔍 The installed next-intl middleware copies `request.headers` into its `NextResponse.next()` / rewrite request overrides, so the modified request carries `x-request-id` downstream. Keep a focused proxy test for the forwarded request and response header.
 
 ### 3. Bind it to every log line (LogTape context)
 
-📄 **Edit `src/libs/Logger.ts`** — enable implicit contexts:
+📄 **Edit `src/libs/logger.ts`** — enable implicit contexts:
 
 ```ts
 import { AsyncLocalStorage } from 'node:async_hooks';
@@ -966,15 +966,18 @@ import 'server-only';
 import { withContext } from '@logtape/logtape';
 import { headers } from 'next/headers';
 
-import { REQUEST_ID_HEADER, resolveRequestId } from '@/libs/request-id';
-import { setRequestTag } from '@/libs/sentry';
+import { REQUEST_ID_HEADER, resolveRequestId } from './request-id';
+import { setRequestTag } from './sentry';
 
 /** The id of the current request (header set by proxy.ts); a fresh one outside a request (tests, scripts). */
 export async function currentRequestId(): Promise<string> {
   try {
     return resolveRequestId((await headers()).get(REQUEST_ID_HEADER));
-  } catch {
-    return resolveRequestId(null);
+  } catch (error) {
+    if (error instanceof Error && error.message.includes('was called outside a request scope')) {
+      return resolveRequestId(null);
+    }
+    throw error;
   }
 }
 
@@ -985,7 +988,7 @@ export async function withRequestContext<T>(
 ): Promise<T> {
   const requestId = await currentRequestId();
   setRequestTag(requestId); // same id on Sentry events
-  return withContext({ requestId, ...extra }, () => fn(requestId));
+  return withContext({ ...extra, requestId }, () => fn(requestId));
 }
 
 /** Adds more properties (userId, orgId) once they are known — nested inside the current context. */
@@ -1063,7 +1066,7 @@ Pass it where a Server Action result is shown — `ContactForm` first (state `{ 
 ```ts
 import { AsyncLocalStorage } from 'node:async_hooks';
 
-import { getLogger, configureSync, reset } from '@logtape/logtape';
+import { getLogger, configureSync, resetSync } from '@logtape/logtape';
 import { afterEach, expect, it, vi } from 'vitest';
 
 vi.mock('server-only', () => ({}));
@@ -1073,7 +1076,7 @@ vi.mock('next/headers', () => ({
 
 import { withRequestContext } from './request-context';
 
-afterEach(async () => reset());
+afterEach(() => resetSync());
 
 it('puts the request id on every log record written inside the context', async () => {
   const seen: Record<string, unknown>[] = [];
@@ -1095,7 +1098,7 @@ it('puts the request id on every log record written inside the context', async (
 });
 ```
 
-> 🔍 Option names (`contextLocalStorage`, `reset`) follow current LogTape docs; adjust if yours differ.
+> 🔍 Option names (`contextLocalStorage`, `resetSync`) follow the installed LogTape version.
 
 ### 5. How to trace one request (document it)
 
@@ -1104,16 +1107,16 @@ it('puts the request id on every log record written inside the context', async (
 ```markdown
 ## Following one request
 
-1. Every response carries `x-request-id` (DevTools → Network). Unexpected errors in forms/error pages show it as **Reference**.
+1. Responses handled by `src/proxy.ts` carry `x-request-id` (DevTools → Network). The current matcher excludes API and tRPC paths. Unexpected Server Action errors show it as **Reference** in forms that render `FormError`.
 2. Logs: search `requestId:"<id>"` in Better Stack (or grep the terminal).
 3. Sentry: the event has the tag `requestId` — search `requestId:<id>`.
-4. Server Action logs also carry `userId` and (for organization actions) `orgId`.
+4. Authenticated Server Action logs also carry `userId` and (for organization actions) `orgId`.
 ```
 
 ### ✅ Verify
 
 ```bash
-pnpm test && pnpm check
+pnpm check
 pnpm dev
 ```
 
