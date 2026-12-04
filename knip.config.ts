@@ -11,6 +11,8 @@ const config: KnipConfig = {
     'src/sw/{sw,kill}.ts',
     'src/sentry.server.config.ts',
     'src/libs/auth-providers.ts',
+    'checkly.config.ts',
+    '__checks__/**/*.ts',
     '.storybook/stubs/*.ts',
     // 'e2e/**/*.ts',
     // 'src/**/*.stories.{ts,tsx}',

@@ -75,11 +75,13 @@ describe('Env', () => {
   it('loads when all variables are valid', async () => {
     vi.stubEnv('NEXT_PUBLIC_APP_URL', 'https://example.com');
     vi.stubEnv('NEXT_PUBLIC_APP_NAME', 'My App');
+    vi.stubEnv('APP_VERSION', 'v1.2.3');
 
     const { Env } = await import('./env');
 
     expect(Env.NEXT_PUBLIC_APP_URL).toBe('https://example.com');
     expect(Env.NEXT_PUBLIC_APP_NAME).toBe('My App');
+    expect(Env.APP_VERSION).toBe('v1.2.3');
   });
 
   it('throws when NEXT_PUBLIC_APP_URL is not a URL', async () => {

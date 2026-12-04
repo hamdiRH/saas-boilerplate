@@ -1,0 +1,27 @@
+name: Checkly
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CHECKLY_API_KEY: ${{ secrets.CHECKLY_API_KEY }}
+      CHECKLY_ACCOUNT_ID: ${{ secrets.CHECKLY_ACCOUNT_ID }}
+      CHECKLY_BASE_URL: ${{ vars.CHECKLY_BASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - name: Deploy checks
+        if: ${{ env.CHECKLY_API_KEY != '' && env.CHECKLY_ACCOUNT_ID != '' && env.CHECKLY_BASE_URL != '' }}
+        run: pnpm checkly:deploy
+      - name: Nothing to do
+        if: ${{ env.CHECKLY_API_KEY == '' || env.CHECKLY_ACCOUNT_ID == '' || env.CHECKLY_BASE_URL == '' }}
+        run: echo "Checkly secrets/variables not configured — skipping (optional integration)."

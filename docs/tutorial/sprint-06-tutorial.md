@@ -1976,33 +1976,45 @@ mkdir -p src/app/api/health __checks__
 
 ### 1. The health check
 
-📄 **Edit `src/libs/Env.ts`** (`server` + `runtimeEnv`): `APP_VERSION: z.string().min(1).optional(),` · `.env.example`: `APP_VERSION=` _(optional; e.g. the Git SHA set by your deploy)_.
+📄 **Edit `src/libs/env.ts`** (`server` + `runtimeEnv`): `APP_VERSION: z.string().min(1).optional(),` · `.env.example`: `APP_VERSION=` _(optional; e.g. the Git SHA set by your deploy)_.
 
 📄 **Create `src/data/health.ts`** (database access stays in `src/data`, per the tenant-boundary rule):
 
 ```ts
 import 'server-only';
+import { setTimeout as sleep } from 'node:timers/promises';
+
 import { sql } from 'drizzle-orm';
 
 import { db } from '@/db/client';
+import { getLogger } from '@/libs/logger';
 
 export type DatabaseStatus = 'ok' | 'fail';
 
-/** `select 1` with a hard timeout: a hung database must not hang the health check. */
+const logger = getLogger('db');
+
 export async function checkDatabase(timeoutMs = 1000): Promise<DatabaseStatus> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
+  const controller = new AbortController();
+
   try {
-    await Promise.race([
-      db.execute(sql`select 1`),
-      new Promise((_, reject) => {
-        timer = setTimeout(() => reject(new Error('database timeout')), timeoutMs);
-      }),
-    ]);
+    const timeout = sleep(timeoutMs, undefined, { signal: controller.signal }).then(() => {
+      throw new Error('Database health check timed out');
+    });
+    await Promise.race([db.execute(sql`select 1`), timeout]);
+
     return 'ok';
-  } catch {
-    return 'fail'; // details stay in the logs, never in the response
+  } catch (error) {
+    if (error instanceof Error) {
+      logger.error(error, { operation: 'health-check-database' });
+    } else {
+      logger.error('Database health check failed', {
+        error,
+        operation: 'health-check-database',
+      });
+    }
+    return 'fail';
   } finally {
-    if (timer) clearTimeout(timer);
+    controller.abort();
   }
 }
 ```
@@ -2010,65 +2022,86 @@ export async function checkDatabase(timeoutMs = 1000): Promise<DatabaseStatus> {
 📄 **Create `src/app/api/health/route.ts`:**
 
 ```ts
-import { NextResponse } from 'next/server';
+import { connection } from 'next/server';
 
 import { checkDatabase } from '@/data/health';
-import { Env } from '@/libs/Env';
+import { Env } from '@/libs/env';
 
 import packageJson from '../../../../package.json';
 
-export const dynamic = 'force-dynamic'; // never cache a health check
-
-/** Public, unauthenticated, and deliberately boring: status, version, database, time. No internals. */
 export async function GET() {
+  await connection();
+
   const database = await checkDatabase();
   const healthy = database === 'ok';
 
-  return NextResponse.json(
+  return Response.json(
     {
       status: healthy ? 'ok' : 'error',
       version: Env.APP_VERSION ?? packageJson.version,
       db: database,
       time: new Date().toISOString(),
     },
-    { status: healthy ? 200 : 503, headers: { 'Cache-Control': 'no-store' } },
+    {
+      status: healthy ? 200 : 503,
+      headers: { 'Cache-Control': 'no-store' },
+    },
   );
 }
 ```
+
+Next.js 16 with Cache Components no longer supports the `dynamic` route-segment option. `connection()` ensures the database probe runs for the incoming request; `Cache-Control: no-store` prevents intermediaries from caching either result.
 
 📄 **Create `src/app/api/health/route.test.ts`:**
 
 ```ts
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const checkDatabase = vi.hoisted(() => vi.fn());
-vi.mock('@/data/health', () => ({ checkDatabase }));
+const mocks = vi.hoisted(() => ({
+  checkDatabase: vi.fn(),
+  connection: vi.fn().mockResolvedValue(undefined),
+}));
+
+vi.mock('@/data/health', () => ({ checkDatabase: mocks.checkDatabase }));
+vi.mock('next/server', () => ({ connection: mocks.connection }));
 
 import { GET } from './route';
 
-beforeEach(() => checkDatabase.mockReset());
+beforeEach(() => {
+  mocks.checkDatabase.mockReset();
+  mocks.connection.mockClear();
+  mocks.connection.mockResolvedValue(undefined);
+});
 
 describe('GET /api/health', () => {
-  it('200 with status ok when the database answers', async () => {
-    checkDatabase.mockResolvedValue('ok');
+  it('returns an uncached 200 response when the database is healthy', async () => {
+    mocks.checkDatabase.mockResolvedValue('ok');
     const response = await GET();
 
     expect(response.status).toBe(200);
     expect(response.headers.get('cache-control')).toBe('no-store');
-    expect(await response.json()).toMatchObject({
+    expect(mocks.connection).toHaveBeenCalledOnce();
+    expect(mocks.checkDatabase).toHaveBeenCalledOnce();
+    await expect(response.json()).resolves.toEqual({
       status: 'ok',
-      db: 'ok',
       version: expect.any(String),
+      db: 'ok',
+      time: expect.any(String),
     });
   });
 
-  it('503 when the database is down — and reveals nothing else', async () => {
-    checkDatabase.mockResolvedValue('fail');
+  it('returns a minimal 503 response when the database is unavailable', async () => {
+    mocks.checkDatabase.mockResolvedValue('fail');
     const response = await GET();
-    const body = await response.json();
 
     expect(response.status).toBe(503);
-    expect(Object.keys(body).sort()).toEqual(['db', 'status', 'time', 'version']);
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    await expect(response.json()).resolves.toEqual({
+      status: 'error',
+      version: expect.any(String),
+      db: 'fail',
+      time: expect.any(String),
+    });
   });
 });
 ```
@@ -2076,25 +2109,58 @@ describe('GET /api/health', () => {
 📄 **Create `src/data/health.test.ts`:**
 
 ```ts
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const execute = vi.hoisted(() => vi.fn());
-vi.mock('@/db/client', () => ({ db: { execute } }));
+const mocks = vi.hoisted(() => ({
+  execute: vi.fn(),
+  logError: vi.fn(),
+}));
+
+vi.mock('@/db/client', () => ({ db: { execute: mocks.execute } }));
+vi.mock('@/libs/logger', () => ({ getLogger: () => ({ error: mocks.logError }) }));
 
 import { checkDatabase } from './health';
 
+beforeEach(() => {
+  mocks.execute.mockReset();
+  mocks.logError.mockReset();
+  vi.useRealTimers();
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 describe('checkDatabase', () => {
-  it('ok when the query succeeds', async () => {
-    execute.mockResolvedValue([]);
-    expect(await checkDatabase()).toBe('ok');
+  it('returns ok when the query succeeds and clears its timeout', async () => {
+    vi.useFakeTimers();
+    mocks.execute.mockResolvedValue([]);
+
+    await expect(checkDatabase()).resolves.toBe('ok');
+    expect(vi.getTimerCount()).toBe(0);
   });
-  it('fail when the query throws', async () => {
-    execute.mockRejectedValue(new Error('connection refused'));
-    expect(await checkDatabase()).toBe('fail');
+
+  it('returns fail and logs when the query throws', async () => {
+    const error = new Error('connection refused');
+    mocks.execute.mockRejectedValue(error);
+
+    await expect(checkDatabase()).resolves.toBe('fail');
+    expect(mocks.logError).toHaveBeenCalledWith(error, {
+      operation: 'health-check-database',
+    });
   });
-  it('fail (not hang) when the database never answers', async () => {
-    execute.mockReturnValue(new Promise(() => undefined));
-    expect(await checkDatabase(50)).toBe('fail');
+
+  it('returns fail when the query exceeds its timeout', async () => {
+    vi.useFakeTimers();
+    mocks.execute.mockReturnValue(Promise.withResolvers().promise);
+    const result = checkDatabase(1000);
+
+    await vi.advanceTimersByTimeAsync(1000);
+    await expect(result).resolves.toBe('fail');
+    expect(mocks.logError).toHaveBeenCalledWith(
+      expect.objectContaining({ message: 'Database health check timed out' }),
+      { operation: 'health-check-database' },
+    );
   });
 });
 ```
@@ -2102,7 +2168,7 @@ describe('checkDatabase', () => {
 ### 2. Checkly: monitoring as code
 
 ```bash
-pnpm add -D checkly
+pnpm add -D checkly@10.7.1
 ```
 
 📄 **Create `checkly.config.ts`:**
@@ -2112,12 +2178,12 @@ import { defineConfig } from 'checkly';
 import { Frequency } from 'checkly/constructs';
 
 export default defineConfig({
-  projectName: 'SaaS Boilerplate',
-  logicalId: 'saas-boilerplate',
+  projectName: 'Nexora',
+  logicalId: 'nexora-saas-boilerplate',
   checks: {
     frequency: Frequency.EVERY_10M,
     locations: ['eu-west-1', 'us-east-1'],
-    runtimeId: '2025.04', // 🔍 pick a current runtime from Checkly's docs
+    runtimeId: '2026.04',
     checkMatch: '__checks__/**/*.check.ts',
     browserChecks: { testMatch: '__checks__/**/*.spec.ts' },
   },
@@ -2132,13 +2198,13 @@ import { ApiCheck, AssertionBuilder } from 'checkly/constructs';
 
 const baseUrl = process.env.CHECKLY_BASE_URL ?? 'https://your-app.example.com';
 
-new ApiCheck('health-endpoint', {
+export const healthCheck = new ApiCheck('health-endpoint', {
   name: 'API · /api/health',
   degradedResponseTime: 800,
   maxResponseTime: 3000,
   request: {
     method: 'GET',
-    url: `${baseUrl}/api/health`,
+    url: new URL('/api/health', baseUrl).toString(),
     assertions: [
       AssertionBuilder.statusCode().equals(200),
       AssertionBuilder.jsonBody('$.status').equals('ok'),
@@ -2151,13 +2217,16 @@ new ApiCheck('health-endpoint', {
 📄 **Create `__checks__/pages.check.ts`:**
 
 ```ts
+import path from 'node:path';
+
 import { BrowserCheck } from 'checkly/constructs';
 
 const baseUrl = process.env.CHECKLY_BASE_URL ?? 'https://your-app.example.com';
+const entrypoint = path.join(import.meta.dirname, 'pages.spec.ts');
 
-new BrowserCheck('public-pages', {
+export const publicPagesCheck = new BrowserCheck('public-pages', {
   name: 'Browser · landing and sign-in render',
-  code: { entrypoint: './pages.spec.ts' },
+  code: { entrypoint },
   environmentVariables: [{ key: 'BASE_URL', value: baseUrl }],
 });
 ```
@@ -2176,9 +2245,9 @@ test('the landing page renders', async ({ page }) => {
 });
 
 test('the sign-in page renders its form', async ({ page }) => {
-  await page.goto(`${baseUrl}/sign-in`);
+  await page.goto(new URL('/sign-in', baseUrl).toString());
   await expect(page.getByLabel('Email', { exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeVisible();
 });
 ```
 
@@ -2190,6 +2259,29 @@ test('the sign-in page renders its form', async ({ page }) => {
 ```
 
 📄 **Edit `knip.config.ts`** → `entry`: add `'checkly.config.ts'`, `'__checks__/**/*.ts'`. 📄 **Edit `vitest.config.ts`** → make sure the spec isn't picked up as a unit test: it ends in `.spec.ts` (our unit pattern is `*.test.ts`) ✓ nothing to do.
+
+📄 **Create `e2e/health.spec.ts`:**
+
+```ts
+import { expect, test } from '@playwright/test';
+
+test('health endpoint reports database readiness without caching or user-agent restrictions', async ({
+  request,
+}) => {
+  const response = await request.get('/api/health', {
+    headers: { 'user-agent': 'HealthCheck/1.0' },
+  });
+
+  expect(response.status()).toBe(200);
+  expect(response.headers()['cache-control']).toBe('no-store');
+  await expect(response.json()).resolves.toMatchObject({
+    status: 'ok',
+    version: expect.any(String),
+    db: 'ok',
+    time: expect.any(String),
+  });
+});
+```
 
 ### 3. Deploy checks from CI (only when the secrets exist)
 
@@ -2218,10 +2310,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
       - name: Deploy checks
-        if: ${{ env.CHECKLY_API_KEY != '' && env.CHECKLY_BASE_URL != '' }}
+        if: ${{ env.CHECKLY_API_KEY != '' && env.CHECKLY_ACCOUNT_ID != '' && env.CHECKLY_BASE_URL != '' }}
         run: pnpm checkly:deploy
       - name: Nothing to do
-        if: ${{ env.CHECKLY_API_KEY == '' || env.CHECKLY_BASE_URL == '' }}
+        if: ${{ env.CHECKLY_API_KEY == '' || env.CHECKLY_ACCOUNT_ID == '' || env.CHECKLY_BASE_URL == '' }}
         run: echo "Checkly secrets/variables not configured — skipping (optional integration)."
 ```
 
@@ -2230,15 +2322,17 @@ jobs:
 ### ✅ Verify
 
 ```bash
-pnpm test && pnpm check
-pnpm dev && curl -i http://localhost:3000/api/health
+pnpm check
+pnpm dev
 ```
+
+In another terminal, run `curl.exe -i http://localhost:3000/api/health` on Windows or `curl -i http://localhost:3000/api/health` elsewhere.
 
 1. `200` with `{"status":"ok","version":"…","db":"ok","time":"…"}` and `Cache-Control: no-store`.
 2. Stop the DB (kill `pnpm db:server`) → the same URL answers **503** within ~1 s with `db":"fail"` and nothing else. Restart the DB.
 3. Health works with **any** user-agent and is **not** rate-limited (outside the proxy matcher).
-4. (Optional, needs a Checkly account) `npx checkly login` → `pnpm checkly:test` runs both checks against `CHECKLY_BASE_URL` (use your local tunnel or deployed preview).
-5. The new workflow is green on the PR _(it only prints the "skipping" message until secrets exist)_.
+4. (Optional, needs a Checkly account) `pnpm exec checkly login`, then set `CHECKLY_BASE_URL` for `pnpm checkly:test` to a reachable public URL (use your deployed preview or local tunnel).
+5. The workflow skips cleanly on `main` or manual runs until the Checkly secrets and URL variable are configured.
 
 **🚢 Ship** — branch `feat/s6-t08-health-checkly` · message: `feat(obs): add health endpoint and checkly monitoring as code`
 
