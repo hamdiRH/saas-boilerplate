@@ -69,3 +69,7 @@ Update this file at the end of every sprint. It is the first file an agent or a 
 - Theme tokens in `src/styles/global.css` use the brand board colours (primary `#635BFF`, hover `#5145E5` exposed as `--color-primary-hover`, dark background `#0F172A`, border `#E5E7EB`); values not on the board are marked `derived` in the CSS
 - Light-mode `--muted-foreground` is `#64748B`, not the brand Muted `#94A3B8` (2.6:1 on white fails WCAG AA); `#94A3B8` is used in dark mode (7.0:1)
 - Fonts: **Plus Jakarta Sans** (Inter Variable as fallback), self-hosted via `@fontsource-variable/*`; Geist Mono is kept for code
+
+## Observability follow-up
+
+- **TD-14** — Log batches can be lost when a serverless function is frozen before delivery; use Better Stack's Vercel integration in production.

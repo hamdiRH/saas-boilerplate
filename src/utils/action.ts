@@ -1,8 +1,9 @@
 import { z } from 'zod';
 
 import { AppError, ValidationError } from '@/libs/errors';
-import { getLogger } from '@/libs/logger';
+import { flushLogs, getLogger } from '@/libs/logger';
 import { reportError } from '@/libs/sentry';
+import { runInBackground } from '@/utils/background';
 
 export interface ActionError {
   code: string;
@@ -54,6 +55,8 @@ export function createAction<S extends z.ZodType, R>(
   options: ActionOptions = {},
 ): (raw: unknown) => Promise<ActionResult<Awaited<R>>> {
   return async (raw: unknown): Promise<ActionResult<Awaited<R>>> => {
+    runInBackground(flushLogs);
+
     try {
       await options.guard?.();
     } catch (error) {

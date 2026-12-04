@@ -57,7 +57,7 @@ describe('withRedaction', () => {
     sink({
       category: ['app'],
       level: 'info',
-      message: ['hi'],
+      message: ['hi ', { password: 'p' }],
       properties: { id: 1, password: 'p' },
       rawMessage: 'hi',
       timestamp: 0,
@@ -65,5 +65,6 @@ describe('withRedaction', () => {
 
     expect(inner).toHaveBeenCalledOnce();
     expect(inner.mock.calls[0]?.[0].properties).toEqual({ id: 1, password: REDACTED });
+    expect(inner.mock.calls[0]?.[0].message).toEqual(['hi ', { password: REDACTED }]);
   });
 });

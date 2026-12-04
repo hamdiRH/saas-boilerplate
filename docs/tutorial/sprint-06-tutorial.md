@@ -108,7 +108,7 @@ pnpm add --save-exact @sentry/nextjs
     NEXT_PUBLIC_SENTRY_SPOTLIGHT: process.env.NEXT_PUBLIC_SENTRY_SPOTLIGHT,
 ```
 
-📄 **Append to `.env.example`:**
+📄 **Add to `.env.example`:**
 
 ```dotenv
 # ─── Sentry (optional: no DSN → nothing is sent) ────
@@ -548,7 +548,7 @@ git switch main && git pull && git switch -c feat/s6-t03-betterstack
 
 ### 1. Environment
 
-📄 **Edit `src/libs/Env.ts`** (`server` + `runtimeEnv`):
+📄 **Edit `src/libs/env.ts`** (`server` + `runtimeEnv`):
 
 ```ts
     BETTER_STACK_SOURCE_TOKEN: z.string().min(1).optional(),
@@ -556,7 +556,7 @@ git switch main && git pull && git switch -c feat/s6-t03-betterstack
     BETTER_STACK_INGESTING_HOST: z.string().min(1).optional(),
 ```
 
-📄 **Append to `.env.example`:**
+📄 **Add to `.env.example`:**
 
 ```dotenv
 # ─── Better Stack logs (optional: both → logs are shipped; otherwise console only) ──
@@ -567,6 +567,8 @@ BETTER_STACK_INGESTING_HOST=
 ### 2. A batching sink
 
 📄 **Create `src/libs/logger-betterstack.ts`:**
+
+> In this repository, the implementation also serializes concurrent flushes, times out requests, retries only transient failures, and reports dropped/failed batches through the console-only LogTape meta category. See the checked-in sink and tests as the canonical implementation.
 
 ```ts
 import type { LogRecord, Sink } from '@logtape/logtape';
@@ -655,6 +657,8 @@ export function createBetterStackSink({
 
 📄 **Create `src/libs/logger-betterstack.test.ts`:**
 
+> The checked-in test suite also covers permanent 4xx responses, single-flight draining, redaction of interpolated objects, and logger wiring when either optional setting is absent.
+
 ```ts
 import type { LogRecord } from '@logtape/logtape';
 import { describe, expect, it, vi } from 'vitest';
@@ -705,7 +709,7 @@ describe('createBetterStackSink', () => {
   it('flushes immediately when the batch is full', async () => {
     const fetchMock = ok();
     const sink = createBetterStackSink({
-      endpoint: 'x',
+      endpoint: 'https://logs.test',
       token: 't',
       fetchImpl: fetchMock,
       maxBatch: 2,
@@ -718,7 +722,7 @@ describe('createBetterStackSink', () => {
   it('never throws into the caller when the network is down, and retries before giving up', async () => {
     const fetchMock = vi.fn().mockRejectedValue(new Error('offline'));
     const sink = createBetterStackSink({
-      endpoint: 'x',
+      endpoint: 'https://logs.test',
       token: 't',
       fetchImpl: fetchMock,
       retries: 2,
@@ -732,7 +736,7 @@ describe('createBetterStackSink', () => {
   it('bounds memory: the oldest logs are dropped beyond maxQueue', async () => {
     const fetchMock = ok();
     const sink = createBetterStackSink({
-      endpoint: 'x',
+      endpoint: 'https://logs.test',
       token: 't',
       fetchImpl: fetchMock,
       maxQueue: 3,
@@ -750,7 +754,11 @@ describe('createBetterStackSink', () => {
 
   it('keeps secrets out of what leaves the process (when wrapped with redaction)', async () => {
     const fetchMock = ok();
-    const sink = createBetterStackSink({ endpoint: 'x', token: 't', fetchImpl: fetchMock });
+    const sink = createBetterStackSink({
+      endpoint: 'https://logs.test',
+      token: 't',
+      fetchImpl: fetchMock,
+    });
     withRedaction(sink)(record('login', { password: 'hunter2', userId: 'u1' }));
     await sink.flush();
 
@@ -764,28 +772,35 @@ describe('createBetterStackSink', () => {
 
 ### 3. Plug it into the logger (only when configured)
 
-📄 **Edit `src/libs/Logger.ts`:**
+📄 **Edit `src/libs/logger.ts`:**
 
 ```ts
-import { createBetterStackSink, type FlushableSink } from '@/libs/logger-betterstack';
+import type { FlushableSink } from '@/libs/logger-betterstack';
+import { createBetterStackSink } from '@/libs/logger-betterstack';
 
-let betterStack: FlushableSink | undefined;
+interface LogRuntime {
+  __betterStackSink?: FlushableSink;
+  __logtapeConfigured?: boolean;
+}
+const globalForLog = globalThis as unknown as LogRuntime;
 
 if (!globalForLog.__logtapeConfigured) {
   const consoleSink = withRedaction(getConsoleSink({/* …unchanged formatter… */}));
 
   // Both variables → ship logs. Either missing → console only (zero-config local start).
-  if (Env.BETTER_STACK_SOURCE_TOKEN && Env.BETTER_STACK_INGESTING_HOST) {
-    betterStack = createBetterStackSink({
-      endpoint: `https://${Env.BETTER_STACK_INGESTING_HOST}`,
-      token: Env.BETTER_STACK_SOURCE_TOKEN,
-    });
-  }
+  const betterStack =
+    Env.BETTER_STACK_SOURCE_TOKEN && Env.BETTER_STACK_INGESTING_HOST
+      ? createBetterStackSink({
+          endpoint: `https://${Env.BETTER_STACK_INGESTING_HOST}`,
+          token: Env.BETTER_STACK_SOURCE_TOKEN,
+        })
+      : undefined;
+  const betterStackSink = betterStack ? withRedaction(betterStack) : consoleSink;
 
   configureSync({
     sinks: {
       console: consoleSink,
-      ...(betterStack ? { betterstack: withRedaction(betterStack) } : {}), // redaction BEFORE anything leaves
+      betterstack: betterStackSink,
     },
     loggers: [
       {
@@ -796,30 +811,26 @@ if (!globalForLog.__logtapeConfigured) {
       { category: ['logtape', 'meta'], lowestLevel: 'warning', sinks: ['console'] },
     ],
   });
+  globalForLog.__betterStackSink = betterStack;
   globalForLog.__logtapeConfigured = true;
 }
 
 /** Flush buffered logs (call at the end of serverless work). Safe when nothing is configured. */
 export async function flushLogs(): Promise<void> {
-  await betterStack?.flush();
+  await globalForLog.__betterStackSink?.flush();
 }
 ```
 
-> 🔍 `betterStack` is module-level: if Next bundles `Logger.ts` more than once, only the instance that configured LogTape holds the sink — we already keep LogTape external (`serverExternalPackages`); flush through the same module in practice (Server Actions).
+> 🔍 Store the sink beside the one-time LogTape configuration on `globalThis`, so hot reloads and duplicated server bundles can still reach the same flushable instance.
 
-📄 **Flush after Server Actions** — edit `src/utils/action.ts`: wrap the returned function so logs are flushed when the action finishes (`after()` keeps serverless alive long enough):
+📄 **Flush after Server Actions** — edit `src/utils/action.ts` and use the existing `runInBackground()` helper:
 
 ```ts
-import { after } from 'next/server';
-
-import { flushLogs, getLogger } from '@/libs/Logger';
+import { flushLogs, getLogger } from '@/libs/logger';
+import { runInBackground } from '@/utils/background';
 
 // inside createAction(...)'s returned async function, at the very top:
-try {
-  after(() => flushLogs());
-} catch {
-  // not in a request scope (tests/scripts): nothing to flush later
-}
+runInBackground(flushLogs);
 ```
 
 ### ✅ Verify
@@ -1136,7 +1147,7 @@ pnpm add @arcjet/next
     ARCJET_MODE: z.enum(['DRY_RUN', 'LIVE']).optional(),
 ```
 
-📄 **Append to `.env.example`:**
+📄 **Add to `.env.example`:**
 
 ```dotenv
 # ─── Arcjet (optional: no key → no protection layer, nothing breaks) ──

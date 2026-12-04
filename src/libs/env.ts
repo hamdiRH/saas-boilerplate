@@ -72,6 +72,8 @@ export const Env = createEnv({
     AUTH_MAGIC_LINK_ENABLED: process.env.AUTH_MAGIC_LINK_ENABLED,
     AUTH_RATE_LIMIT: process.env.AUTH_RATE_LIMIT,
     BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET,
+    BETTER_STACK_SOURCE_TOKEN: process.env.BETTER_STACK_SOURCE_TOKEN,
+    BETTER_STACK_INGESTING_HOST: process.env.BETTER_STACK_INGESTING_HOST,
     DATABASE_URL: process.env.DATABASE_URL,
     DATABASE_URL_UNPOOLED: process.env.DATABASE_URL_UNPOOLED,
     DB_DATA_DIR: process.env.DB_DATA_DIR,
@@ -123,6 +125,9 @@ export const Env = createEnv({
     AUTH_RATE_LIMIT: z.enum(['on', 'off']).default('on'),
     // ≥ 32 chars. Generate with: pnpm setup:env
     BETTER_AUTH_SECRET: z.string().min(32),
+    // Both Better Stack values are required to enable the optional server-side log sink.
+    BETTER_STACK_SOURCE_TOKEN: z.string().min(1).optional(),
+    BETTER_STACK_INGESTING_HOST: z.string().min(1).optional(),
     // Optional locally: when absent we use the PGlite socket server (see S1-T04).
     // Required in production (enforced by createFinalSchema above).
     DATABASE_URL: z.url().optional(),

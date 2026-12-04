@@ -7,8 +7,11 @@ import { createAction } from './action';
 
 const logError = vi.hoisted(() => vi.fn());
 const reportError = vi.hoisted(() => vi.fn());
-vi.mock('@/libs/logger', () => ({ getLogger: () => ({ error: logError }) }));
+const flushLogs = vi.hoisted(() => vi.fn());
+const runInBackground = vi.hoisted(() => vi.fn());
+vi.mock('@/libs/logger', () => ({ flushLogs, getLogger: () => ({ error: logError }) }));
 vi.mock('@/libs/sentry', () => ({ reportError }));
+vi.mock('@/utils/background', () => ({ runInBackground }));
 
 const schema = z.object({ email: z.email({ message: 'validation.email' }) });
 
@@ -21,6 +24,14 @@ describe('createAction', () => {
     const action = createAction(schema, ({ email }) => ({ echoed: email }));
 
     expect(await action({ email: 'a@b.co' })).toEqual({ data: { echoed: 'a@b.co' }, ok: true });
+  });
+
+  it('schedules a log flush after action execution', async () => {
+    const action = createAction(schema, ({ email }) => email);
+
+    await action({ email: 'a@b.co' });
+
+    expect(runInBackground).toHaveBeenCalledWith(flushLogs);
   });
 
   it('returns translated-key field errors for invalid input and never runs the handler', async () => {

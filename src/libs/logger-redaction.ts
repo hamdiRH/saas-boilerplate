@@ -28,5 +28,9 @@ export function redactValue(value: unknown, depth = 0): unknown {
 /** Wraps a sink so every record is redacted before it is written anywhere. */
 export function withRedaction(sink: Sink): Sink {
   return (record: LogRecord) =>
-    sink({ ...record, properties: redactValue(record.properties) as Record<string, unknown> });
+    sink({
+      ...record,
+      message: record.message.map((part) => redactValue(part)),
+      properties: redactValue(record.properties) as Record<string, unknown>,
+    });
 }
