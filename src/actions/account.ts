@@ -9,7 +9,7 @@ import { withAuth } from '@/data/with-auth';
 import { auth } from '@/libs/auth';
 import { mapAuthApiError } from '@/libs/auth-api-errors';
 import { sendPasswordChangedEmail } from '@/libs/auth-emails';
-import { NotFoundError } from '@/libs/errors';
+import { AuthorizationError, NotFoundError } from '@/libs/errors';
 import { createAction } from '@/utils/action';
 import { runInBackground } from '@/utils/background';
 import { changePasswordSchema } from '@/validations/account';
@@ -17,6 +17,11 @@ import { changePasswordSchema } from '@/validations/account';
 const handleChangePassword = createAction(
   changePasswordSchema,
   withAuth(async (input, { session }) => {
+    if (session.session.impersonatedBy) {
+      throw new AuthorizationError({
+        messageKey: 'admin.user.blockedWhileImpersonating',
+      });
+    }
     try {
       await auth.api.changePassword({
         body: {

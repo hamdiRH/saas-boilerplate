@@ -12,11 +12,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { useRouter } from '@/i18n/navigation';
+import { Link, useRouter } from '@/i18n/navigation';
 import { authClient } from '@/libs/auth-client';
 import { clearPwaData } from '@/libs/pwa/register';
 
 interface Props {
+  isAdmin?: boolean;
   user: { name: string; email: string };
 }
 
@@ -29,7 +30,7 @@ function initials(name: string) {
     .join('');
 }
 
-export function UserMenu({ user }: Props) {
+export function UserMenu({ isAdmin = false, user }: Props) {
   const t = useTranslations('auth.userMenu');
   const router = useRouter();
 
@@ -57,6 +58,9 @@ export function UserMenu({ user }: Props) {
           </DropdownMenuLabel>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
+        {isAdmin ? (
+          <DropdownMenuItem render={<Link href="/admin/users" />}>{t('admin')}</DropdownMenuItem>
+        ) : null}
         <DropdownMenuItem onClick={signOut}>{t('signOut')}</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

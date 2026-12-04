@@ -72,6 +72,7 @@ export const Env = createEnv({
     BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET,
     DATABASE_URL: process.env.DATABASE_URL,
     DATABASE_URL_UNPOOLED: process.env.DATABASE_URL_UNPOOLED,
+    DB_DATA_DIR: process.env.DB_DATA_DIR,
     DB_SERVER_PORT: process.env.DB_SERVER_PORT,
     EMAIL_FROM: process.env.EMAIL_FROM,
     EMAIL_TRANSPORT: process.env.EMAIL_TRANSPORT,
@@ -99,6 +100,11 @@ export const Env = createEnv({
     PASSKEY_RP_NAME: process.env.PASSKEY_RP_NAME,
     TOTP_ISSUER: process.env.TOTP_ISSUER,
     AUTH_EMAIL_OTP_ENABLED: process.env.AUTH_EMAIL_OTP_ENABLED,
+    AUTO_CREATE_PERSONAL_ORG: process.env.AUTO_CREATE_PERSONAL_ORG,
+    ORG_CREATION_LIMIT_PER_USER: process.env.ORG_CREATION_LIMIT_PER_USER,
+    INVITATION_EXPIRES_DAYS: process.env.INVITATION_EXPIRES_DAYS,
+    ADMIN_EMAILS: process.env.ADMIN_EMAILS,
+    ADMIN_REQUIRE_MFA: process.env.ADMIN_REQUIRE_MFA,
   },
   server: {
     // CI/e2e only: lets a production build use the embedded database and the console email transport.
@@ -115,6 +121,7 @@ export const Env = createEnv({
     DATABASE_URL: z.url().optional(),
     // Direct (non-pooled) URL used for migrations in production
     DATABASE_URL_UNPOOLED: z.url().optional(),
+    DB_DATA_DIR: z.string().min(1).optional(),
     DB_SERVER_PORT: z.coerce.number().int().positive().default(5433),
     EMAIL_FROM: z.string().min(3).optional(),
     // Optional override. Default: resend if a key exists, console in development, otherwise unset (sending fails loudly).
@@ -149,6 +156,11 @@ export const Env = createEnv({
     PASSKEY_RP_NAME: z.string().min(1).optional(),
     TOTP_ISSUER: z.string().min(1).optional(),
     AUTH_EMAIL_OTP_ENABLED: flag('false'),
+    AUTO_CREATE_PERSONAL_ORG: flag('true'),
+    ORG_CREATION_LIMIT_PER_USER: z.coerce.number().int().positive().default(5),
+    INVITATION_EXPIRES_DAYS: z.coerce.number().int().positive().default(7),
+    ADMIN_EMAILS: z.string().optional(),
+    ADMIN_REQUIRE_MFA: flag('false'),
   },
   skipValidation: !!process.env.SKIP_ENV_VALIDATION,
 });

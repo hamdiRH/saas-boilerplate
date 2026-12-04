@@ -1,7 +1,8 @@
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { session, user } from '@/db/schema';
+import { createOrganizationWithOwner } from '@/data/org-queries';
+import { member, organization, session, user } from '@/db/schema';
 import { createAuth } from '@/libs/auth';
 import { setEmailTransport } from '@/libs/email';
 import { MemoryTransport } from '@/libs/email/memory-transport';
@@ -52,6 +53,27 @@ describe('sign-up and email verification', () => {
     expect(row.emailVerified).toBe(false);
     expect(await db.select().from(session).where(eq(session.userId, row.id))).toHaveLength(0);
     expect(firstLink(transport.last(email))).toContain('/api/auth/verify-email');
+  });
+
+  it('creates a personal organization for a newly registered user', async () => {
+    const email = nextEmail();
+    await signUpAndVerify(auth, transport, email);
+
+    const [account] = await db.select().from(user).where(eq(user.email, email));
+    if (!account) {
+      throw new Error('Sign-up should have created the user');
+    }
+    const [workspace] = await db
+      .select()
+      .from(organization)
+      .innerJoin(member, eq(member.organizationId, organization.id))
+      .where(eq(member.userId, account.id));
+
+    expect(workspace?.organization).toMatchObject({
+      name: "Test User's workspace",
+      slug: 'test-user',
+    });
+    expect(workspace?.member.role).toBe('owner');
   });
 
   it('blocks sign-in until the email is verified, then allows it', async () => {
@@ -121,5 +143,49 @@ describe('password reset', () => {
       body: { email: nextEmail(), redirectTo: '/reset-password' },
     });
     expect(transport.outbox).toHaveLength(0);
+  });
+});
+
+describe('organization access control', () => {
+  it('rejects invitation creation by an organization member', async () => {
+    const ownerEmail = nextEmail();
+    const memberEmail = nextEmail();
+    await signUpAndVerify(auth, transport, ownerEmail);
+    await signUpAndVerify(auth, transport, memberEmail);
+
+    const [owner] = await db.select().from(user).where(eq(user.email, ownerEmail));
+    const [plainMember] = await db.select().from(user).where(eq(user.email, memberEmail));
+    if (!owner || !plainMember) {
+      throw new Error('Sign-up should have created both organization members');
+    }
+
+    const org = await createOrganizationWithOwner(db, {
+      name: 'Permission test',
+      slug: `permission-${Date.now()}`,
+      ownerId: owner.id,
+    });
+    await db.insert(member).values({
+      id: crypto.randomUUID(),
+      organizationId: org.id,
+      userId: plainMember.id,
+      role: 'member',
+    });
+
+    const device = await signIn(auth, memberEmail);
+    const headers = new Headers(device.headers);
+    headers.set('content-type', 'application/json');
+    const response = await auth.handler(
+      new Request('http://localhost/api/auth/organization/invite-member', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          email: nextEmail(),
+          organizationId: org.id,
+          role: 'member',
+        }),
+      }),
+    );
+
+    expect(response.status).toBe(403);
   });
 });

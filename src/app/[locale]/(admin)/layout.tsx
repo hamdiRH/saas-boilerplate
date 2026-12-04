@@ -1,14 +1,22 @@
+import { getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 
-const AdminLayout = ({ children }: { children: ReactNode }) => (
-  <div className="min-h-screen">
-    <header className="bg-muted flex h-14 items-center border-b px-4 font-semibold">
-      Admin console
-    </header>
-    <main id="main" className="p-6">
-      {children}
-    </main>
-  </div>
-);
+import { ThemeToggle } from '@/components/layout/theme-toggle';
+import { Link } from '@/i18n/navigation';
 
-export default AdminLayout;
+export default async function AdminLayout({ children }: { children: ReactNode }) {
+  const t = await getTranslations('admin');
+  return (
+    <div className="min-h-screen">
+      <header className="bg-muted flex h-14 items-center justify-between border-b px-4">
+        <Link href="/admin/users" className="font-semibold">
+          {t('consoleTitle')}
+        </Link>
+        <ThemeToggle />
+      </header>
+      <main id="main" className="mx-auto max-w-5xl p-6">
+        {children}
+      </main>
+    </div>
+  );
+}

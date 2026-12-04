@@ -11,9 +11,24 @@ const KEYS: Record<string, string> = {
   USER_ALREADY_EXISTS: 'auth.errors.userExists',
   USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: 'auth.errors.userExists',
   AUTH_CANCELLED: 'auth.errors.passkeyCancelled',
+  BANNED_USER: 'auth.errors.banned',
+  BLOCKED_WHILE_IMPERSONATING: 'admin.user.blockedWhileImpersonating',
   INVALID_CODE: 'auth.errors.invalidCode',
   INVALID_BACKUP_CODE: 'auth.errors.invalidCode',
   INVALID_TWO_FACTOR_COOKIE: 'auth.errors.twoFactorExpired',
+  SOLE_OWNER: 'org.errors.soleOwner',
+  ORGANIZATION_ALREADY_EXISTS: 'org.create.slugTaken',
+  ORGANIZATION_SLUG_ALREADY_TAKEN: 'org.create.slugTaken',
+  SLUG_IS_TAKEN: 'org.create.slugTaken',
+  YOU_HAVE_REACHED_THE_MAXIMUM_NUMBER_OF_ORGANIZATIONS: 'org.errors.limit',
+  USER_IS_ALREADY_A_MEMBER_OF_THIS_ORGANIZATION: 'org.errors.alreadyMember',
+  USER_IS_ALREADY_INVITED_TO_THIS_ORGANIZATION: 'org.errors.alreadyInvited',
+  INVITATION_NOT_FOUND: 'org.accept.invalid',
+  YOU_ARE_NOT_THE_RECIPIENT_OF_THE_INVITATION: 'org.accept.wrongAccount',
+  EMAIL_VERIFICATION_REQUIRED_BEFORE_ACCEPTING_OR_REJECTING_INVITATION:
+    'auth.errors.emailNotVerified',
+  EMAIL_VERIFICATION_REQUIRED_FOR_INVITATION: 'auth.errors.emailNotVerified',
+  INVITER_IS_NO_LONGER_A_MEMBER_OF_THE_ORGANIZATION: 'org.accept.invalid',
 };
 
 interface AuthClientError {
@@ -30,5 +45,11 @@ export function authErrorKey(
     return 'errors.rateLimited';
   }
   const key = error?.code ? KEYS[error.code] : undefined;
-  return key ?? fallback;
+  if (key) {
+    return key;
+  }
+  if (error?.status === 403) {
+    return 'errors.forbidden';
+  }
+  return fallback;
 }

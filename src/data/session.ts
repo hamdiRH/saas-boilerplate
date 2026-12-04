@@ -19,7 +19,7 @@ export type Session = NonNullable<Awaited<ReturnType<typeof getSession>>>;
 /** For pages/layouts: redirects to sign-in when there is no valid, verified session. */
 export async function requireSession(): Promise<Session> {
   const session = await getSession();
-  if (!session?.user.emailVerified) {
+  if (!session?.user.emailVerified || session.user.banned) {
     return redirect({ href: '/sign-in', locale: await getLocale() });
   }
   return session;
@@ -35,7 +35,7 @@ export async function requireGuest(): Promise<void> {
 /** For Server Actions / data functions: throw instead of redirecting. */
 export async function getSessionOrThrow(): Promise<Session> {
   const session = await getSession();
-  if (!session?.user.emailVerified) {
+  if (!session?.user.emailVerified || session.user.banned) {
     throw new AuthenticationError();
   }
   return session;

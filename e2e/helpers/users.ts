@@ -15,19 +15,20 @@ export const uniqueEmail = () =>
 export async function createUser(
   request: APIRequestContext,
   baseURL: string | undefined,
-  { verify = true } = {},
+  { name: nameOverride, verify = true }: { name?: string; verify?: boolean } = {},
 ) {
   if (!baseURL) {
     throw new Error('Playwright baseURL must be configured');
   }
 
   const email = uniqueEmail();
+  const name = nameOverride ?? `E2E User ${email.slice('e2e+'.length, email.indexOf('@'))}`;
   const ip = randomIp();
   const headers = { origin: baseURL, 'x-forwarded-for': ip };
   const since = Date.now();
 
   const response = await request.post('/api/auth/sign-up/email', {
-    data: { email, name: 'E2E User', password: PASSWORD },
+    data: { email, name, password: PASSWORD },
     headers,
   });
   expect(response.ok()).toBeTruthy();
@@ -37,5 +38,5 @@ export async function createUser(
     await request.get(firstLink(mail), { headers: { 'x-forwarded-for': ip } });
   }
 
-  return { email, password: PASSWORD };
+  return { email, name, password: PASSWORD };
 }

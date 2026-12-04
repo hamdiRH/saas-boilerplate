@@ -11,7 +11,7 @@ export class ValidationError extends AppError {
       expose: true,
       httpStatus: 400,
       message: init.message,
-      messageKey: 'errors.validation',
+      messageKey: init.messageKey ?? 'errors.validation',
     });
     this.name = 'ValidationError';
     this.fieldErrors = init.fieldErrors;

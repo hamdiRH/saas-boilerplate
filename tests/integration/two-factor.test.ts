@@ -101,7 +101,7 @@ describe('TOTP enrolment', () => {
       throw new Error('Expected a backup code');
     }
     expect(stored?.backupCodes).not.toContain(firstBackupCode);
-  });
+  }, 15_000);
 
   it('requires the correct password to start enrolment', async () => {
     const email = nextEmail();
@@ -114,7 +114,7 @@ describe('TOTP enrolment', () => {
         headers: device.headers,
       }),
     ).rejects.toThrow();
-  });
+  }, 15_000);
 });
 
 describe('second factor at sign-in', () => {

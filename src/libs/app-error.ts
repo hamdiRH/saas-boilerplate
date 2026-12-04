@@ -9,7 +9,8 @@ export interface AppErrorOptions {
   expose?: boolean;
 }
 
-export type ErrorInit = Pick<AppErrorOptions, 'cause' | 'message'>;
+export type ErrorInit = Pick<AppErrorOptions, 'cause' | 'message'> &
+  Partial<Pick<AppErrorOptions, 'messageKey'>>;
 
 export class AppError extends Error {
   readonly code: string;

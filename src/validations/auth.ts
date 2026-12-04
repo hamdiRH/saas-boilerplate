@@ -1,7 +1,13 @@
 import { z } from 'zod';
 
+import { NO_NULL_BYTES_MESSAGE, noNullBytes } from './common';
+
 const email = z.email({ message: 'validation.email' });
-const name = z.string().trim().min(2, { message: 'validation.nameMin' });
+const name = z
+  .string()
+  .trim()
+  .min(2, { message: 'validation.nameMin' })
+  .refine(noNullBytes, NO_NULL_BYTES_MESSAGE);
 
 export const newPassword = z
   .string()

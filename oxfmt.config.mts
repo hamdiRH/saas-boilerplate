@@ -12,6 +12,7 @@ export default defineConfig({
     'pnpm-lock.yaml',
     'playwright-report',
     'test-results',
+    'docs/new dev claude',
   ],
   printWidth: 100,
   semi: true,

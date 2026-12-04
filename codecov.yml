@@ -1,0 +1,22 @@
+coverage:
+  status:
+    project:
+      default:
+        target: auto
+        threshold: 1%
+    patch:
+      default:
+        target: 70%
+
+ignore:
+  - 'src/components/ui/**'
+  - '**/*.stories.*'
+  - 'src/locales/**'
+  - 'e2e/**'
+  - 'tests/**'
+  - 'scripts/**'
+  - '.storybook/**'
+
+comment:
+  layout: 'diff, files'
+  require_changes: true

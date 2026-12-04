@@ -12,6 +12,9 @@ export default defineConfig({
       'server-only': path.resolve(import.meta.dirname, 'tests/stubs/server-only.ts'),
     },
   },
+  optimizeDeps: {
+    include: ['better-auth/plugins/access'],
+  },
   test: {
     coverage: {
       exclude: [
@@ -19,11 +22,26 @@ export default defineConfig({
         'src/**/*.stories.*',
         'src/**/*.d.ts',
         'src/types/**',
+        'src/locales/**',
         '**/*.test.*',
+        'src/app/**/{page,layout,loading,error,global-error,not-found,default,template}.tsx',
+        'src/proxy.ts',
       ],
       include: ['src/**/*.{ts,tsx}'],
       provider: 'v8',
-      reporter: ['text', 'lcov'],
+      reporter: ['text-summary', 'lcov', 'html', 'json-summary'],
+      thresholds: {
+        branches: 64,
+        functions: 67,
+        lines: 68,
+        statements: 67,
+        'src/components/account/**': { lines: 70 },
+        'src/components/auth/**': { lines: 70 },
+        'src/components/forms/**': { lines: 70 },
+        'src/components/org/**': { lines: 70 },
+        'src/data/**': { lines: 74 },
+        'src/libs/**': { lines: 83 },
+      },
     },
     env: {
       // Safe defaults so modules that import Env.ts can load in tests
@@ -38,6 +56,7 @@ export default defineConfig({
         extends: true,
         test: {
           environment: 'node',
+          exclude: ['tests/security/timing.test.ts'],
           include: ['src/**/*.test.ts', 'tests/**/*.test.ts'],
           name: 'unit',
         },

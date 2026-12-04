@@ -102,6 +102,7 @@
       "requestNew": "Request a new link"
     },
     "userMenu": {
+      "admin": "Admin",
       "menuLabel": "Account menu",
       "signOut": "Sign out",
       "signedInAs": "Signed in as"
@@ -120,7 +121,8 @@
       "invalidCode": "That code is not valid. Check it and try again.",
       "twoFactorExpired": "Your sign-in session expired. Please sign in again.",
       "passkeyFailed": "We couldn't use your passkey. Try again or use another method.",
-      "passkeyCancelled": "Passkey request cancelled."
+      "passkeyCancelled": "Passkey request cancelled.",
+      "banned": "This account has been suspended. Contact support if you think this is a mistake."
     },
     "magicLink": {
       "title": "Sign in with an email link",
@@ -204,7 +206,199 @@
     "description": "Your workspace will appear here.",
     "welcome": "Welcome back, {name}"
   },
-  "admin": { "consoleTitle": "Admin console", "title": "Admin" },
+  "admin": {
+    "consoleTitle": "Admin console",
+    "title": "Admin",
+    "users": {
+      "title": "Users",
+      "description": "Search and manage every account on the platform.",
+      "searchPlaceholder": "Search by email or name",
+      "search": "Search",
+      "pagination": "User pages",
+      "actions": "Actions",
+      "roleUser": "User",
+      "roleAdmin": "Admin",
+      "name": "Name",
+      "email": "Email",
+      "role": "Role",
+      "status": "Status",
+      "created": "Created",
+      "active": "Active",
+      "banned": "Banned",
+      "view": "View",
+      "noResults": "No users found.",
+      "page": "Page {page} of {pages}",
+      "previous": "Previous",
+      "next": "Next"
+    },
+    "user": {
+      "back": "Back to users",
+      "ban": "Ban user",
+      "banReason": "Reason (optional)",
+      "banned": "User banned and signed out everywhere.",
+      "unban": "Unban user",
+      "unbanned": "User unbanned.",
+      "revoke": "Revoke all sessions",
+      "revoked": "All sessions revoked.",
+      "impersonate": "Impersonate",
+      "cannotImpersonate": "Administrators and your own account can't be impersonated.",
+      "platformRole": "Platform role",
+      "saveRole": "Save role",
+      "roleSaved": "Role updated.",
+      "mfaRequired": "Enable two-factor authentication to use the admin console.",
+      "roleUser": "User",
+      "roleAdmin": "Admin",
+      "protectedTarget": "Ban and session controls are unavailable for your own account and other administrators.",
+      "blockedWhileImpersonating": "Not available while impersonating.",
+      "twoFactor": "Two-factor authentication enabled",
+      "sessions": "Sessions ({count})",
+      "noSessions": "No active sessions.",
+      "impersonated": "impersonated"
+    },
+    "banner": {
+      "text": "You are impersonating {name} ({email}).",
+      "stop": "Stop impersonating",
+      "stopFailed": "Could not stop impersonating. Please try again."
+    }
+  },
+  "org": {
+    "nav": {
+      "overview": "Overview",
+      "projects": "Projects",
+      "members": "Members",
+      "settings": "Settings"
+    },
+    "roles": { "owner": "Owner", "admin": "Admin", "member": "Member" },
+    "switcher": {
+      "label": "Switch organization",
+      "create": "Create organization",
+      "activeFailed": "Could not update your active organization."
+    },
+    "create": {
+      "title": "Create your organization",
+      "description": "An organization is a shared workspace for your team.",
+      "name": "Organization name",
+      "slug": "URL name",
+      "slugHint": "Used in the address: /dashboard/{slug}",
+      "slugAvailable": "Available",
+      "slugTaken": "This URL name is already taken.",
+      "slugCheckFailed": "Could not check this URL name. It will be validated when you submit.",
+      "submit": "Create organization",
+      "created": "Organization created.",
+      "activeFailed": "Organization created, but could not be activated. It is still accessible."
+    },
+    "onboarding": {
+      "invitationsTitle": "You have pending invitations",
+      "invitationLine": "{inviter} invited you to {org} as {role}",
+      "view": "View"
+    },
+    "overview": { "welcome": "Welcome to {org}", "role": "Your role: {role}" },
+    "invitations": {
+      "title": "Invitations",
+      "description": "Invite teammates by email.",
+      "email": "Email address",
+      "role": "Role",
+      "send": "Send invitation",
+      "sent": "Invitation sent to {email}.",
+      "pending": "Pending invitations",
+      "none": "No pending invitations.",
+      "expires": "Expires {date}",
+      "expired": "Expired",
+      "resend": "Resend",
+      "resent": "Invitation sent again.",
+      "revoke": "Revoke",
+      "revoked": "Invitation revoked."
+    },
+    "accept": {
+      "title": "Join {org}",
+      "description": "{inviter} invited you to join as {role}.",
+      "signedOutTitle": "You've been invited",
+      "signedOutDescription": "Sign in or create an account with the email address that received the invitation.",
+      "signIn": "Sign in",
+      "signUp": "Create account",
+      "accept": "Accept invitation",
+      "decline": "Decline",
+      "wrongAccount": "This invitation was sent to a different email address. Sign out and use the invited address.",
+      "expired": "This invitation has expired. Ask for a new one.",
+      "invalid": "This invitation is no longer valid.",
+      "joined": "Welcome to {org}!",
+      "declined": "Invitation declined.",
+      "activeFailed": "You joined, but your active organization could not be updated."
+    },
+    "members": {
+      "title": "Members",
+      "description": "People with access to this organization.",
+      "name": "Name",
+      "role": "Role",
+      "joined": "Joined",
+      "actions": "Actions",
+      "you": "You",
+      "remove": "Remove",
+      "removed": "Member removed.",
+      "leave": "Leave organization",
+      "left": "You left the organization.",
+      "roleUpdated": "Role updated.",
+      "transfer": "Transfer ownership",
+      "transferTitle": "Transfer ownership",
+      "transferDescription": "The selected member becomes the owner and you become an admin. This needs a recent sign-in.",
+      "transferSelect": "New owner",
+      "transferred": "Ownership transferred."
+    },
+    "settings": {
+      "title": "Organization settings",
+      "general": "General",
+      "name": "Name",
+      "slug": "URL name",
+      "slugWarning": "Changing the URL name breaks existing links to this organization.",
+      "save": "Save changes",
+      "saved": "Organization updated.",
+      "danger": {
+        "title": "Delete organization",
+        "description": "Permanently deletes the organization, its members and all its data.",
+        "button": "Delete organization",
+        "confirmTitle": "Delete this organization?",
+        "confirmDescription": "Type {name} to confirm. This cannot be undone.",
+        "confirmLabel": "Organization name",
+        "cancel": "Cancel",
+        "submit": "Delete permanently",
+        "deleted": "Organization deleted."
+      }
+    },
+    "projects": {
+      "title": "Projects",
+      "description": "Work in this organization.",
+      "new": "New project",
+      "name": "Name",
+      "description_field": "Description",
+      "status": "Status",
+      "statusActive": "Active",
+      "statusArchived": "Archived",
+      "create": "Create project",
+      "created": "Project created.",
+      "edit": "Edit project",
+      "save": "Save changes",
+      "saved": "Project updated.",
+      "delete": "Delete",
+      "deleteFailed": "Could not delete the project. Please try again.",
+      "deleted": "Project deleted.",
+      "deleteConfirm": "Delete this project? This cannot be undone.",
+      "cancel": "Cancel",
+      "empty": "No projects yet.",
+      "searchPlaceholder": "Search projects",
+      "page": "Page {page} of {pages}",
+      "previous": "Previous",
+      "next": "Next",
+      "updatedAt": "Updated"
+    },
+    "errors": {
+      "soleOwner": "You are the only owner of an organization that has other members. Transfer ownership first.",
+      "lastOwner": "An organization must keep at least one owner.",
+      "alreadyMember": "This person is already a member.",
+      "alreadyInvited": "This person already has a pending invitation.",
+      "limit": "You have reached the maximum number of organizations.",
+      "notAllowed": "You are not allowed to manage this member."
+    }
+  },
   "contact": {
     "title": "Contact us",
     "description": "Send us a message and we'll get back to you.",
@@ -228,7 +422,13 @@
     "confirmPhrase": "Type the exact confirmation word",
     "totpCode": "Enter the 6-digit code",
     "backupCode": "Enter a backup code",
-    "passkeyName": "Give your passkey a name (max 40 characters)"
+    "passkeyName": "Give your passkey a name (max 40 characters)",
+    "orgName": "Enter a name (2–60 characters)",
+    "slugFormat": "Use lowercase letters, numbers and hyphens (3–40 characters)",
+    "slugReserved": "This URL name is reserved",
+    "projectName": "Enter a project name (1–80 characters)",
+    "projectDescription": "The description is too long (500 characters max)",
+    "projectSearch": "Search must be at most 80 characters"
   },
   "errors": {
     "title": "Something went wrong",
@@ -249,6 +449,14 @@
   },
   "emails": {
     "footer": "You received this email because of activity on your {appName} account.",
+    "invitation": {
+      "subject": "{inviter} invited you to {org}",
+      "heading": "You're invited",
+      "greeting": "Hi,",
+      "body": "{inviter} invited you to join {org} as {role}.",
+      "button": "View invitation",
+      "ignore": "If you weren't expecting this, you can ignore this email."
+    },
     "verify": {
       "subject": "Verify your email address",
       "heading": "Confirm your email",

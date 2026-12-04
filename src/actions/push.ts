@@ -4,18 +4,17 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import { headers } from 'next/headers';
 import { z } from 'zod';
 
+import {
+  assertTestPushAllowedForUser,
+  removePushSubscriptionForUser,
+  savePushSubscriptionForUser,
+  sendPushToUser,
+} from '@/data/push';
 import { getSessionOrThrow } from '@/data/session';
 import { withAuth } from '@/data/with-auth';
-import { db } from '@/db/client';
 import { Env } from '@/libs/env';
 import { NotFoundError } from '@/libs/errors';
 import { createWebPushTransport } from '@/libs/push/web-push-transport';
-import {
-  assertTestPushAllowed,
-  removeSubscription,
-  saveSubscription,
-  sendToUser,
-} from '@/services/push';
 import { createAction } from '@/utils/action';
 import { pushSubscriptionSchema, unsubscribePushSchema } from '@/validations/push';
 
@@ -31,7 +30,7 @@ const handleSubscribe = createAction(
   withAuth(async (input, { session }) => {
     assertPushEnabled();
     const requestHeaders = await headers();
-    await saveSubscription(db, session.user.id, {
+    await savePushSubscriptionForUser(session.user.id, {
       ...input,
       userAgent: requestHeaders.get('user-agent'),
     });
@@ -49,7 +48,7 @@ const handleUnsubscribe = createAction(
   unsubscribePushSchema,
   withAuth(async ({ endpoint }, { session }) => {
     // Works even when push is disabled, so users can always clean up.
-    const removed = await removeSubscription(db, session.user.id, endpoint);
+    const removed = await removePushSubscriptionForUser(session.user.id, endpoint);
     return { removed };
   }),
   { guard: getSessionOrThrow },
@@ -64,12 +63,12 @@ const handleSendTest = createAction(
   z.object({}),
   withAuth(async (_input, { session }) => {
     assertPushEnabled();
-    await assertTestPushAllowed(db, session.user.id);
+    await assertTestPushAllowedForUser(session.user.id);
 
     const locale = await getLocale();
     const t = await getTranslations({ locale, namespace: 'push' });
     // The content is fixed on purpose: this action is not a way to send arbitrary text.
-    const result = await sendToUser(db, createWebPushTransport(), session.user.id, {
+    const result = await sendPushToUser(createWebPushTransport(), session.user.id, {
       body: t('testBody'),
       tag: 'test',
       title: t('testTitle'),

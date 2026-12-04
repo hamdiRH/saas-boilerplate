@@ -1,0 +1,24 @@
+const ok = () => Promise.resolve({ ok: true as const, data: {} });
+
+export const submitContact = ok;
+export const changePassword = ok;
+export const revokeSession = ok;
+export const revokeOtherSessions = ok;
+export const deletePasskey = ok;
+export const createProject = ok;
+export const updateProject = ok;
+export const deleteProject = ok;
+export const deleteOrganization = ok;
+export const updateMemberRole = ok;
+export const removeMember = ok;
+export const leaveOrganization = ok;
+export const transferOwnership = ok;
+export const banUser = ok;
+export const unbanUser = ok;
+export const revokeUserSessions = ok;
+export const setUserRole = ok;
+export const startImpersonation = ok;
+export const stopImpersonation = ok;
+export const subscribePush = ok;
+export const unsubscribePush = ok;
+export const sendTestPush = ok;

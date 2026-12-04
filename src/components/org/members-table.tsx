@@ -1,0 +1,178 @@
+'use client';
+
+import { useFormatter, useTranslations } from 'next-intl';
+import { useTransition } from 'react';
+import { toast } from 'sonner';
+
+import { leaveOrganization, removeMember, updateMemberRole } from '@/actions/organization';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { useRouter } from '@/i18n/navigation';
+import { assignableRoles, canManageTarget, hasRole } from '@/libs/org-members';
+import { hasPermission } from '@/libs/permissions';
+import type { ActionResult } from '@/utils/action';
+
+interface MemberRow {
+  memberId: string;
+  name: string;
+  email: string;
+  role: string;
+  joinedAt: string;
+}
+
+type MemberAction = () => Promise<ActionResult<unknown>>;
+
+function displayRole(role: string): 'owner' | 'admin' | 'member' {
+  if (hasRole(role, 'owner')) {
+    return 'owner';
+  }
+  if (hasRole(role, 'admin')) {
+    return 'admin';
+  }
+  return 'member';
+}
+
+export function MembersTable({
+  orgSlug,
+  members,
+  currentMemberId,
+  actorRole,
+}: {
+  orgSlug: string;
+  members: MemberRow[];
+  currentMemberId: string;
+  actorRole: string;
+}) {
+  const t = useTranslations('org.members');
+  const tRoles = useTranslations('org.roles');
+  const tAll = useTranslations();
+  const format = useFormatter();
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+
+  const canChangeRoles = hasPermission(actorRole, { member: ['update'] });
+  const canRemove = hasPermission(actorRole, { member: ['delete'] });
+  const options = assignableRoles(actorRole);
+
+  function run(task: MemberAction, success: string, afterSuccess?: () => void) {
+    startTransition(async () => {
+      const result = await task();
+      if (!result.ok) {
+        const key = result.error.messageKey;
+        toast.error(tAll.has(key as never) ? tAll(key as never) : tAll('errors.internal'));
+        return;
+      }
+      toast.success(success);
+      afterSuccess?.();
+      router.refresh();
+    });
+  }
+
+  return (
+    <div className="overflow-x-auto rounded-md border">
+      <table className="w-full text-sm">
+        <thead className="bg-muted/50 text-start">
+          <tr>
+            <th className="p-3 text-start font-medium">{t('name')}</th>
+            <th className="p-3 text-start font-medium">{t('role')}</th>
+            <th className="p-3 text-start font-medium">{t('joined')}</th>
+            <th className="p-3 text-start font-medium">{t('actions')}</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y">
+          {members.map((row) => {
+            const isMe = row.memberId === currentMemberId;
+            const manageable = !isMe && canManageTarget(actorRole, row.role);
+            const role = displayRole(row.role);
+            const ownerRole = hasRole(row.role, 'owner');
+
+            return (
+              <tr key={row.memberId}>
+                <td className="p-3">
+                  <p className="font-medium">
+                    {row.name || row.email}{' '}
+                    {isMe ? <Badge variant="secondary">{t('you')}</Badge> : null}
+                  </p>
+                  <p className="text-muted-foreground text-xs">{row.email}</p>
+                </td>
+                <td className="p-3">
+                  {canChangeRoles && manageable && !ownerRole ? (
+                    <Select
+                      value={role}
+                      disabled={pending}
+                      onValueChange={(value) => {
+                        if (!value) {
+                          return;
+                        }
+                        run(
+                          () => updateMemberRole({ orgSlug, memberId: row.memberId, role: value }),
+                          t('roleUpdated'),
+                        );
+                      }}
+                    >
+                      <SelectTrigger
+                        className="w-32"
+                        aria-label={`${t('role')}: ${row.name || row.email}`}
+                      >
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {options.map((option) => (
+                          <SelectItem key={option} value={option}>
+                            {tRoles(option)}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  ) : (
+                    <Badge variant="outline">{tRoles(role)}</Badge>
+                  )}
+                </td>
+                <td className="text-muted-foreground p-3">
+                  {format.dateTime(new Date(row.joinedAt), { dateStyle: 'medium' })}
+                </td>
+                <td className="p-3 text-end">
+                  {isMe && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={pending}
+                      onClick={() =>
+                        run(
+                          () => leaveOrganization({ orgSlug }),
+                          t('left'),
+                          () => router.replace('/dashboard'),
+                        )
+                      }
+                    >
+                      {t('leave')}
+                    </Button>
+                  )}
+                  {!isMe && canRemove && manageable && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={pending}
+                      onClick={() =>
+                        run(() => removeMember({ orgSlug, memberId: row.memberId }), t('removed'))
+                      }
+                    >
+                      {t('remove')}
+                    </Button>
+                  )}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}

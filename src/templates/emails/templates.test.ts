@@ -2,7 +2,12 @@ import { createElement } from 'react';
 import { describe, expect, it } from 'vitest';
 
 import { renderEmail } from './render';
-import { PasswordChangedEmail, ResetPasswordEmail, VerifyEmail } from './templates';
+import {
+  InvitationEmail,
+  PasswordChangedEmail,
+  ResetPasswordEmail,
+  VerifyEmail,
+} from './templates';
 
 const url = 'https://app.test/api/auth/verify-email?token=tok_123';
 
@@ -32,5 +37,22 @@ describe('email templates', () => {
       createElement(PasswordChangedEmail, { locale: 'en', name: 'Ada' }),
     );
     expect(text).not.toMatch(/https?:\/\//u);
+  });
+
+  it('renders localized invitation copy and its link', async () => {
+    const invitationUrl = 'https://app.test/accept-invitation/invite-123';
+    const { html, text } = await renderEmail(
+      createElement(InvitationEmail, {
+        locale: 'fr',
+        inviter: 'Ada',
+        org: 'Acme',
+        role: 'membre',
+        url: invitationUrl,
+      }),
+    );
+
+    expect(html).toContain(invitationUrl);
+    expect(text).toContain('Ada vous invite à rejoindre Acme en tant que membre.');
+    expect(text).toContain(invitationUrl);
   });
 });

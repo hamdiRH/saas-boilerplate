@@ -1,0 +1,122 @@
+import type { Route } from 'next';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { notFound } from 'next/navigation';
+
+import { PageHeader } from '@/components/layout/page-header';
+import { CreateProjectDialog } from '@/components/org/create-project-dialog';
+import { Can } from '@/components/org/org-provider';
+import { Button, buttonVariants } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { requirePagePermission } from '@/data/authz';
+import { tenantDb } from '@/data/tenant-db';
+import { Link } from '@/i18n/navigation';
+import { projectListQuerySchema } from '@/validations/project';
+
+const PAGE_SIZE = 10;
+
+export default async function ProjectsPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string; orgSlug: string }>;
+  searchParams: Promise<{ q?: string | string[]; page?: string | string[] }>;
+}) {
+  const { locale, orgSlug } = await params;
+  setRequestLocale(locale as 'en' | 'fr');
+  const { org } = await requirePagePermission(orgSlug, { project: ['read'] });
+
+  const query = projectListQuerySchema.safeParse(await searchParams);
+  if (!query.success) {
+    notFound();
+  }
+  const { q, page: rawPage } = query.data;
+  const page = rawPage ?? 1;
+  const { items, total } = await tenantDb(org.id).projects.list({
+    search: q,
+    page,
+    pageSize: PAGE_SIZE,
+  });
+  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const t = await getTranslations('org.projects');
+
+  const pageHref = (target: number) =>
+    `/dashboard/${orgSlug}/projects?${new URLSearchParams({
+      ...(q ? { q } : {}),
+      page: String(target),
+    })}` as Route;
+
+  return (
+    <div className="mx-auto max-w-4xl space-y-6">
+      <PageHeader
+        title={t('title')}
+        description={t('description')}
+        actions={
+          <Can request={{ project: ['create'] }}>
+            <CreateProjectDialog orgSlug={orgSlug} />
+          </Can>
+        }
+      />
+
+      <search aria-label={t('title')}>
+        <form className="flex gap-2">
+          <Input
+            name="q"
+            defaultValue={q}
+            placeholder={t('searchPlaceholder')}
+            aria-label={t('searchPlaceholder')}
+          />
+          <Button type="submit" variant="outline">
+            {t('searchPlaceholder')}
+          </Button>
+        </form>
+      </search>
+
+      {items.length === 0 ? (
+        <p className="text-muted-foreground text-sm">{t('empty')}</p>
+      ) : (
+        <ul className="divide-y rounded-md border">
+          {items.map((item) => (
+            <li key={item.id} className="flex items-center justify-between gap-4 p-3">
+              <div className="min-w-0">
+                <Link
+                  href={`/dashboard/${orgSlug}/projects/${item.id}` as Route}
+                  className="font-medium hover:underline"
+                >
+                  {item.name}
+                </Link>
+                {item.description ? (
+                  <p className="text-muted-foreground truncate text-sm">{item.description}</p>
+                ) : null}
+              </div>
+              <span className="text-muted-foreground text-xs uppercase">
+                {item.status === 'active' ? t('statusActive') : t('statusArchived')}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <nav className="flex items-center justify-between text-sm" aria-label={t('title')}>
+        <span>{t('page', { page, pages })}</span>
+        <div className="flex gap-2">
+          {page > 1 ? (
+            <Link
+              href={pageHref(page - 1)}
+              className={buttonVariants({ variant: 'outline', size: 'sm' })}
+            >
+              {t('previous')}
+            </Link>
+          ) : null}
+          {page < pages ? (
+            <Link
+              href={pageHref(page + 1)}
+              className={buttonVariants({ variant: 'outline', size: 'sm' })}
+            >
+              {t('next')}
+            </Link>
+          ) : null}
+        </div>
+      </nav>
+    </div>
+  );
+}

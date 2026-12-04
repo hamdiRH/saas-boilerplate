@@ -107,6 +107,7 @@
       "requestNew": "Demander un nouveau lien"
     },
     "userMenu": {
+      "admin": "Administration",
       "menuLabel": "Menu du compte",
       "signOut": "Se déconnecter",
       "signedInAs": "Connecté en tant que"
@@ -125,7 +126,8 @@
       "invalidCode": "Ce code n'est pas valide. Vérifiez-le et réessayez.",
       "twoFactorExpired": "Votre session de connexion a expiré. Veuillez vous reconnecter.",
       "passkeyFailed": "Impossible d'utiliser votre clé d'accès. Réessayez ou utilisez une autre méthode.",
-      "passkeyCancelled": "Demande de clé d'accès annulée."
+      "passkeyCancelled": "Demande de clé d'accès annulée.",
+      "banned": "Ce compte a été suspendu. Contactez le support si vous pensez à une erreur."
     },
     "magicLink": {
       "title": "Connexion par lien e-mail",
@@ -209,7 +211,199 @@
     "description": "Votre espace de travail apparaîtra ici.",
     "welcome": "Bon retour, {name}"
   },
-  "admin": { "consoleTitle": "Console d'administration", "title": "Administration" },
+  "admin": {
+    "consoleTitle": "Console d'administration",
+    "title": "Administration",
+    "users": {
+      "title": "Utilisateurs",
+      "description": "Recherchez et gérez tous les comptes de la plateforme.",
+      "searchPlaceholder": "Rechercher par e-mail ou nom",
+      "search": "Rechercher",
+      "pagination": "Pages des utilisateurs",
+      "actions": "Actions",
+      "roleUser": "Utilisateur",
+      "roleAdmin": "Administrateur",
+      "name": "Nom",
+      "email": "E-mail",
+      "role": "Rôle",
+      "status": "Statut",
+      "created": "Créé le",
+      "active": "Actif",
+      "banned": "Banni",
+      "view": "Voir",
+      "noResults": "Aucun utilisateur trouvé.",
+      "page": "Page {page} sur {pages}",
+      "previous": "Précédent",
+      "next": "Suivant"
+    },
+    "user": {
+      "back": "Retour aux utilisateurs",
+      "ban": "Bannir l'utilisateur",
+      "banReason": "Motif (facultatif)",
+      "banned": "Utilisateur banni et déconnecté partout.",
+      "unban": "Débannir l'utilisateur",
+      "unbanned": "Utilisateur débanni.",
+      "revoke": "Révoquer toutes les sessions",
+      "revoked": "Toutes les sessions ont été révoquées.",
+      "impersonate": "Se faire passer pour",
+      "cannotImpersonate": "Les administrateurs et votre propre compte ne peuvent pas être usurpés.",
+      "platformRole": "Rôle plateforme",
+      "saveRole": "Enregistrer le rôle",
+      "roleSaved": "Rôle mis à jour.",
+      "mfaRequired": "Activez l'authentification à deux facteurs pour utiliser la console d'administration.",
+      "roleUser": "Utilisateur",
+      "roleAdmin": "Administrateur",
+      "protectedTarget": "Le bannissement et la révocation des sessions sont indisponibles pour votre compte et les autres administrateurs.",
+      "blockedWhileImpersonating": "Indisponible pendant une usurpation.",
+      "twoFactor": "Authentification à deux facteurs activée",
+      "sessions": "Sessions ({count})",
+      "noSessions": "Aucune session active.",
+      "impersonated": "usurpée"
+    },
+    "banner": {
+      "text": "Vous usurpez l'identité de {name} ({email}).",
+      "stop": "Arrêter l'usurpation",
+      "stopFailed": "Impossible d'arrêter l'usurpation. Veuillez réessayer."
+    }
+  },
+  "org": {
+    "nav": {
+      "overview": "Aperçu",
+      "projects": "Projets",
+      "members": "Membres",
+      "settings": "Paramètres"
+    },
+    "roles": { "owner": "Propriétaire", "admin": "Administrateur", "member": "Membre" },
+    "switcher": {
+      "label": "Changer d'organisation",
+      "create": "Créer une organisation",
+      "activeFailed": "Impossible de mettre à jour votre organisation active."
+    },
+    "create": {
+      "title": "Créez votre organisation",
+      "description": "Une organisation est un espace de travail partagé pour votre équipe.",
+      "name": "Nom de l'organisation",
+      "slug": "Nom d'URL",
+      "slugHint": "Utilisé dans l'adresse : /dashboard/{slug}",
+      "slugAvailable": "Disponible",
+      "slugTaken": "Ce nom d'URL est déjà pris.",
+      "slugCheckFailed": "Impossible de vérifier ce nom d'URL. Il sera validé lors de l'envoi.",
+      "submit": "Créer l'organisation",
+      "created": "Organisation créée.",
+      "activeFailed": "Organisation créée, mais impossible de l'activer. Elle reste accessible."
+    },
+    "onboarding": {
+      "invitationsTitle": "Vous avez des invitations en attente",
+      "invitationLine": "{inviter} vous invite à rejoindre {org} en tant que {role}",
+      "view": "Voir"
+    },
+    "overview": { "welcome": "Bienvenue dans {org}", "role": "Votre rôle : {role}" },
+    "invitations": {
+      "title": "Invitations",
+      "description": "Invitez vos collègues par e-mail.",
+      "email": "Adresse e-mail",
+      "role": "Rôle",
+      "send": "Envoyer l'invitation",
+      "sent": "Invitation envoyée à {email}.",
+      "pending": "Invitations en attente",
+      "none": "Aucune invitation en attente.",
+      "expires": "Expire le {date}",
+      "expired": "Expirée",
+      "resend": "Renvoyer",
+      "resent": "Invitation renvoyée.",
+      "revoke": "Révoquer",
+      "revoked": "Invitation révoquée."
+    },
+    "accept": {
+      "title": "Rejoindre {org}",
+      "description": "{inviter} vous invite à rejoindre l'organisation en tant que {role}.",
+      "signedOutTitle": "Vous avez été invité",
+      "signedOutDescription": "Connectez-vous ou créez un compte avec l'adresse e-mail qui a reçu l'invitation.",
+      "signIn": "Se connecter",
+      "signUp": "Créer un compte",
+      "accept": "Accepter l'invitation",
+      "decline": "Refuser",
+      "wrongAccount": "Cette invitation a été envoyée à une autre adresse e-mail. Déconnectez-vous et utilisez l'adresse invitée.",
+      "expired": "Cette invitation a expiré. Demandez-en une nouvelle.",
+      "invalid": "Cette invitation n'est plus valide.",
+      "joined": "Bienvenue dans {org} !",
+      "declined": "Invitation refusée.",
+      "activeFailed": "Vous avez rejoint l'organisation, mais elle n'a pas pu être activée."
+    },
+    "members": {
+      "title": "Membres",
+      "description": "Les personnes ayant accès à cette organisation.",
+      "name": "Nom",
+      "role": "Rôle",
+      "joined": "Arrivée",
+      "actions": "Actions",
+      "you": "Vous",
+      "remove": "Retirer",
+      "removed": "Membre retiré.",
+      "leave": "Quitter l'organisation",
+      "left": "Vous avez quitté l'organisation.",
+      "roleUpdated": "Rôle mis à jour.",
+      "transfer": "Transférer la propriété",
+      "transferTitle": "Transférer la propriété",
+      "transferDescription": "Le membre choisi devient propriétaire et vous devenez administrateur. Une connexion récente est requise.",
+      "transferSelect": "Nouveau propriétaire",
+      "transferred": "Propriété transférée."
+    },
+    "settings": {
+      "title": "Paramètres de l'organisation",
+      "general": "Général",
+      "name": "Nom",
+      "slug": "Nom d'URL",
+      "slugWarning": "Modifier le nom d'URL invalide les liens existants vers cette organisation.",
+      "save": "Enregistrer",
+      "saved": "Organisation mise à jour.",
+      "danger": {
+        "title": "Supprimer l'organisation",
+        "description": "Supprime définitivement l'organisation, ses membres et toutes les données.",
+        "button": "Supprimer l'organisation",
+        "confirmTitle": "Supprimer cette organisation ?",
+        "confirmDescription": "Saisissez {name} pour confirmer. Cette action est irréversible.",
+        "confirmLabel": "Nom de l'organisation",
+        "cancel": "Annuler",
+        "submit": "Supprimer définitivement",
+        "deleted": "Organisation supprimée."
+      }
+    },
+    "projects": {
+      "title": "Projets",
+      "description": "Le travail de cette organisation.",
+      "new": "Nouveau projet",
+      "name": "Nom",
+      "description_field": "Description",
+      "status": "Statut",
+      "statusActive": "Actif",
+      "statusArchived": "Archivé",
+      "create": "Créer le projet",
+      "created": "Projet créé.",
+      "edit": "Modifier le projet",
+      "save": "Enregistrer",
+      "saved": "Projet mis à jour.",
+      "delete": "Supprimer",
+      "deleteFailed": "Impossible de supprimer le projet. Veuillez réessayer.",
+      "deleted": "Projet supprimé.",
+      "deleteConfirm": "Supprimer ce projet ? Cette action est irréversible.",
+      "cancel": "Annuler",
+      "empty": "Aucun projet pour l'instant.",
+      "searchPlaceholder": "Rechercher un projet",
+      "page": "Page {page} sur {pages}",
+      "previous": "Précédent",
+      "next": "Suivant",
+      "updatedAt": "Mis à jour"
+    },
+    "errors": {
+      "soleOwner": "Vous êtes l'unique propriétaire d'une organisation qui compte d'autres membres. Transférez d'abord la propriété.",
+      "lastOwner": "Une organisation doit conserver au moins un propriétaire.",
+      "alreadyMember": "Cette personne est déjà membre.",
+      "alreadyInvited": "Cette personne a déjà une invitation en attente.",
+      "limit": "Vous avez atteint le nombre maximal d'organisations.",
+      "notAllowed": "Vous n'avez pas le droit de gérer ce membre."
+    }
+  },
   "contact": {
     "title": "Nous contacter",
     "description": "Envoyez-nous un message, nous vous répondrons rapidement.",
@@ -233,7 +427,13 @@
     "confirmPhrase": "Tapez le mot de confirmation exact",
     "totpCode": "Saisissez le code à 6 chiffres",
     "backupCode": "Saisissez un code de secours",
-    "passkeyName": "Donnez un nom à votre clé d'accès (40 caractères max)"
+    "passkeyName": "Donnez un nom à votre clé d'accès (40 caractères max)",
+    "orgName": "Saisissez un nom (2 à 60 caractères)",
+    "slugFormat": "Utilisez des minuscules, des chiffres et des tirets (3 à 40 caractères)",
+    "slugReserved": "Ce nom d'URL est réservé",
+    "projectName": "Saisissez un nom de projet (1 à 80 caractères)",
+    "projectDescription": "La description est trop longue (500 caractères max)",
+    "projectSearch": "La recherche ne doit pas dépasser 80 caractères"
   },
   "errors": {
     "title": "Une erreur est survenue",
@@ -254,6 +454,14 @@
   },
   "emails": {
     "footer": "Vous recevez cet e-mail suite à une activité sur votre compte {appName}.",
+    "invitation": {
+      "subject": "{inviter} vous invite à rejoindre {org}",
+      "heading": "Vous êtes invité",
+      "greeting": "Bonjour,",
+      "body": "{inviter} vous invite à rejoindre {org} en tant que {role}.",
+      "button": "Voir l'invitation",
+      "ignore": "Si vous n'attendiez pas ce message, ignorez-le."
+    },
     "verify": {
       "subject": "Vérifiez votre adresse e-mail",
       "heading": "Confirmez votre e-mail",

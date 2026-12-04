@@ -24,7 +24,7 @@ test.describe('magic link', () => {
     }
 
     await page.goto(link);
-    await expect(page).toHaveURL(/\/dashboard$/u);
+    await expect(page).toHaveURL(/\/dashboard\/[^/]+$/u);
 
     // Replay in a clean browser: the token has been consumed
     const other = await browser.newContext();
@@ -48,10 +48,10 @@ test.describe('passkeys', () => {
 
     await page.goto('/sign-in');
     await signInViaUi(page, user.email, user.password);
-    await expect(page).toHaveURL(/\/dashboard$/u);
+    await expect(page).toHaveURL(/\/dashboard\/[^/]+$/u);
 
     await page.goto('/dashboard/account/security');
-    await page.getByLabel('Passkey name').fill('E2E key');
+    await page.getByRole('textbox', { name: 'Passkey name' }).fill('E2E key');
     await page.getByRole('button', { name: 'Add a passkey' }).click();
     await expect(page.getByText('Passkey added.')).toBeVisible();
     await expect(page.getByText('E2E key')).toBeVisible();
@@ -61,7 +61,7 @@ test.describe('passkeys', () => {
 
     await page.goto('/sign-in');
     await page.getByRole('button', { name: 'Sign in with a passkey' }).click();
-    await expect(page).toHaveURL(/\/dashboard$/u);
+    await expect(page).toHaveURL(/\/dashboard\/[^/]+$/u);
 
     await page.goto('/dashboard/account/security');
     await page.getByRole('button', { name: 'Delete' }).first().click();
@@ -85,7 +85,7 @@ test.describe('two-factor authentication', () => {
 
     await page.goto('/sign-in');
     await signInViaUi(page, user.email, user.password);
-    await expect(page).toHaveURL(/\/dashboard$/u);
+    await expect(page).toHaveURL(/\/dashboard\/[^/]+$/u);
 
     const { secret, backupCodes } = await enableTotpViaUi(page, user.password);
     expect(backupCodes).toHaveLength(10);
@@ -108,7 +108,7 @@ test.describe('two-factor authentication', () => {
       'not valid',
     );
     await page.getByLabel('Authentication code').fill(await nextTotp(secret));
-    await expect(page).toHaveURL(/\/dashboard$/u);
+    await expect(page).toHaveURL(/\/dashboard\/[^/]+$/u);
 
     // 3) backup code: works once
     const [code] = backupCodes;
@@ -122,7 +122,7 @@ test.describe('two-factor authentication', () => {
     await page.getByRole('button', { name: 'Use a backup code instead' }).click();
     await page.getByLabel('Backup code').fill(code);
     await page.getByRole('button', { name: 'Verify' }).click();
-    await expect(page).toHaveURL(/\/dashboard$/u);
+    await expect(page).toHaveURL(/\/dashboard\/[^/]+$/u);
 
     await signOutViaUi(page);
     await page.goto('/sign-in');
@@ -137,11 +137,6 @@ test.describe('two-factor authentication', () => {
 });
 
 test.describe('social sign-in', () => {
-  test.skip(
-    !process.env.CI,
-    'Needs the dummy GITHUB_* env that Playwright sets for CI-mode servers: run with CI=1',
-  );
-
   test('only configured providers are offered and the redirect is correct', async ({ page }) => {
     await page.goto('/sign-in');
     await expect(page.getByRole('button', { name: 'Continue with GitHub' })).toBeVisible();
@@ -156,7 +151,7 @@ test.describe('social sign-in', () => {
     const url = new URL(authorizeRequest.url());
     expect(url.searchParams.get('client_id')).toBe('e2e-github-id');
     expect(url.searchParams.get('redirect_uri')).toBe(
-      'http://localhost:3000/api/auth/callback/github',
+      'http://localhost:3100/api/auth/callback/github',
     );
     // CSRF protection is on.
     expect(url.searchParams.get('state')).toBeTruthy();
