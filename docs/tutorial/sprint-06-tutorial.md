@@ -1569,7 +1569,7 @@ export function denyResponse(
 ```ts
 import { getSessionCookie } from 'better-auth/cookies';
 import createMiddleware from 'next-intl/middleware';
-import { type NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 
 import { routing } from './i18n/routing';
 import { protectRequest } from './libs/arcjet';
@@ -1582,7 +1582,7 @@ const intlMiddleware = createMiddleware(routing);
 export default async function proxy(request: NextRequest) {
   const requestId = resolveRequestId(request.headers.get(REQUEST_ID_HEADER));
   const { pathname, search } = request.nextUrl;
-  const isAuthApi = pathname.startsWith('/api/auth');
+  const isAuthApi = pathname === '/api/auth' || pathname.startsWith('/api/auth/');
 
   // 1) Abuse protection FIRST: bots and attacks shouldn't reach any of our logic.
   //    No ARCJET_KEY → always allowed. DRY_RUN → only logs.
