@@ -2892,7 +2892,7 @@ The stub approach only works if app code never talks to a vendor SDK directly.
 ```bash
 git grep -n "from '@sentry/nextjs'" src            # expected: src/libs/Sentry.ts, instrumentation*.ts, sentry.server.config.ts, sentry-replay-consent.tsx
 git grep -n "from 'posthog-" src                   # expected: src/libs/analytics/client.ts + server.ts only
-git grep -n "from '@arcjet/next'" src              # expected: src/libs/Arcjet.ts only
+git grep -n "from '@arcjet/next'" src              # expected: src/libs/arcjet.ts only
 ```
 
 📄 **Edit `src/app/global-error.tsx`:** use the adapter instead of the SDK:
@@ -3096,7 +3096,7 @@ export function createBetterStackSink(_options: { endpoint: string; token: strin
       'src/libs/arcjet-decision.test.ts',
     ],
     stubs: {
-      'src/libs/Arcjet.ts': `import type { Verdict } from '@/libs/arcjet-decision';
+      'src/libs/arcjet.ts': `import type { Verdict } from '@/libs/arcjet-decision';
 
 /** Arcjet removed: every request is allowed. */
 export async function protectRequest(_request: Request, _input: { pathname: string }): Promise<Verdict> {

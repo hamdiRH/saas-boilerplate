@@ -739,7 +739,7 @@ export function classifyRoute(pathname: string, method = 'GET'): RouteKind {
   // …unchanged below…
 ```
 
-📄 **Edit `src/libs/Arcjet.ts`:** a third client and the call site:
+📄 **Edit `src/libs/arcjet.ts`:** a third client and the call site:
 
 ```ts
 const contact: ProtectClient | undefined = Env.ARCJET_KEY

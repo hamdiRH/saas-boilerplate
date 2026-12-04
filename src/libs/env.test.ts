@@ -49,6 +49,29 @@ describe('Env', () => {
     expect(Env.NEXT_PUBLIC_PWA_ENABLED).toBe(true);
   });
 
+  it('accepts the optional Arcjet key and supported mode', async () => {
+    baseline();
+    vi.stubEnv('DATABASE_URL', 'postgres://user:pw@db.example.com/app?sslmode=require');
+    vi.stubEnv('EMAIL_TRANSPORT', 'resend');
+    vi.stubEnv('ARCJET_KEY', 'ajkey_test');
+    vi.stubEnv('ARCJET_MODE', 'DRY_RUN');
+
+    const { Env } = await import('./env');
+
+    expect(Env.ARCJET_KEY).toBe('ajkey_test');
+    expect(Env.ARCJET_MODE).toBe('DRY_RUN');
+  });
+
+  it('rejects unsupported Arcjet modes', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    baseline();
+    vi.stubEnv('DATABASE_URL', 'postgres://user:pw@db.example.com/app?sslmode=require');
+    vi.stubEnv('EMAIL_TRANSPORT', 'resend');
+    vi.stubEnv('ARCJET_MODE', 'observe');
+
+    await expect(import('./env')).rejects.toThrow(/Invalid environment variables/iu);
+  });
+
   it('loads when all variables are valid', async () => {
     vi.stubEnv('NEXT_PUBLIC_APP_URL', 'https://example.com');
     vi.stubEnv('NEXT_PUBLIC_APP_NAME', 'My App');

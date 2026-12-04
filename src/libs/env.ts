@@ -67,6 +67,8 @@ export const Env = createEnv({
   // Next.js inlines NEXT_PUBLIC_* at build time, so each var must be listed explicitly.
   runtimeEnv: {
     ALLOW_LOCAL_SERVICES: process.env.ALLOW_LOCAL_SERVICES,
+    ARCJET_KEY: process.env.ARCJET_KEY,
+    ARCJET_MODE: process.env.ARCJET_MODE,
     AUTH_ALLOW_SIGNUP_VIA_MAGIC_LINK: process.env.AUTH_ALLOW_SIGNUP_VIA_MAGIC_LINK,
     AUTH_IP_HEADER: process.env.AUTH_IP_HEADER,
     AUTH_MAGIC_LINK_ENABLED: process.env.AUTH_MAGIC_LINK_ENABLED,
@@ -116,6 +118,8 @@ export const Env = createEnv({
     ADMIN_REQUIRE_MFA: process.env.ADMIN_REQUIRE_MFA,
   },
   server: {
+    ARCJET_KEY: z.string().min(1).optional(),
+    ARCJET_MODE: z.enum(['DRY_RUN', 'LIVE']).optional(),
     // CI/e2e only: lets a production build use the embedded database and the console email transport.
     ALLOW_LOCAL_SERVICES: z.stringbool().default(false),
     // Header that carries the real client IP for rate limiting. Default is correct on Vercel

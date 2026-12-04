@@ -1142,7 +1142,7 @@ pnpm add @arcjet/next
 
 ### 1. Environment
 
-📄 **Edit `src/libs/Env.ts`** (`server` + `runtimeEnv`):
+📄 **Edit `src/libs/env.ts`** (`server` + `runtimeEnv`):
 
 ```ts
     ARCJET_KEY: z.string().min(1).optional(),
@@ -1164,18 +1164,23 @@ ARCJET_MODE=
 📄 **Create `src/libs/arcjet-decision.ts`:**
 
 ```ts
-export type DenyReason = 'rate_limit' | 'bot' | 'shield' | 'email' | 'other';
+type DenyReason = 'rate_limit' | 'bot' | 'shield' | 'email' | 'other';
 
 export type Verdict =
   | { allowed: true }
   | { allowed: false; reason: DenyReason; status: 400 | 403 | 429 };
 
 /** The subset of Arcjet's decision object we rely on (keeps tests free of the SDK). */
-export type DecisionLike = {
-  isDenied(): boolean;
-  reason: { isRateLimit(): boolean; isBot(): boolean; isShield(): boolean; isEmail(): boolean };
+export interface DecisionLike {
+  isDenied: () => boolean;
+  reason: {
+    isRateLimit: () => boolean;
+    isBot: () => boolean;
+    isShield: () => boolean;
+    isEmail: () => boolean;
+  };
   results?: { state?: string; conclusion?: string }[];
-};
+}
 
 const STATUS: Record<DenyReason, 400 | 403 | 429> = {
   rate_limit: 429,
@@ -1188,15 +1193,12 @@ const STATUS: Record<DenyReason, 400 | 403 | 429> = {
 export function interpretDecision(decision: DecisionLike): Verdict {
   if (!decision.isDenied()) return { allowed: true };
 
-  const reason: DenyReason = decision.reason.isRateLimit()
-    ? 'rate_limit'
-    : decision.reason.isBot()
-      ? 'bot'
-      : decision.reason.isShield()
-        ? 'shield'
-        : decision.reason.isEmail()
-          ? 'email'
-          : 'other';
+  let reason: DenyReason = 'other';
+  if (decision.reason.isRateLimit()) reason = 'rate_limit';
+  else if (decision.reason.isBot()) reason = 'bot';
+  else if (decision.reason.isShield()) reason = 'shield';
+  else if (decision.reason.isEmail()) reason = 'email';
+
   return { allowed: false, reason, status: STATUS[reason] };
 }
 
@@ -1213,7 +1215,8 @@ export function wouldHaveDenied(decision: DecisionLike): boolean {
 ```ts
 import { describe, expect, it } from 'vitest';
 
-import { type DecisionLike, interpretDecision, wouldHaveDenied } from './arcjet-decision';
+import { interpretDecision, wouldHaveDenied } from './arcjet-decision';
+import type { DecisionLike } from './arcjet-decision';
 
 const decision = (
   denied: boolean,
@@ -1273,15 +1276,18 @@ export type RouteKind = 'page' | 'auth-api' | 'auth-signup' | 'auth-email-link' 
 
 /** Which protection profile applies to a request path. */
 export function classifyRoute(pathname: string): RouteKind {
-  if (!pathname.startsWith('/api/auth')) return 'page';
+  const isSameOrChildPath = (routePath: string) =>
+    pathname === routePath || pathname.startsWith(`${routePath}/`);
+  const authPath = '/api/auth';
+  if (!isSameOrChildPath(authPath)) return 'page';
 
-  if (pathname.startsWith('/api/auth/sign-up')) return 'auth-signup';
-  if (pathname.startsWith('/api/auth/sign-in/email')) return 'auth-sign-in';
+  if (isSameOrChildPath(`${authPath}/sign-up`)) return 'auth-signup';
+  if (isSameOrChildPath(`${authPath}/sign-in/email`)) return 'auth-sign-in';
   if (
-    pathname.startsWith('/api/auth/sign-in/magic-link') ||
-    pathname.startsWith('/api/auth/request-password-reset') || // 🔍 older name: /forget-password
-    pathname.startsWith('/api/auth/forget-password') ||
-    pathname.startsWith('/api/auth/send-verification-email')
+    isSameOrChildPath(`${authPath}/sign-in/magic-link`) ||
+    isSameOrChildPath(`${authPath}/request-password-reset`) ||
+    isSameOrChildPath(`${authPath}/forget-password`) ||
+    isSameOrChildPath(`${authPath}/send-verification-email`)
   ) {
     return 'auth-email-link'; // endpoints that SEND EMAIL to an address the caller chooses
   }
@@ -1312,29 +1318,64 @@ it('classifies paths into protection profiles', () => {
 
 ### 4. The adapter
 
-📄 **Create `src/libs/Arcjet.ts`:**
+📄 **Create `src/libs/arcjet.ts`:**
 
 ```ts
 import arcjet, { detectBot, shield } from '@arcjet/next';
 
-import {
-  type DecisionLike,
-  interpretDecision,
-  type Verdict,
-  wouldHaveDenied,
-} from '@/libs/arcjet-decision';
-import { classifyRoute, kindsWithEmail, type RouteKind } from '@/libs/arcjet-routes';
-import { Env } from '@/libs/Env';
-import { getLogger } from '@/libs/Logger';
+import { interpretDecision, wouldHaveDenied } from '@/libs/arcjet-decision';
+import type { DecisionLike, Verdict } from '@/libs/arcjet-decision';
+import { classifyRoute, kindsWithEmail } from '@/libs/arcjet-routes';
+import type { RouteKind } from '@/libs/arcjet-routes';
+import { Env } from '@/libs/env';
+import { getLogger } from '@/libs/logger';
 
 /** What we use of an Arcjet client — lets tests pass fakes. */
-export type ProtectClient = {
+export interface ProtectClient {
   protect: (request: Request, options?: Record<string, unknown>) => Promise<DecisionLike>;
-};
-export type Clients = { general?: ProtectClient; email?: ProtectClient };
-type Input = { request: Request; pathname: string; email?: string | undefined };
+}
+export interface Clients {
+  general?: ProtectClient;
+  email?: ProtectClient;
+}
+interface Input {
+  request: Request;
+  pathname: string;
+  email?: string | undefined;
+}
 
 const ALLOWED: Verdict = { allowed: true };
+
+async function evaluateClient(
+  client: ProtectClient | undefined,
+  request: Request,
+  pathname: string,
+  kind: RouteKind,
+  options?: Record<string, unknown>,
+): Promise<Verdict> {
+  if (!client) return ALLOWED;
+
+  const log = getLogger('security');
+  try {
+    const decision = await client.protect(request, options);
+    if (wouldHaveDenied(decision)) {
+      log.warning('Arcjet DRY_RUN would block {kind} {path}', { kind, path: pathname });
+    }
+
+    const verdict = interpretDecision(decision);
+    if (!verdict.allowed) {
+      log.warning('Arcjet blocked {kind} {path}: {reason}', {
+        kind,
+        path: pathname,
+        reason: verdict.reason,
+      });
+    }
+    return verdict;
+  } catch (error) {
+    log.error('Arcjet failed — letting the request through', { error });
+    return ALLOWED;
+  }
+}
 
 /**
  * The testable core. Fail-open by design: if Arcjet itself errors we let the request through
@@ -1345,34 +1386,17 @@ export async function evaluate(
   { request, pathname, email }: Input,
   kind: RouteKind = classifyRoute(pathname),
 ): Promise<Verdict> {
-  const log = getLogger('security');
-  const runs: { client: ProtectClient | undefined; options?: Record<string, unknown> }[] = [
-    { client: clients.general },
-    ...(email && kindsWithEmail.includes(kind)
-      ? [{ client: clients.email, options: { email, userEmail: email } }]
-      : []),
-  ];
+  const generalVerdict = await evaluateClient(clients.general, request, pathname, kind);
+  if (!generalVerdict.allowed) return generalVerdict;
 
-  for (const { client, options } of runs) {
-    if (!client) continue;
-    try {
-      const decision = await client.protect(request, options);
-      if (wouldHaveDenied(decision))
-        log.warning('Arcjet DRY_RUN would block {kind} {path}', { kind, path: pathname });
-
-      const verdict = interpretDecision(decision);
-      if (!verdict.allowed) {
-        log.warning('Arcjet blocked {kind} {path}: {reason}', {
-          kind,
-          path: pathname,
-          reason: verdict.reason,
-        });
-        return verdict;
-      }
-    } catch (error) {
-      log.error('Arcjet failed — letting the request through', { error });
-    }
+  if (email && kindsWithEmail.includes(kind)) {
+    const emailVerdict = await evaluateClient(clients.email, request, pathname, kind, {
+      email,
+      userEmail: email,
+    });
+    if (!emailVerdict.allowed) return emailVerdict;
   }
+
   return ALLOWED;
 }
 
@@ -1394,10 +1418,8 @@ const general: ProtectClient | undefined = Env.ARCJET_KEY
     })
   : undefined;
 
-export const arcjetEnabled = Boolean(general);
-
 /** Used by proxy.ts. A no-op (always allowed) when ARCJET_KEY is not set. */
-export function protectRequest(request: Request, input: Omit<Input, 'request'>) {
+export function protectRequest(request: Request, input: Omit<Input, 'request'>): Promise<Verdict> {
   return evaluate({ general }, { request, ...input });
 }
 ```
@@ -1407,7 +1429,8 @@ export function protectRequest(request: Request, input: Omit<Input, 'request'>) 
 ```ts
 import { describe, expect, it, vi } from 'vitest';
 
-import { evaluate, type ProtectClient } from './Arcjet';
+import { evaluate } from './arcjet';
+import type { ProtectClient } from './arcjet';
 import type { DecisionLike } from './arcjet-decision';
 
 const request = new Request('http://localhost/api/auth/sign-in/email', { method: 'POST' });
@@ -1478,7 +1501,7 @@ pnpm test && pnpm typecheck && pnpm lint && pnpm knip && pnpm check:env
 pnpm build            # builds WITHOUT ARCJET_KEY (the adapter is not used by any route yet)
 ```
 
-`protectRequest` is exported but nothing calls it until S6-T06 — add `src/libs/Arcjet.ts` to Knip's temporary `entry` list if it complains.
+`protectRequest` is exported but nothing calls it until S6-T06 — add `src/libs/arcjet.ts` to Knip's temporary `entry` list if it complains.
 
 **🚢 Ship** — branch `feat/s6-t05-arcjet-adapter` · message: `feat(sec): add optional arcjet adapter with dry-run mode and fail-open behaviour`
 
@@ -1549,7 +1572,7 @@ import createMiddleware from 'next-intl/middleware';
 import { type NextRequest, NextResponse } from 'next/server';
 
 import { routing } from './i18n/routing';
-import { protectRequest } from './libs/Arcjet';
+import { protectRequest } from './libs/arcjet';
 import { denyResponse } from './libs/proxy-responses';
 import { REQUEST_ID_HEADER, resolveRequestId, withRequestIdHeader } from './libs/request-id';
 import { buildSignInRedirect, isProtectedPath, splitLocale } from './libs/route-guard';
@@ -1701,7 +1724,7 @@ describe('readEmail', () => {
 
 ### 2. Rate limits and an email client
 
-📄 **Edit `src/libs/Arcjet.ts`:**
+📄 **Edit `src/libs/arcjet.ts`:**
 
 ```ts
 import arcjet, { detectBot, shield, slidingWindow, validateEmail } from '@arcjet/next';
@@ -4290,7 +4313,7 @@ Optional. `ARCJET_MODE=DRY_RUN` logs would-be blocks; `LIVE` blocks. Fails open 
 **Conventions:**
 
 ```markdown
-- Every third-party integration lives behind an adapter that no-ops without its env vars. Never import vendor SDKs from components/pages: use `src/libs/sentry.ts`, `Arcjet.ts`, `analytics/client.ts|server.ts`.
+- Every third-party integration lives behind an adapter that no-ops without its env vars. Never import vendor SDKs from components/pages: use `src/libs/sentry.ts`, `src/libs/arcjet.ts`, `analytics/client.ts|server.ts`.
 - Report only UNEXPECTED errors (`reportError`); never log or report secrets, tokens, codes or personal data (redaction + scrubbing exist, don't rely on them).
 - Analytics: typed events only (`src/libs/analytics/events.ts`), no personal data, consent-gated; posthog may only be imported by the two wrappers.
 - Third-party origin needed in the browser? Update `connectSourcesFor` in `src/libs/csp.ts` AND its test; E2E runs with the CSP enforced.
