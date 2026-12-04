@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 
 import { AuthenticationError, ConflictError, ValidationError } from '@/libs/errors';
@@ -6,9 +6,16 @@ import { AuthenticationError, ConflictError, ValidationError } from '@/libs/erro
 import { createAction } from './action';
 
 const logError = vi.hoisted(() => vi.fn());
+const reportError = vi.hoisted(() => vi.fn());
 vi.mock('@/libs/logger', () => ({ getLogger: () => ({ error: logError }) }));
+vi.mock('@/libs/sentry', () => ({ reportError }));
 
 const schema = z.object({ email: z.email({ message: 'validation.email' }) });
+
+beforeEach(() => {
+  vi.clearAllMocks();
+});
+
 describe('createAction', () => {
   it('returns data for valid input', async () => {
     const action = createAction(schema, ({ email }) => ({ echoed: email }));
@@ -55,11 +62,13 @@ describe('createAction', () => {
       error: { code: 'CONFLICT', messageKey: 'errors.conflict' },
       ok: false,
     });
+    expect(reportError).not.toHaveBeenCalled();
   });
 
   it('hides unknown errors behind INTERNAL', async () => {
+    const error = new Error('secret db detail');
     const action = createAction(schema, () => {
-      throw new Error('secret db detail');
+      throw error;
     });
     const result = await action({ email: 'a@b.co' });
 
@@ -69,8 +78,9 @@ describe('createAction', () => {
     });
     expect(JSON.stringify(result)).not.toContain('secret db detail');
     expect(logError).toHaveBeenCalledWith('Unhandled error in server action', {
-      error: expect.any(Error),
+      error,
     });
+    expect(reportError).toHaveBeenCalledWith(error);
   });
 
   it('runs the guard before validation, so anonymous callers never see schema errors', async () => {

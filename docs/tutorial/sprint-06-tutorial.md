@@ -78,12 +78,12 @@ Create **free** accounts now (you can skip any — each ticket also works withou
 
 ```bash
 git switch -c feat/s6-t01-sentry
-pnpm add @sentry/nextjs
+pnpm add --save-exact @sentry/nextjs
 ```
 
 ### 1. Environment (all optional)
 
-📄 **Edit `src/libs/Env.ts`** — `flag` already exists. Add to `server`, `client` and `runtimeEnv`:
+📄 **Edit `src/libs/env.ts`** — `flag` already exists. Add to `server`, `client` and `runtimeEnv`:
 
 ```ts
   server: {
@@ -95,11 +95,8 @@ pnpm add @sentry/nextjs
   client: {
     // …
     NEXT_PUBLIC_SENTRY_DSN: z.url().optional(),
-    // Dev only: send events to the local Spotlight sidecar (S6-T02)
-    NEXT_PUBLIC_SENTRY_SPOTLIGHT: z
-      .enum(['true', 'false'])
-      .default('false')
-      .transform((value) => value === 'true'),
+    // S6-T02 wires this dev-only flag to the local Spotlight sidecar.
+    NEXT_PUBLIC_SENTRY_SPOTLIGHT: flag('false'),
   },
 ```
 
@@ -120,7 +117,7 @@ NEXT_PUBLIC_SENTRY_DSN=
 SENTRY_ORG=
 SENTRY_PROJECT=
 SENTRY_AUTH_TOKEN=
-# Dev only: events go to the local Spotlight sidecar (pnpm spotlight)
+# Dev only; S6-T02 wires this to the local Spotlight sidecar.
 NEXT_PUBLIC_SENTRY_SPOTLIGHT=false
 ```
 
@@ -131,15 +128,26 @@ NEXT_PUBLIC_SENTRY_SPOTLIGHT=false
 ```ts
 import * as Sentry from '@sentry/nextjs';
 
-// Next calls register() once per server start. Our proxy runs on Node, so there is no edge runtime to configure.
+import { Env } from '@/libs/env';
+import { AppError } from '@/libs/errors';
+
 export async function register() {
   if (process.env.NEXT_RUNTIME === 'nodejs') {
     await import('./sentry.server.config');
   }
 }
 
-// Reports errors thrown while rendering Server Components and in Route Handlers / Server Actions
-export const onRequestError = Sentry.captureRequestError;
+export function onRequestError(
+  error: unknown,
+  request: Parameters<typeof Sentry.captureRequestError>[1],
+  context: Parameters<typeof Sentry.captureRequestError>[2],
+) {
+  if (!Env.NEXT_PUBLIC_SENTRY_DSN || error instanceof AppError) {
+    return;
+  }
+
+  Sentry.captureRequestError(error, request, context);
+}
 ```
 
 📄 **Create `src/sentry.server.config.ts`:**
@@ -147,16 +155,13 @@ export const onRequestError = Sentry.captureRequestError;
 ```ts
 import * as Sentry from '@sentry/nextjs';
 
-import { Env } from '@/libs/Env';
+import { Env } from '@/libs/env';
 
-// No DSN and no Spotlight → the SDK is never initialised, every Sentry.* call is a harmless no-op.
-if (Env.NEXT_PUBLIC_SENTRY_DSN || Env.NEXT_PUBLIC_SENTRY_SPOTLIGHT) {
+if (Env.NEXT_PUBLIC_SENTRY_DSN) {
   Sentry.init({
     dsn: Env.NEXT_PUBLIC_SENTRY_DSN,
-    spotlight: Env.NEXT_PUBLIC_SENTRY_SPOTLIGHT,
-    environment: process.env.VERCEL_ENV ?? process.env.NODE_ENV,
-    tracesSampleRate: process.env.NODE_ENV === 'production' ? 0.1 : 1,
-    sendDefaultPii: false, // never attach IPs, cookies, request bodies automatically
+    environment: Env.NODE_ENV,
+    tracesSampleRate: Env.NODE_ENV === 'production' ? 0.1 : 1,
   });
 }
 ```
@@ -164,73 +169,81 @@ if (Env.NEXT_PUBLIC_SENTRY_DSN || Env.NEXT_PUBLIC_SENTRY_SPOTLIGHT) {
 📄 **Create `src/instrumentation-client.ts`:**
 
 ```ts
-import * as Sentry from '@sentry/nextjs';
+import { captureRouterTransitionStart, init } from '@sentry/nextjs';
 
-import { Env } from '@/libs/Env';
+import { Env, IS_PRODUCTION } from '@/libs/env';
 
-if (Env.NEXT_PUBLIC_SENTRY_DSN || Env.NEXT_PUBLIC_SENTRY_SPOTLIGHT) {
-  Sentry.init({
+if (Env.NEXT_PUBLIC_SENTRY_DSN) {
+  init({
     dsn: Env.NEXT_PUBLIC_SENTRY_DSN,
-    spotlight: Env.NEXT_PUBLIC_SENTRY_SPOTLIGHT,
-    environment: process.env.NODE_ENV,
-    tracesSampleRate: process.env.NODE_ENV === 'production' ? 0.1 : 1,
-    sendDefaultPii: false,
+    environment: IS_PRODUCTION ? 'production' : 'development',
+    tracesSampleRate: IS_PRODUCTION ? 0.1 : 1,
     // Session Replay is NOT enabled here: it is added lazily after the visitor consents (S6-T10)
   });
 }
 
-export const onRouterTransitionStart = Sentry.captureRouterTransitionStart;
+export { captureRouterTransitionStart as onRouterTransitionStart } from '@sentry/nextjs';
 ```
 
-> `process.env.VERCEL_ENV`, `NODE_ENV` and `NEXT_RUNTIME` are framework-provided, not our configuration. Our env guard must allow these two files:
+The installed Sentry SDK does not expose `spotlight` or `sendDefaultPii` init options. Keep Spotlight disabled here; S6-T02 adds its supported local integration. Do not configure a production DSN until S6-T02's event scrubber is in place. `NEXT_RUNTIME` is framework-provided, so the environment guard allows it only in instrumentation:
 
 📄 **Edit `scripts/check-env-usage.mjs`:**
 
 ```js
 const ALLOWED = new Set([
-  'src/libs/Env.ts',
-  // Framework-provided variables (NEXT_RUNTIME, NODE_ENV, VERCEL_ENV) — not app configuration
+  'src/libs/env.ts',
+  // Framework-provided runtime selector, not app configuration
   'src/instrumentation.ts',
-  'src/instrumentation-client.ts',
-  'src/sentry.server.config.ts',
 ]);
 ```
 
-(also add the three files to `knip.config.ts` → `entry`)
+(Next.js recognizes both instrumentation files as entry points; add `src/sentry.server.config.ts` to `knip.config.ts` → `entry`)
 
 ### 3. The adapter the app code uses
 
-📄 **Create `src/libs/Sentry.ts`:**
+📄 **Create `src/libs/sentry.ts`:**
 
 ```ts
 import * as Sentry from '@sentry/nextjs';
 
+import { Env } from '@/libs/env';
+import { AppError } from '@/libs/errors';
 import { redactValue } from '@/libs/logger-redaction';
 
-type Context = {
+interface Context {
   requestId?: string;
   tags?: Record<string, string>;
   extra?: Record<string, unknown>;
-};
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
 
 /**
  * The only way application code reports unexpected errors. Safe to call without a DSN (no-op).
  * Expected errors (AppError subclasses: validation, forbidden…) must NOT be reported — they are not bugs.
  */
 export function reportError(error: unknown, { requestId, tags, extra }: Context = {}): void {
+  if (!Env.NEXT_PUBLIC_SENTRY_DSN || error instanceof AppError) {
+    return;
+  }
+
+  const redactedExtra = extra ? redactValue(extra) : undefined;
+
   Sentry.captureException(error, {
     tags: { ...(requestId ? { requestId } : {}), ...tags },
-    extra: extra ? (redactValue(extra) as Record<string, unknown>) : undefined,
+    extra: isRecord(redactedExtra) ? redactedExtra : undefined,
   });
 }
 ```
 
-📄 **Create `src/libs/Sentry.test.ts`:**
+📄 **Create `src/libs/sentry.test.ts`:**
 
 ```ts
 import { expect, it } from 'vitest';
 
-import { reportError } from './Sentry';
+import { reportError } from './sentry';
 
 it('is a harmless no-op when Sentry is not initialised (no DSN)', () => {
   expect(() =>
@@ -244,10 +257,10 @@ it('is a harmless no-op when Sentry is not initialised (no DSN)', () => {
 📄 **Edit `src/utils/action.ts`** — in the `catch` branch for unknown errors:
 
 ```ts
-import { reportError } from '@/libs/Sentry';
+import { reportError } from '@/libs/sentry';
 // …
 getLogger('app').error('Unhandled error in server action', { error });
-reportError(error); // Sentry (no-op without DSN)
+reportError(error); // no-op without DSN; AppError subclasses are ignored
 ```
 
 📄 **Edit `src/app/[locale]/error.tsx`** and **`(app)/error.tsx`:**
@@ -255,7 +268,7 @@ reportError(error); // Sentry (no-op without DSN)
 ```tsx
 import { useEffect } from 'react';
 
-import { reportError } from '@/libs/Sentry';
+import { reportError } from '@/libs/sentry';
 
 // inside the component, before the return:
 useEffect(() => {
@@ -266,8 +279,9 @@ useEffect(() => {
 📄 **Edit `src/app/global-error.tsx`** (crash in the root layout):
 
 ```tsx
-import * as Sentry from '@sentry/nextjs';
 import { useEffect } from 'react';
+
+import { reportError } from '@/libs/sentry';
 
 export default function GlobalError({
   error,
@@ -277,7 +291,7 @@ export default function GlobalError({
   reset: () => void;
 }) {
   useEffect(() => {
-    Sentry.captureException(error);
+    reportError(error, { tags: { boundary: 'global' } });
   }, [error]);
   // …existing markup…
 }
@@ -288,23 +302,25 @@ export default function GlobalError({
 📄 **Edit `next.config.ts`:**
 
 ```ts
-import { withSentryConfig } from '@sentry/nextjs';
+import { withSentryConfig } from '@sentry/nextjs/config';
 
-// …at the bottom, instead of `export default withNextIntl(nextConfig);`
-const config = withNextIntl(nextConfig);
+import { Env } from './src/libs/env';
+
+// Preserve the existing analyzer and internationalization wrappers.
+const config = withBundleAnalyzer(withNextIntl(nextConfig));
 
 export default withSentryConfig(config, {
-  org: process.env.SENTRY_ORG,
-  project: process.env.SENTRY_PROJECT,
-  authToken: process.env.SENTRY_AUTH_TOKEN, // without it the plugin skips the upload and only warns
-  silent: !process.env.CI,
+  org: Env.SENTRY_ORG,
+  project: Env.SENTRY_PROJECT,
+  authToken: Env.SENTRY_AUTH_TOKEN,
+  silent: !Env.SENTRY_AUTH_TOKEN,
   widenClientFileUpload: true,
   sourcemaps: { deleteSourcemapsAfterUpload: true }, // never serve source maps publicly
   // 🔍 release name defaults to the Git SHA on Vercel/GitHub; set `release: { name }` to override
 });
 ```
 
-> Add `@sentry/nextjs` to `serverExternalPackages`? Not needed. If the build complains about the Turbopack/webpack plugin mode, follow the current Sentry docs for **Turbopack** (source-map upload is supported in recent SDKs 🔍).
+> Use the current Sentry config entry point and keep existing Next.js wrappers intact. Source maps are removed after upload; without a token, no upload is attempted.
 
 ### ✅ Verify
 
@@ -486,7 +502,7 @@ The upload already happens inside `next build` when `SENTRY_AUTH_TOKEN`, `SENTRY
 ## Sentry
 
 - Optional: set `NEXT_PUBLIC_SENTRY_DSN`. Without it every `Sentry.*` call is a no-op.
-- Report unexpected errors only (`reportError`, `src/libs/Sentry.ts`). `AppError` subclasses are expected → not reported.
+- Report unexpected errors only (`reportError`, `src/libs/sentry.ts`). `AppError` subclasses are expected → not reported.
 - Everything is scrubbed before leaving the process (`src/libs/sentry-scrub.ts`): cookies, bodies, auth headers, e-mail/IP, `token|code|secret…` URL params.
 - Releases + source maps: set `SENTRY_ORG/PROJECT/AUTH_TOKEN` for production builds. Maps are deleted after upload.
 - Local debugging without an account: `pnpm spotlight` + `NEXT_PUBLIC_SENTRY_SPOTLIGHT=true`.
@@ -927,7 +943,7 @@ import { withContext } from '@logtape/logtape';
 import { headers } from 'next/headers';
 
 import { REQUEST_ID_HEADER, resolveRequestId } from '@/libs/request-id';
-import { setRequestTag } from '@/libs/Sentry';
+import { setRequestTag } from '@/libs/sentry';
 
 /** The id of the current request (header set by proxy.ts); a fresh one outside a request (tests, scripts). */
 export async function currentRequestId(): Promise<string> {
@@ -954,7 +970,7 @@ export function bindContext<T>(extra: Record<string, unknown>, fn: () => Promise
 }
 ```
 
-📄 **Add to `src/libs/Sentry.ts`:**
+📄 **Add to `src/libs/sentry.ts`:**
 
 ```ts
 export function setRequestTag(requestId: string): void {
@@ -4247,7 +4263,7 @@ Optional. `ARCJET_MODE=DRY_RUN` logs would-be blocks; `LIVE` blocks. Fails open 
 **Conventions:**
 
 ```markdown
-- Every third-party integration lives behind an adapter that no-ops without its env vars. Never import vendor SDKs from components/pages: use `src/libs/Sentry.ts`, `Arcjet.ts`, `analytics/client.ts|server.ts`.
+- Every third-party integration lives behind an adapter that no-ops without its env vars. Never import vendor SDKs from components/pages: use `src/libs/sentry.ts`, `Arcjet.ts`, `analytics/client.ts|server.ts`.
 - Report only UNEXPECTED errors (`reportError`); never log or report secrets, tokens, codes or personal data (redaction + scrubbing exist, don't rely on them).
 - Analytics: typed events only (`src/libs/analytics/events.ts`), no personal data, consent-gated; posthog may only be imported by the two wrappers.
 - Third-party origin needed in the browser? Update `connectSourcesFor` in `src/libs/csp.ts` AND its test; E2E runs with the CSP enforced.

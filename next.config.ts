@@ -1,8 +1,10 @@
 import bundleAnalyzer from '@next/bundle-analyzer';
+import { withSentryConfig } from '@sentry/nextjs/config';
 import { createJiti } from 'jiti';
 import type { NextConfig } from 'next';
 import createNextIntlPlugin from 'next-intl/plugin';
 
+import { Env } from './src/libs/env';
 import type { getSecurityHeaders as getSecurityHeadersType } from './src/libs/security-headers';
 
 const withBundleAnalyzer = bundleAnalyzer({ enabled: process.env.ANALYZE === 'true' });
@@ -64,4 +66,13 @@ const validateEnvironment = async (): Promise<void> => {
 
 void validateEnvironment();
 
-export default withBundleAnalyzer(withNextIntl(nextConfig));
+const config = withBundleAnalyzer(withNextIntl(nextConfig));
+
+export default withSentryConfig(config, {
+  org: Env.SENTRY_ORG,
+  project: Env.SENTRY_PROJECT,
+  authToken: Env.SENTRY_AUTH_TOKEN,
+  silent: !Env.SENTRY_AUTH_TOKEN,
+  widenClientFileUpload: true,
+  sourcemaps: { deleteSourcemapsAfterUpload: true },
+});

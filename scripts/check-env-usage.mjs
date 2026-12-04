@@ -3,7 +3,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 
-const ALLOWED = new Set(['src/libs/env.ts']);
+const ALLOWED = new Set(['src/libs/env.ts', 'src/instrumentation.ts']);
 const offenders = [];
 
 const walk = (dir) => {
@@ -23,7 +23,7 @@ const walk = (dir) => {
 walk('src');
 
 if (offenders.length > 0) {
-  console.error(`❌ process.env used outside src/libs/env.ts:\n  ${offenders.join('\n  ')}`);
+  console.error(`❌ process.env used outside approved files:\n  ${offenders.join('\n  ')}`);
   process.exit(1);
 }
 console.log('✅ No stray process.env usage.');

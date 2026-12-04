@@ -13,6 +13,8 @@ export const Env = createEnv({
   client: {
     NEXT_PUBLIC_APP_NAME: z.string().min(1),
     NEXT_PUBLIC_APP_URL: z.url(),
+    NEXT_PUBLIC_SENTRY_DSN: z.url().optional(),
+    NEXT_PUBLIC_SENTRY_SPOTLIGHT: flag('false'),
     // Kill switch: "false" at build time ships a worker that unregisters itself (docs/guides/pwa.md).
     NEXT_PUBLIC_PWA_ENABLED: z.stringbool().default(true),
     // Public half of the VAPID key pair. The private half NEVER gets a NEXT_PUBLIC_ name.
@@ -79,10 +81,15 @@ export const Env = createEnv({
     LOG_LEVEL: process.env.LOG_LEVEL,
     NEXT_PUBLIC_APP_NAME: process.env.NEXT_PUBLIC_APP_NAME,
     NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
+    NEXT_PUBLIC_SENTRY_DSN: process.env.NEXT_PUBLIC_SENTRY_DSN,
+    NEXT_PUBLIC_SENTRY_SPOTLIGHT: process.env.NEXT_PUBLIC_SENTRY_SPOTLIGHT,
     NEXT_PUBLIC_PWA_ENABLED: process.env.NEXT_PUBLIC_PWA_ENABLED,
     NEXT_PUBLIC_VAPID_PUBLIC_KEY: process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY,
     NODE_ENV: process.env.NODE_ENV,
     RESEND_API_KEY: process.env.RESEND_API_KEY,
+    SENTRY_ORG: process.env.SENTRY_ORG,
+    SENTRY_PROJECT: process.env.SENTRY_PROJECT,
+    SENTRY_AUTH_TOKEN: process.env.SENTRY_AUTH_TOKEN,
     PUSH_ENABLED: process.env.PUSH_ENABLED,
     VAPID_PRIVATE_KEY: process.env.VAPID_PRIVATE_KEY,
     VAPID_SUBJECT: process.env.VAPID_SUBJECT,
@@ -127,6 +134,9 @@ export const Env = createEnv({
     // Optional override. Default: resend if a key exists, console in development, otherwise unset (sending fails loudly).
     EMAIL_TRANSPORT: z.enum(['console', 'resend', 'memory']).optional(),
     LOG_LEVEL: z.enum(['debug', 'info', 'warning', 'error']).default('info'),
+    SENTRY_ORG: z.string().min(1).optional(),
+    SENTRY_PROJECT: z.string().min(1).optional(),
+    SENTRY_AUTH_TOKEN: z.string().min(1).optional(),
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
     RESEND_API_KEY: z.string().min(1).optional(),
 

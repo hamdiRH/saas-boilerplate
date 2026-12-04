@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { AppError, ValidationError } from '@/libs/errors';
 import { getLogger } from '@/libs/logger';
+import { reportError } from '@/libs/sentry';
 
 export interface ActionError {
   code: string;
@@ -39,6 +40,7 @@ function toErrorResult(error: unknown): { ok: false; error: ActionError } {
 
   // Unknown error: log details server-side, return a generic result to the client
   getLogger('app').error('Unhandled error in server action', { error });
+  reportError(error);
   return { error: { code: 'INTERNAL', messageKey: 'errors.internal' }, ok: false };
 }
 

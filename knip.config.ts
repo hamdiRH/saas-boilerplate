@@ -9,6 +9,7 @@ const config: KnipConfig = {
     'src/templates/emails/**/*.tsx',
     'scripts/**/*.{ts,mjs}',
     'src/sw/{sw,kill}.ts',
+    'src/sentry.server.config.ts',
     'src/libs/auth-providers.ts',
     '.storybook/stubs/*.ts',
     // 'e2e/**/*.ts',
