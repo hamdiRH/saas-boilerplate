@@ -1,11 +1,18 @@
 import * as Sentry from '@sentry/nextjs';
 
-import { Env } from '@/libs/env';
+import { IS_PRODUCTION } from '@/libs/env';
+import { getSentryDsn, isSpotlightEnabled } from '@/libs/sentry-config';
+import { scrubEvent } from '@/libs/sentry-scrub';
 
-if (Env.NEXT_PUBLIC_SENTRY_DSN) {
+const dsn = getSentryDsn();
+
+if (dsn) {
   Sentry.init({
-    dsn: Env.NEXT_PUBLIC_SENTRY_DSN,
-    environment: Env.NODE_ENV,
-    tracesSampleRate: Env.NODE_ENV === 'production' ? 0.1 : 1,
+    dsn,
+    environment: IS_PRODUCTION ? 'production' : 'development',
+    tracesSampleRate: IS_PRODUCTION ? 0.1 : 1,
+    beforeSend: (event) => scrubEvent(event),
+    beforeSendTransaction: (event) => scrubEvent(event),
+    ...(isSpotlightEnabled() ? { integrations: [Sentry.spotlightIntegration()] } : {}),
   });
 }

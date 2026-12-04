@@ -35,6 +35,7 @@ describe('redactValue', () => {
         totpSecret: 'ABC',
         backupCodes: ['a'],
         privateKey: 'k',
+        sessionId: 'session-secret',
         code: 'NOT_FOUND',
       }),
     ).toEqual({
@@ -42,6 +43,7 @@ describe('redactValue', () => {
       totpSecret: REDACTED,
       backupCodes: REDACTED,
       privateKey: REDACTED,
+      sessionId: REDACTED,
       code: 'NOT_FOUND',
     });
   });

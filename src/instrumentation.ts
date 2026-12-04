@@ -1,7 +1,7 @@
 import * as Sentry from '@sentry/nextjs';
 
-import { Env } from '@/libs/env';
 import { AppError } from '@/libs/errors';
+import { isSentryEnabled } from '@/libs/sentry-config';
 
 export async function register() {
   if (process.env.NEXT_RUNTIME === 'nodejs') {
@@ -14,7 +14,7 @@ export function onRequestError(
   request: Parameters<typeof Sentry.captureRequestError>[1],
   context: Parameters<typeof Sentry.captureRequestError>[2],
 ) {
-  if (!Env.NEXT_PUBLIC_SENTRY_DSN || error instanceof AppError) {
+  if (!isSentryEnabled() || error instanceof AppError) {
     return;
   }
 

@@ -358,6 +358,7 @@ type SentryEventLike = {
   message?: string;
   request?: {
     cookies?: unknown;
+    env?: unknown;
     headers?: Record<string, string>;
     url?: string;
     query_string?: unknown;
@@ -369,24 +370,33 @@ type SentryEventLike = {
   breadcrumbs?: { message?: string; data?: Record<string, unknown> }[];
 };
 
-const SECRET_PARAM = /([?&](?:token|code|secret|otp|key|password|session)=)[^&#\s]+/gi;
-const SENSITIVE_HEADER = /^(authorization|cookie|set-cookie|x-api-key|x-forwarded-for|x-real-ip)$/i;
+const SECRET_PARAM =
+  /(?:[?&]|\b)(?:access[_-]?token|refresh[_-]?token|token|code|secret|client[_-]?secret|otp|api[-_]?key|private[-_]?key|key|password|session|auth|authorization|credential|signature|jwt|e-?mail|email|user(?:name|[_-]?id)?|ip(?:[_-]?address)?)[a-z0-9_.-]*=[^&#\s"'`,;)]*/giu;
+const EMAIL = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/giu;
+const IPV4 =
+  /\b(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(?:\.(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}\b/gu;
+const SENSITIVE_HEADER =
+  /^(?:authorization|proxy-authorization|cookie|set-cookie|.*(?:api[-_]?key|access[-_]?token|auth(?:orization)?|client[-_]?secret|password|session|token|secret|client[-_]?ip|forwarded[-_]?for|real[-_]?ip|connecting[-_]?ip|e-?mail|email).*)$/iu;
 
-export const scrubString = (value: string) => value.replace(SECRET_PARAM, '$1[REDACTED]');
+export const scrubString = (value: string) =>
+  value
+    .replaceAll(SECRET_PARAM, (match) => `${match.slice(0, match.indexOf('=') + 1)}[REDACTED]`)
+    .replaceAll(EMAIL, '[REDACTED]')
+    .replaceAll(IPV4, '[REDACTED]');
 
 /** Removes secrets and personal data. Mutates and returns the event (Sentry's beforeSend contract). */
 export function scrubEvent<T extends SentryEventLike>(event: T): T {
   if (event.request) {
     delete event.request.cookies;
     delete event.request.data; // request bodies may hold passwords / codes
+    delete event.request.env;
     delete event.request.query_string;
     if (event.request.url) event.request.url = scrubString(event.request.url);
     if (event.request.headers) {
       event.request.headers = Object.fromEntries(
-        Object.entries(event.request.headers).map(([name, value]) => [
-          name,
-          SENSITIVE_HEADER.test(name) ? '[REDACTED]' : value,
-        ]),
+        Object.entries(event.request.headers)
+          .filter(([name]) => !SENSITIVE_HEADER.test(name))
+          .map(([name, value]) => [name, scrubString(value)]),
       );
     }
   }
@@ -409,6 +419,8 @@ export function scrubEvent<T extends SentryEventLike>(event: T): T {
 }
 ```
 
+The production implementation also removes IPv6 addresses and recursively scrubs string values in tags, extras, and breadcrumb data. Treat `src/libs/sentry-scrub.ts` as the canonical implementation.
+
 📄 **Create `src/libs/sentry-scrub.test.ts`:**
 
 ```ts
@@ -424,13 +436,14 @@ describe('scrubString', () => {
     expect(scrubString('failed for /verify?code=999111')).toBe(
       'failed for /verify?code=[REDACTED]',
     );
+    expect(scrubString('Bad token=SECRET')).toBe('Bad token=[REDACTED]');
   });
 });
 
 describe('scrubEvent', () => {
   it('removes cookies, bodies, auth headers, personal data and secrets in extras', () => {
     const event = scrubEvent({
-      message: 'Invalid link https://app.test/x?token=SECRET',
+      message: 'Invalid link https://app.test/x?token=SECRET for ada@example.com from 1.2.3.4',
       request: {
         url: 'https://app.test/api/auth/verify-email?token=SECRET',
         cookies: { session: 'abc' },
@@ -440,18 +453,16 @@ describe('scrubEvent', () => {
       },
       user: { id: 'u1', email: 'ada@example.com', ip_address: '1.2.3.4', username: 'ada' },
       extra: { password: 'hunter2', note: 'ok' },
-      exception: { values: [{ value: 'Bad token=SECRET here' }] },
+      exception: { values: [{ value: 'Bad token=SECRET for ada@example.com here' }] },
       breadcrumbs: [{ message: 'GET /x?code=123456', data: { apiKey: 'k', status: 200 } }],
     });
 
     expect(JSON.stringify(event)).not.toMatch(
-      /SECRET|hunter2|ada@example|1\.2\.3\.4|123456|Bearer x/,
+      /SECRET|hunter2|ada@example|1\.2\.3\.4|123456|Bearer x/u,
     );
-    expect(event.request?.headers).toMatchObject({
-      Authorization: '[REDACTED]',
-      Cookie: '[REDACTED]',
-      'user-agent': 'Chrome',
-    });
+    expect(event.request?.headers).not.toHaveProperty('Authorization');
+    expect(event.request?.headers).not.toHaveProperty('Cookie');
+    expect(event.request?.headers).toHaveProperty('user-agent', 'Chrome');
     expect(event.user).toEqual({ id: 'u1' });
     expect(event.extra).toEqual({ password: '[REDACTED]', note: 'ok' });
   });
@@ -490,6 +501,8 @@ pnpm dev
 
 > 🔒 Spotlight stays **dev-only**: it listens on localhost, and Spotlight mode is off by default.
 
+When enabled outside production, the Sentry configs use the local placeholder DSN and the SDK's supported browser/Node Spotlight integrations. This works without `NEXT_PUBLIC_SENTRY_DSN`; a production build ignores the Spotlight flag.
+
 ### 3. Source maps in CI releases (only when the token exists)
 
 The upload already happens inside `next build` when `SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, `SENTRY_PROJECT` are set. Make sure **only the real build** has them: in GitHub → _Settings → Secrets_ add the three secrets, and expose them to the **release/deploy build only** (Sprint 8) — not to PR builds from forks.
@@ -501,7 +514,7 @@ The upload already happens inside `next build` when `SENTRY_AUTH_TOKEN`, `SENTRY
 
 ## Sentry
 
-- Optional: set `NEXT_PUBLIC_SENTRY_DSN`. Without it every `Sentry.*` call is a no-op.
+- Optional: set `NEXT_PUBLIC_SENTRY_DSN` to enable external reporting. Without it, reporting is disabled unless local Spotlight is enabled in development.
 - Report unexpected errors only (`reportError`, `src/libs/sentry.ts`). `AppError` subclasses are expected → not reported.
 - Everything is scrubbed before leaving the process (`src/libs/sentry-scrub.ts`): cookies, bodies, auth headers, e-mail/IP, `token|code|secret…` URL params.
 - Releases + source maps: set `SENTRY_ORG/PROJECT/AUTH_TOKEN` for production builds. Maps are deleted after upload.

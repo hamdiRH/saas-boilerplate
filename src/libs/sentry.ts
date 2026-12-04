@@ -1,8 +1,8 @@
 import * as Sentry from '@sentry/nextjs';
 
-import { Env } from '@/libs/env';
 import { AppError } from '@/libs/errors';
 import { redactValue } from '@/libs/logger-redaction';
+import { isSentryEnabled } from '@/libs/sentry-config';
 
 interface Context {
   requestId?: string;
@@ -15,7 +15,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 export function reportError(error: unknown, { requestId, tags, extra }: Context = {}): void {
-  if (!Env.NEXT_PUBLIC_SENTRY_DSN || error instanceof AppError) {
+  if (!isSentryEnabled() || error instanceof AppError) {
     return;
   }
 
