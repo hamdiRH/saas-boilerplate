@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Suspense } from 'react';
 
 import { ImpersonationBanner } from '@/components/admin/impersonation-banner';
+import { AnalyticsIdentity } from '@/components/analytics/analytics-identity';
 import { MobileNav } from '@/components/layout/mobile-nav';
 import { ThemeToggle } from '@/components/layout/theme-toggle';
 import { UserMenu } from '@/components/layout/user-menu';
@@ -16,11 +17,13 @@ export const instant = false;
 
 async function AuthenticatedAppLayout({ children }: { children: ReactNode }) {
   // cached per request; pages call it too
-  const { user } = await requireSession();
+  const session = await requireSession();
+  const { user } = session;
   const [organizations, t] = await Promise.all([listMyOrganizations(), getTranslations()]);
 
   return (
     <>
+      {session.session.impersonatedBy ? null : <AnalyticsIdentity userId={session.user.id} />}
       <ImpersonationBanner />
       <div className="flex min-h-screen">
         <aside className="hidden w-60 shrink-0 border-e p-4 md:block">

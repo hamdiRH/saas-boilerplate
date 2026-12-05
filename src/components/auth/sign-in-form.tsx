@@ -13,6 +13,7 @@ import { SubmitButton } from '@/components/forms/submit-button';
 import { TextField } from '@/components/forms/text-field';
 import { usePasskeyAutofill } from '@/hooks/use-passkey-autofill';
 import { Link, getPathname } from '@/i18n/navigation';
+import { trackEvent } from '@/libs/analytics/client';
 import { authClient } from '@/libs/auth-client';
 import { authErrorKey } from '@/libs/auth-error-keys';
 import { signInSchema } from '@/validations/auth';
@@ -53,6 +54,7 @@ export function SignInForm({ callbackUrl }: { callbackUrl: string }) {
       return;
     }
 
+    trackEvent('user_signed_in', { method: 'password' });
     if (data && 'twoFactorRedirect' in data && data.twoFactorRedirect) {
       const challengeUrl = `${getPathname({ href: '/two-factor', locale })}?callbackUrl=${encodeURIComponent(callbackUrl)}`;
       router.push(challengeUrl as Route);

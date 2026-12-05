@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { FormError } from '@/components/forms/form-error';
 import { Button } from '@/components/ui/button';
 import { usePasskeySupport } from '@/hooks/use-passkey-support';
+import { trackEvent } from '@/libs/analytics/client';
 import { authClient } from '@/libs/auth-client';
 import { authErrorKey } from '@/libs/auth-error-keys';
 
@@ -34,6 +35,7 @@ export function PasskeyButton({ callbackUrl }: { callbackUrl: string }) {
       setError(authErrorKey(failure, 'auth.errors.passkeyFailed'));
       return;
     }
+    trackEvent('user_signed_in', { method: 'passkey' });
     router.push(callbackUrl as Route);
     router.refresh();
   }

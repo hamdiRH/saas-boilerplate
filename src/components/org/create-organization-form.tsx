@@ -11,6 +11,7 @@ import { SubmitButton } from '@/components/forms/submit-button';
 import { TextField } from '@/components/forms/text-field';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { useRouter } from '@/i18n/navigation';
+import { trackEvent } from '@/libs/analytics/client';
 import { authClient } from '@/libs/auth-client';
 import { authErrorKey } from '@/libs/auth-error-keys';
 import { checkSlug, slugify } from '@/libs/slug';
@@ -92,6 +93,7 @@ export function CreateOrganizationForm() {
     } else {
       toast.success(t('created'));
     }
+    trackEvent('org_created', { via: 'form' });
     router.push(`/dashboard/${data.slug}`);
     router.refresh();
   }

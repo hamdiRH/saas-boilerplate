@@ -14,6 +14,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Link, useRouter } from '@/i18n/navigation';
+import { resetAnalytics } from '@/libs/analytics/client';
 import { authClient } from '@/libs/auth-client';
 import { clearPwaData } from '@/libs/pwa/register';
 
@@ -38,6 +39,7 @@ export function UserMenu({ isAdmin = false, user }: Props) {
   const router = useRouter();
 
   async function signOut() {
+    resetAnalytics();
     // invalidates the session server-side and clears the cookie
     await authClient.signOut();
     // Nothing from this session may stay readable on a shared device.

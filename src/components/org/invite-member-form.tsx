@@ -18,6 +18,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { useRouter } from '@/i18n/navigation';
+import { trackEvent } from '@/libs/analytics/client';
 import { authClient } from '@/libs/auth-client';
 import { authErrorKey } from '@/libs/auth-error-keys';
 import { inviteSchema } from '@/validations/invitation';
@@ -57,6 +58,7 @@ export function InviteMemberForm({
       setFormError('errors.internal');
       return;
     }
+    trackEvent('member_invited', { role: values.role });
     toast.success(t('sent', { email: values.email }));
     form.reset();
     router.refresh();

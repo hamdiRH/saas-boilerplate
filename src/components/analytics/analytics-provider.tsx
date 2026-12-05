@@ -2,11 +2,17 @@
 
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
-import { useEffect } from 'react';
+import { createContext, useContext, useEffect } from 'react';
 
 import { useConsent } from '@/components/consent/consent-provider';
 import { activateAnalytics, capturePageview, deactivateAnalytics } from '@/libs/analytics/client';
 import { Env } from '@/libs/env';
+
+const AnalyticsReady = createContext(false);
+
+export function useAnalyticsReady(): boolean {
+  return useContext(AnalyticsReady);
+}
 
 function PageViews() {
   const pathname = usePathname();
@@ -33,9 +39,9 @@ export function AnalyticsProvider({ children }: { children: ReactNode }) {
   }, [key, status, choice.analytics]);
 
   return (
-    <>
+    <AnalyticsReady.Provider value={ready}>
       {children}
       {ready ? <PageViews /> : null}
-    </>
+    </AnalyticsReady.Provider>
   );
 }
