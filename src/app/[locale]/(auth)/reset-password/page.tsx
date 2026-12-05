@@ -23,7 +23,7 @@ async function ResetPasswordContent({ params, searchParams }: ResetPasswordPageP
       <div className="space-y-4 text-center">
         <h1 className="text-xl font-semibold">{t('invalidTitle')}</h1>
         <p className="text-muted-foreground text-sm">{t('invalidDescription')}</p>
-        <Link href="/forgot-password" className={buttonVariants()}>
+        <Link href="/forgot-password" prefetch={false} className={buttonVariants()}>
           {t('requestNew')}
         </Link>
       </div>

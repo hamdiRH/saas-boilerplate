@@ -41,11 +41,16 @@ const SiteHeader = () => {
           <LocaleSwitcher />
           <ThemeToggle />
           {/* Links styled as buttons: a <button> must never wrap an <a>. */}
-          <Link href="/sign-in" className={buttonVariants({ size: 'sm', variant: 'ghost' })}>
+          <Link
+            href="/sign-in"
+            prefetch={false}
+            className={buttonVariants({ size: 'sm', variant: 'ghost' })}
+          >
             {t('nav.signIn')}
           </Link>
           <Link
             href="/sign-up"
+            prefetch={false}
             className={`${buttonVariants({ size: 'sm' })} hidden sm:inline-flex`}
           >
             {t('nav.getStarted')}

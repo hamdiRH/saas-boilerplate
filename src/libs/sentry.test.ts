@@ -1,4 +1,4 @@
-import { beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { ConflictError } from '@/libs/errors';
 
@@ -42,6 +42,10 @@ beforeEach(() => {
   env.NEXT_PUBLIC_SENTRY_SPOTLIGHT = false;
 });
 
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
 it('does not send events when Sentry is disabled', () => {
   expect(() =>
     reportError(new Error('boom'), { requestId: 'r1', extra: { password: 'secret' } }),
@@ -68,7 +72,7 @@ it('initializes both runtimes with the local Spotlight DSN and event scrubbing',
   await import('../sentry.server.config');
   await import('../instrumentation-client');
 
-  expect(init).toHaveBeenCalledTimes(2);
+  await vi.waitFor(() => expect(init).toHaveBeenCalledTimes(2));
   expect(init).toHaveBeenNthCalledWith(
     1,
     expect.objectContaining({
@@ -89,6 +93,37 @@ it('initializes both runtimes with the local Spotlight DSN and event scrubbing',
   );
   expect(spotlightIntegration).toHaveBeenCalledOnce();
   expect(spotlightBrowserIntegration).toHaveBeenCalledOnce();
+});
+
+it('waits for the load event before initializing Sentry on marketing pages', async () => {
+  env.NEXT_PUBLIC_SENTRY_SPOTLIGHT = true;
+  const listeners = new Map<string, (event: Event) => void>();
+  vi.stubGlobal('window', {
+    location: { origin: 'http://localhost', pathname: '/pricing' },
+    addEventListener: (type: string, listener: (event: Event) => void) => {
+      listeners.set(type, listener);
+    },
+  });
+  vi.stubGlobal('document', { readyState: 'loading' });
+
+  await import('../instrumentation-client');
+
+  expect(init).not.toHaveBeenCalled();
+  listeners.get('load')?.(new Event('load'));
+  await vi.waitFor(() => expect(init).toHaveBeenCalledOnce());
+});
+
+it('initializes Sentry immediately on app routes', async () => {
+  env.NEXT_PUBLIC_SENTRY_SPOTLIGHT = true;
+  vi.stubGlobal('window', {
+    location: { origin: 'http://localhost', pathname: '/dashboard/acme' },
+    addEventListener: vi.fn(),
+  });
+  vi.stubGlobal('document', { readyState: 'loading' });
+
+  await import('../instrumentation-client');
+
+  await vi.waitFor(() => expect(init).toHaveBeenCalledOnce());
 });
 
 it('reports unexpected errors with redacted context', () => {

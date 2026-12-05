@@ -44,7 +44,7 @@ test('requires the exact confirmation phrase and password before deleting an acc
   await userEvent.keyboard('{Enter}');
 
   await vi.waitFor(() => expect(deleteUser).toHaveBeenCalledWith({ password: 'Current-Pass-123' }));
-  expect(toastSuccess).toHaveBeenCalledOnce();
+  await vi.waitFor(() => expect(toastSuccess).toHaveBeenCalledOnce());
   expect(replace).toHaveBeenCalledWith('/');
   expect(refresh).toHaveBeenCalledOnce();
 });

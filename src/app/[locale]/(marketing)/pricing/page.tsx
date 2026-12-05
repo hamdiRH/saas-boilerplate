@@ -75,6 +75,7 @@ export default function PricingPage({ params }: { params: Promise<{ locale: stri
             </ul>
             <Link
               href={href}
+              prefetch={href !== '/contact'}
               className={`${buttonVariants({ variant: featured ? 'default' : 'outline' })} mt-8`}
             >
               {t(`tiers.${key}.cta`)}

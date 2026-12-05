@@ -48,6 +48,9 @@ test('accepting starts analytics through the first-party path', async ({ page, c
 });
 
 test('withdrawal stops captures after stored consent', async ({ page, context, baseURL }) => {
+  await page.route('https://*.ingest.sentry.io/**', (route) =>
+    route.fulfill({ status: 200, body: '' }),
+  );
   await context.addCookies([
     consentCookie(baseURL ?? 'http://localhost:3100', {
       analytics: true,

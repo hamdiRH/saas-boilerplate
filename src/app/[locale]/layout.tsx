@@ -1,8 +1,8 @@
 import '@fontsource-variable/inter';
 import '@fontsource-variable/plus-jakarta-sans';
-import { GeistMono } from 'geist/font/mono';
 import type { Metadata, Viewport } from 'next';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
+import localFont from 'next/font/local';
 import { notFound } from 'next/navigation';
 import Script from 'next/script';
 import type { ReactNode } from 'react';
@@ -11,12 +11,12 @@ import { AnalyticsProvider } from '@/components/analytics/analytics-provider';
 import { ConsentBanner } from '@/components/consent/consent-banner';
 import { ConsentProvider } from '@/components/consent/consent-provider';
 import { SentryReplayConsent } from '@/components/consent/sentry-replay-consent';
+import { LazyToaster } from '@/components/layout/lazy-toaster';
 import { ThemeProvider } from '@/components/providers/theme-provider';
 import { InstallPrompt } from '@/components/pwa/install-prompt';
 import { OfflineBanner } from '@/components/pwa/offline-banner';
 import { PwaProvider } from '@/components/pwa/pwa-provider';
 import { UpdateToast } from '@/components/pwa/update-toast';
-import { Toaster } from '@/components/ui/sonner';
 import { brand } from '@/config/brand';
 import { routing } from '@/i18n/routing';
 import { Env, IS_PRODUCTION } from '@/libs/env';
@@ -24,6 +24,26 @@ import { PWA_BRAND } from '@/libs/pwa/brand';
 import { DEV_SW_RESET_SCRIPT } from '@/libs/pwa/dev-reset';
 
 import '@/styles/global.css';
+
+const geistMono = localFont({
+  src: '../../../node_modules/geist/dist/fonts/geist-mono/GeistMono-Variable.woff2',
+  variable: '--font-geist-mono',
+  display: 'swap',
+  preload: false,
+  adjustFontFallback: false,
+  fallback: [
+    'ui-monospace',
+    'SFMono-Regular',
+    'Roboto Mono',
+    'Menlo',
+    'Monaco',
+    'Liberation Mono',
+    'DejaVu Sans Mono',
+    'Courier New',
+    'monospace',
+  ],
+  weight: '100 900',
+});
 
 export function generateMetadata(): Metadata {
   return {
@@ -60,7 +80,7 @@ export default async function RootLayout({
   }
   return (
     <html lang={locale} suppressHydrationWarning>
-      <body className={`${GeistMono.variable} antialiased`}>
+      <body className={`${geistMono.variable} antialiased`}>
         {IS_PRODUCTION ? null : (
           <Script id="pwa-dev-reset" strategy="beforeInteractive">
             {DEV_SW_RESET_SCRIPT}
@@ -81,7 +101,7 @@ export default async function RootLayout({
                   <InstallPrompt />
                   <UpdateToast />
                 </PwaProvider>
-                <Toaster richColors />
+                <LazyToaster />
                 <ConsentBanner />
                 <SentryReplayConsent />
               </ThemeProvider>

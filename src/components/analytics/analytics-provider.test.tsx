@@ -6,10 +6,16 @@ import { ConsentProvider } from '@/components/consent/consent-provider';
 import { renderWithIntl } from '../../../tests/utils/render';
 import { AnalyticsProvider } from './analytics-provider';
 
+vi.mock('next/dynamic', async () => {
+  const { default: dynamicMock } = await import('../../../tests/utils/next-dynamic-mock');
+  return { __esModule: true, default: dynamicMock };
+});
+
 const analytics = vi.hoisted(() => ({
-  activateAnalytics: vi.fn(),
+  activateAnalytics: vi.fn().mockResolvedValue(undefined),
   deactivateAnalytics: vi.fn(),
   capturePageview: vi.fn(),
+  isAnalyticsActive: vi.fn().mockReturnValue(true),
 }));
 
 vi.mock('@/libs/analytics/client', () => analytics);
@@ -31,9 +37,10 @@ const mount = () =>
   );
 
 beforeEach(() => {
-  for (const fn of Object.values(analytics)) {
-    fn.mockReset();
-  }
+  analytics.activateAnalytics.mockReset().mockResolvedValue(undefined);
+  analytics.deactivateAnalytics.mockReset();
+  analytics.capturePageview.mockReset();
+  analytics.isAnalyticsActive.mockReset().mockReturnValue(true);
   // oxlint-disable-next-line unicorn/no-document-cookie
   document.cookie = 'consent=; Max-Age=0; Path=/';
 });

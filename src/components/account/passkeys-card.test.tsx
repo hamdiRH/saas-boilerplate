@@ -47,7 +47,7 @@ test('adds a named passkey and refreshes the list', async () => {
 
   await vi.waitFor(() => expect(addPasskey).toHaveBeenCalledWith({ name: 'Work laptop' }));
   expect(refresh).toHaveBeenCalledOnce();
-  expect(toastSuccess).toHaveBeenCalledOnce();
+  await vi.waitFor(() => expect(toastSuccess).toHaveBeenCalledOnce());
 });
 
 test('shows a reauthentication notice when deleting a passkey requires a fresh session', async () => {

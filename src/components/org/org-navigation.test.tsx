@@ -6,6 +6,11 @@ import { OrgSwitcher } from '@/components/org/org-switcher';
 
 import { renderWithIntl } from '../../../tests/utils/render';
 
+vi.mock('next/dynamic', async () => {
+  const { default: dynamicMock } = await import('../../../tests/utils/next-dynamic-mock');
+  return { __esModule: true, default: dynamicMock };
+});
+
 const { push, setActive } = vi.hoisted(() => ({
   push: vi.fn(),
   setActive: vi.fn(),

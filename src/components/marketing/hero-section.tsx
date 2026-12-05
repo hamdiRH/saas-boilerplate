@@ -18,7 +18,7 @@ export function HeroSection() {
         {t('subtitle')}
       </p>
       <div className="mt-10 flex flex-wrap justify-center gap-3">
-        <Link href="/sign-up" className={buttonVariants({ size: 'lg' })}>
+        <Link href="/sign-up" prefetch={false} className={buttonVariants({ size: 'lg' })}>
           {t('primary')}
         </Link>
         <Link href="/pricing" className={buttonVariants({ size: 'lg', variant: 'outline' })}>

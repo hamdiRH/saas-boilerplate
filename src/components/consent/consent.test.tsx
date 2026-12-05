@@ -1,9 +1,14 @@
-import { beforeEach, expect, test } from 'vitest';
+import { beforeEach, expect, test, vi } from 'vitest';
 
 import { renderWithIntl } from '../../../tests/utils/render';
 import { ConsentBanner } from './consent-banner';
 import { ConsentProvider } from './consent-provider';
 import { CookieSettingsButton } from './cookie-settings-button';
+
+vi.mock('next/dynamic', async () => {
+  const { default: dynamicMock } = await import('../../../tests/utils/next-dynamic-mock');
+  return { __esModule: true, default: dynamicMock };
+});
 
 const mount = () =>
   renderWithIntl(
@@ -36,6 +41,12 @@ test('accepting stores analytics and replay consent', async () => {
   const screen = await mount();
   await screen.getByRole('button', { name: 'Accept all' }).click();
   await expect.poll(() => decodeURIComponent(document.cookie)).toContain('"analytics":true');
+});
+
+test('loads consent settings when opened', async () => {
+  const screen = await mount();
+  await screen.getByRole('button', { name: 'Customize' }).click();
+  await expect.element(screen.getByRole('dialog')).toBeVisible();
 });
 
 test('Global Privacy Control means no prompt and analytics off', async () => {

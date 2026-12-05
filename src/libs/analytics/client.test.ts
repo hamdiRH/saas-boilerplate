@@ -10,7 +10,7 @@ const posthog = vi.hoisted(() => ({
   group: vi.fn(),
 }));
 
-vi.mock('posthog-js', () => ({ posthog }));
+vi.mock('posthog-js', () => ({ default: posthog }));
 
 function load() {
   vi.resetModules();
@@ -36,7 +36,7 @@ describe('analytics client', () => {
 
   it('initialises through the first-party proxy without autocapture or recordings', async () => {
     const analytics = await load();
-    analytics.activateAnalytics({ key: 'phc_x', host: 'https://eu.i.posthog.com' });
+    await analytics.activateAnalytics({ key: 'phc_x', host: 'https://eu.i.posthog.com' });
 
     expect(posthog.init).toHaveBeenCalledWith(
       'phc_x',
@@ -52,7 +52,7 @@ describe('analytics client', () => {
 
   it('captures typed events and strips query strings from pageviews', async () => {
     const analytics = await load();
-    analytics.activateAnalytics({ key: 'phc_x', host: 'https://eu.i.posthog.com' });
+    await analytics.activateAnalytics({ key: 'phc_x', host: 'https://eu.i.posthog.com' });
 
     analytics.trackEvent('member_invited', { role: 'admin' });
     analytics.capturePageview('/reset-password?token=SECRET');
@@ -63,14 +63,14 @@ describe('analytics client', () => {
 
   it('identifies with the internal id only', async () => {
     const analytics = await load();
-    analytics.activateAnalytics({ key: 'phc_x', host: 'https://eu.i.posthog.com' });
+    await analytics.activateAnalytics({ key: 'phc_x', host: 'https://eu.i.posthog.com' });
     analytics.identifyUser('user_123');
     expect(posthog.identify).toHaveBeenCalledWith('user_123');
   });
 
   it('stops capturing and resets when consent is withdrawn', async () => {
     const analytics = await load();
-    analytics.activateAnalytics({ key: 'phc_x', host: 'https://eu.i.posthog.com' });
+    await analytics.activateAnalytics({ key: 'phc_x', host: 'https://eu.i.posthog.com' });
     analytics.deactivateAnalytics();
 
     expect(posthog.opt_out_capturing).toHaveBeenCalled();
@@ -78,6 +78,20 @@ describe('analytics client', () => {
     posthog.capture.mockReset();
     analytics.trackEvent('org_created', { via: 'form' });
     expect(posthog.capture).not.toHaveBeenCalled();
+  });
+
+  it('does not activate after consent is withdrawn while the library downloads', async () => {
+    const analytics = await load();
+    const pending = analytics.activateAnalytics({
+      key: 'phc_x',
+      host: 'https://eu.i.posthog.com',
+    });
+    analytics.deactivateAnalytics();
+    await pending;
+
+    analytics.trackEvent('org_created', { via: 'form' });
+    expect(posthog.capture).not.toHaveBeenCalled();
+    expect(posthog.opt_in_capturing).not.toHaveBeenCalled();
   });
 });
 

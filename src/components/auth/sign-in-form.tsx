@@ -75,6 +75,7 @@ export function SignInForm({ callbackUrl }: { callbackUrl: string }) {
         <div className="text-end text-sm">
           <Link
             href="/forgot-password"
+            prefetch={false}
             className="text-muted-foreground hover:text-foreground underline"
           >
             {t('forgot')}

@@ -19,8 +19,25 @@ Median of three production Lighthouse runs per page (Lighthouse 13.6.0, local Ch
 
 ## After tuning (S7-T09)
 
-_(same table)_
+Three valid Lighthouse runs after the T09 changes produced these medians:
+
+| Page       | Perf | A11y | Best practices | SEO |     LCP |   CLS |    TBT | Script transfer |
+| ---------- | ---: | ---: | -------------: | --: | ------: | ----: | -----: | --------------: |
+| `/`        |   91 |  100 |             92 | 100 | 1216 ms | 0.016 | 382 ms |       322,307 B |
+| `/fr`      |   90 |  100 |             96 | 100 | 1213 ms | 0.009 | 401 ms |       322,307 B |
+| `/pricing` |   68 |  100 |             92 | 100 | 4867 ms | 0.001 | 552 ms |       322,307 B |
+| `/sign-in` |   65 |  100 |             92 |  66 | 4786 ms | 0.001 | 694 ms |       310,424 B |
+
+The full 12-run collection completed successfully after earlier `NO_NAVSTART` failures from Lighthouse 13.6 on local Chrome 158. The recorded table is the final successful run; do not substitute the earlier partial reports.
+
+On the homepage, initial script transfer fell from 385,154 B before Sentry deferral to 322,307 B after it (62,847 B, about 16%). Relative to the pre-tuning baseline table, that is about 38% less initial script transfer. The measured aggregate gzip difference between builds with and without the dummy Sentry DSN was 0 kB; route-level transfer is the useful metric for this decision.
+
+The measured results still miss the tutorial's 95 performance / 200 ms TBT goals. Sentry therefore remains deferred until `load` on marketing pages and initializes immediately on private/auth pages. The remaining TBT is primarily client hydration and needs a separate follow-up; the Lighthouse scores are not represented as passing the original targets.
+
+Cache Components and `"use cache"` are not adopted for v1.0: the marketing pages are already static and CDN-cacheable, so changing app-wide rendering semantics has no measured benefit here. There are no marketing-page raster images today (icons are SVG and OG images are generated). For future images, use `next/image` with explicit dimensions or `sizes`, reserve `priority` for the single LCP image, and prefer AVIF/WebP through Next's optimizer.
 
 ## Budgets
 
-_(filled in S7-T09)_
+`pnpm bundle:size --write` records the aggregate production asset baseline at 902.1 kB gzip JavaScript and 15.2 kB CSS. The earlier 545.8 kB JavaScript baseline predates the Sprint 7 marketing and route chunks; it is not comparable to the current full static asset set. The current baseline is not a per-page transfer budget.
+
+Lighthouse assertions are blocking errors. Per-page script budgets are 355,000 B for `/`, `/fr`, and `/pricing` (322,307 B measured + approximately 10%) and 342,000 B for `/sign-in` (310,424 B + approximately 10%). Route score and timing thresholds are deliberately set to the last observed range rather than the aspirational tutorial targets, so CI can block regressions without claiming the targets are met. Revisit and raise them after hydration improvements. See `lighthouserc.json`.

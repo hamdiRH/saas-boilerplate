@@ -49,7 +49,7 @@ async function SignInContent({ params, searchParams }: SignInPageProps) {
       />
       <p className="text-muted-foreground text-center text-sm">
         {t('noAccount')}{' '}
-        <Link href="/sign-up" className="text-foreground underline">
+        <Link href="/sign-up" prefetch={false} className="text-foreground underline">
           {t('signUpLink')}
         </Link>
       </p>

@@ -44,7 +44,7 @@ test('updates the organization name and slug, then replaces the old settings URL
   });
   expect(replace).toHaveBeenCalledWith('/dashboard/acme-north/settings');
   expect(refresh).toHaveBeenCalledOnce();
-  expect(toastSuccess).toHaveBeenCalledOnce();
+  await vi.waitFor(() => expect(toastSuccess).toHaveBeenCalledOnce());
 });
 
 test('keeps deletion disabled until the exact organization name is entered', async () => {

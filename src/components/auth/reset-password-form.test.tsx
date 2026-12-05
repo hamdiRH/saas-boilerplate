@@ -48,7 +48,7 @@ test('resets the password and redirects to sign-in on success', async () => {
       token: 'reset-token',
     }),
   );
-  expect(toastSuccess).toHaveBeenCalledOnce();
+  await vi.waitFor(() => expect(toastSuccess).toHaveBeenCalledOnce());
   expect(replace).toHaveBeenCalledWith('/sign-in');
 });
 
