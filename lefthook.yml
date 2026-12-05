@@ -45,6 +45,10 @@
 pre-commit:
   parallel: false
   commands:
+    secrets:
+      run: gitleaks git --pre-commit --staged --redact --config .gitleaks.toml
+      skip:
+        - run: '! command -v gitleaks'
     lint-staged:
       run: pnpm exec lint-staged --relative --max-arg-length 4096
     visual-baselines:

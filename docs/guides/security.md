@@ -18,3 +18,28 @@ Browsers send violation reports to `/api/csp-report`, which logs clipped values 
 6. After traffic has been clean for a review period, set `CSP_MODE=enforce`.
 
 The enforced E2E suite in `e2e/csp.spec.ts` must remain clean when adding integrations or third-party resources.
+
+## If a secret leaks
+
+Assume any exposed credential is compromised.
+
+1. Revoke or rotate the secret first, then clean repository content.
+2. Check application logs and vendor audit logs for use of the old value.
+3. Replace the secret in the deployment environment and redeploy.
+4. Optionally rewrite repository history after rotation.
+
+| Secret | Where it lives | Rotation |
+| --- | --- | --- |
+| `BETTER_AUTH_SECRET` | environment | Run `pnpm setup:env`, update the deployment, and redeploy; existing sessions are invalidated |
+| Database URL/password | environment | Reset the database password, update both database URLs, and redeploy |
+| `RESEND_API_KEY` | environment | Create and deploy a replacement key, then revoke the old key |
+| OAuth client secrets | environment/providers | Regenerate at the provider and redeploy |
+| `SENTRY_AUTH_TOKEN`, `CHECKLY_API_KEY`, `ARCJET_KEY` | environment/CI | Regenerate in the vendor UI and update the deployment or secrets |
+| `NEXT_PUBLIC_*` keys | client bundle | Public by design; rotate if abused |
+
+## Secret guards
+
+- `.env*` files are ignored except for documented examples.
+- The pre-commit hook runs Gitleaks when the local binary is installed.
+- CI scans the complete Git history with Gitleaks.
+- GitHub secret scanning and push protection should be enabled in repository settings.
