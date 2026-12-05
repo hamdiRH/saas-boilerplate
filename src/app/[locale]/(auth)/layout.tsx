@@ -1,7 +1,12 @@
+import type { Metadata } from 'next';
 import { connection } from 'next/server';
 import type { ReactNode } from 'react';
 
 export const instant = false;
+
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+};
 
 async function AuthLayout({ children }: { children: ReactNode }) {
   await connection();

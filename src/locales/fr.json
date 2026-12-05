@@ -6,6 +6,48 @@
     "showPassword": "Afficher le mot de passe",
     "hidePassword": "Masquer le mot de passe"
   },
+  "meta": {
+    "home": {
+      "title": "{appName} — Lancez votre SaaS",
+      "description": "Un starter SaaS prêt pour la production, avec authentification, organisations, bases de facturation et observabilité."
+    },
+    "pricing": {
+      "title": "Tarifs",
+      "description": "Comparez les offres et trouvez le bon point de départ pour votre équipe."
+    },
+    "about": {
+      "title": "À propos",
+      "description": "Découvrez les principes de {appName} et comment la plateforme aide les équipes à lancer leurs produits SaaS."
+    },
+    "contact": {
+      "title": "Contact",
+      "description": "Contactez l'équipe {appName}."
+    },
+    "terms": {
+      "title": "Conditions d'utilisation",
+      "description": "Consultez les conditions qui régissent l'utilisation de {appName}."
+    },
+    "privacy": {
+      "title": "Politique de confidentialité",
+      "description": "Découvrez comment {appName} traite les données personnelles."
+    },
+    "cookies": {
+      "title": "Politique relative aux cookies",
+      "description": "Découvrez comment {appName} utilise les cookies et technologies similaires."
+    },
+    "signIn": {
+      "title": "Se connecter",
+      "description": "Connectez-vous à votre compte {appName}."
+    },
+    "signUp": {
+      "title": "Créer un compte",
+      "description": "Créez votre compte {appName} pour commencer."
+    },
+    "forgotPassword": {
+      "title": "Réinitialiser le mot de passe",
+      "description": "Demandez une réinitialisation sécurisée du mot de passe de votre compte {appName}."
+    }
+  },
   "nav": {
     "home": "Accueil",
     "contact": "Contact",

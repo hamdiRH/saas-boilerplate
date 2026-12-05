@@ -42,6 +42,12 @@ describe('web app manifest', () => {
     expect(icons.some((icon) => icon.purpose === 'maskable')).toBe(true);
   });
 
+  it('includes the generated application icon without dropping install icons', () => {
+    const icons = value.icons ?? [];
+    expect(icons.some((icon) => icon.src === '/icon' && icon.sizes === '512x512')).toBe(true);
+    expect(icons).toHaveLength(PWA_ICONS.length + 1);
+  });
+
   it('only references icon files that exist, with exact casing', () => {
     for (const icon of [...PWA_ICONS, { src: APPLE_TOUCH_ICON }]) {
       expect(existsExact(icon.src), icon.src).toBe(true);

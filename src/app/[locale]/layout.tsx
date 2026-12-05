@@ -17,19 +17,24 @@ import { OfflineBanner } from '@/components/pwa/offline-banner';
 import { PwaProvider } from '@/components/pwa/pwa-provider';
 import { UpdateToast } from '@/components/pwa/update-toast';
 import { Toaster } from '@/components/ui/sonner';
+import { brand } from '@/config/brand';
 import { routing } from '@/i18n/routing';
 import { Env, IS_PRODUCTION } from '@/libs/env';
-import { APPLE_TOUCH_ICON, PWA_BRAND } from '@/libs/pwa/brand';
+import { PWA_BRAND } from '@/libs/pwa/brand';
 import { DEV_SW_RESET_SCRIPT } from '@/libs/pwa/dev-reset';
 
 import '@/styles/global.css';
 
-export const metadata: Metadata = {
-  appleWebApp: { capable: true, statusBarStyle: 'default', title: Env.NEXT_PUBLIC_APP_NAME },
-  description: 'Production-ready SaaS starter',
-  icons: { apple: APPLE_TOUCH_ICON },
-  title: Env.NEXT_PUBLIC_APP_NAME,
-};
+export function generateMetadata(): Metadata {
+  return {
+    appleWebApp: { capable: true, statusBarStyle: 'default', title: brand.name },
+    applicationName: brand.name,
+    description: 'Production-ready SaaS starter',
+    metadataBase: new URL(brand.url),
+    robots: Env.SITE_INDEXING ? { index: true, follow: true } : { index: false, follow: false },
+    title: { default: brand.name, template: `%s · ${brand.name}` },
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: [

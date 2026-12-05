@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { Suspense } from 'react';
 
@@ -14,6 +15,10 @@ import { listMyOrganizations } from '@/data/organizations';
 import { requireSession } from '@/data/session';
 
 export const instant = false;
+
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+};
 
 async function AuthenticatedAppLayout({ children }: { children: ReactNode }) {
   // cached per request; pages call it too

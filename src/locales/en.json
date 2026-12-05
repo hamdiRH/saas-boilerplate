@@ -6,6 +6,48 @@
     "showPassword": "Show password",
     "hidePassword": "Hide password"
   },
+  "meta": {
+    "home": {
+      "title": "{appName} — Build and launch your SaaS",
+      "description": "A production-ready SaaS starter with authentication, organizations, billing foundations and observability."
+    },
+    "pricing": {
+      "title": "Pricing",
+      "description": "Compare plans and find the right starting point for your team."
+    },
+    "about": {
+      "title": "About",
+      "description": "Learn about the principles behind {appName} and how it helps teams launch SaaS products."
+    },
+    "contact": {
+      "title": "Contact",
+      "description": "Get in touch with the {appName} team."
+    },
+    "terms": {
+      "title": "Terms of Service",
+      "description": "Review the terms that govern use of {appName}."
+    },
+    "privacy": {
+      "title": "Privacy Policy",
+      "description": "Learn how {appName} handles personal information."
+    },
+    "cookies": {
+      "title": "Cookie Policy",
+      "description": "Learn how {appName} uses cookies and similar technologies."
+    },
+    "signIn": {
+      "title": "Sign in",
+      "description": "Sign in to your {appName} account."
+    },
+    "signUp": {
+      "title": "Create an account",
+      "description": "Create your {appName} account and get started."
+    },
+    "forgotPassword": {
+      "title": "Reset your password",
+      "description": "Request a secure password reset for your {appName} account."
+    }
+  },
   "nav": {
     "home": "Home",
     "contact": "Contact",

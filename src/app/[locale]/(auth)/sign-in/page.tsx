@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Suspense } from 'react';
 
@@ -8,11 +9,17 @@ import { Link, getPathname } from '@/i18n/navigation';
 import { callbackErrorKey } from '@/libs/auth-callback-errors';
 import { getEnabledProviders } from '@/libs/auth-providers';
 import { Env } from '@/libs/env';
+import { siteMetadata } from '@/libs/site-metadata';
 import { sanitizeCallbackUrl } from '@/utils/safe-redirect';
 
 interface SignInPageProps {
   params: Promise<{ locale: string }>;
   searchParams: Promise<{ callbackUrl?: string; error?: string }>;
+}
+
+export async function generateMetadata({ params }: SignInPageProps): Promise<Metadata> {
+  const { locale } = await params;
+  return siteMetadata({ locale, key: 'signIn', path: '/sign-in', noindex: true });
 }
 
 async function SignInContent({ params, searchParams }: SignInPageProps) {
