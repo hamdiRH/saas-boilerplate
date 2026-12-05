@@ -148,6 +148,31 @@ jobs:
             test-results
           retention-days: 7
 
+  lighthouse:
+    name: Lighthouse
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      NEXT_PUBLIC_SENTRY_DSN: ''
+      NEXT_PUBLIC_POSTHOG_KEY: ''
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - uses: actions/cache@v4
+        with:
+          path: .next/cache
+          key: nextjs-lh-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('src/**') }}
+          restore-keys: nextjs-lh-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
+      - run: pnpm lighthouse
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse-report
+          path: .lighthouseci
+          retention-days: 7
+
   commitlint:
     name: Commit messages
     if: github.event_name == 'pull_request'
@@ -164,7 +189,7 @@ jobs:
   ci-ok:
     name: CI OK
     if: always()
-    needs: [changes, quality, test, build, e2e, commitlint]
+    needs: [changes, quality, test, build, e2e, lighthouse, commitlint]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
