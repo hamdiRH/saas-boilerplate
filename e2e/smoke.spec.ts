@@ -1,4 +1,18 @@
 import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
+
+interface StructuredData {
+  '@type': string;
+  mainEntity?: { name: string }[];
+}
+
+async function readStructuredData(page: Page): Promise<StructuredData[]> {
+  const scripts = await page
+    .locator('script[type="application/ld+json"]')
+    .evaluateAll((elements) => elements.map((element) => element.textContent ?? ''));
+
+  return scripts.map((script) => JSON.parse(script) as StructuredData);
+}
 
 test('home page renders', async ({ page }) => {
   await page.goto('/');
@@ -6,6 +20,45 @@ test('home page renders', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     'Ship your SaaS in days, not months',
   );
+});
+
+test('marketing pages render safe, localized structured data', async ({ page }) => {
+  const cspErrors: string[] = [];
+  page.on('console', (message) => {
+    if (message.type() === 'error' && /content security policy/iu.test(message.text())) {
+      cspErrors.push(message.text());
+    }
+  });
+
+  await page.goto('/');
+  const englishSchemas = await readStructuredData(page);
+  const englishFaq = englishSchemas.find((schema) => schema['@type'] === 'FAQPage');
+  expect(englishSchemas.map((schema) => schema['@type'])).toEqual([
+    'Organization',
+    'WebSite',
+    'SoftwareApplication',
+    'FAQPage',
+  ]);
+  expect(englishFaq?.mainEntity?.[0]?.name).toBe('Is Nexora really free?');
+  await expect(page.locator('summary').first()).toContainText('Is Nexora really free?');
+
+  await page.goto('/fr');
+  const frenchSchemas = await readStructuredData(page);
+  const frenchFaq = frenchSchemas.find((schema) => schema['@type'] === 'FAQPage');
+  expect(frenchFaq?.mainEntity?.[0]?.name).toBe('Nexora est-il vraiment gratuit ?');
+  await expect(page.locator('summary').first()).toContainText('Nexora est-il vraiment gratuit ?');
+
+  expect(cspErrors).toEqual([]);
+});
+
+test('pricing and about pages render breadcrumb structured data', async ({ page }) => {
+  await page.goto('/pricing');
+  const pricingSchemas = await readStructuredData(page);
+  expect(pricingSchemas.map((schema) => schema['@type'])).toContain('BreadcrumbList');
+
+  await page.goto('/about');
+  const aboutSchemas = await readStructuredData(page);
+  expect(aboutSchemas.map((schema) => schema['@type'])).toContain('BreadcrumbList');
 });
 
 test('language switcher moves to French and keeps the page', async ({ page }) => {

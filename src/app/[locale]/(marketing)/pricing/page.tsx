@@ -5,9 +5,13 @@ import { setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { use } from 'react';
 
+import { JsonLd } from '@/components/seo/json-ld';
 import { buttonVariants } from '@/components/ui/button';
+import { brand } from '@/config/brand';
 import { Link } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
+import { breadcrumbJsonLd } from '@/libs/json-ld';
+import { pageUrl } from '@/libs/seo';
 import { siteMetadata } from '@/libs/site-metadata';
 
 export async function generateMetadata({
@@ -32,9 +36,16 @@ export default function PricingPage({ params }: { params: Promise<{ locale: stri
   }
   setRequestLocale(locale);
   const t = useTranslations('pricing');
+  const nav = useTranslations('nav');
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-20">
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: nav('home'), url: pageUrl(brand.url, locale, '/') },
+          { name: nav('pricing'), url: pageUrl(brand.url, locale, '/pricing') },
+        ])}
+      />
       <header className="mx-auto max-w-2xl text-center">
         <h1 className="text-4xl font-semibold tracking-tight">{t('title')}</h1>
         <p className="text-muted-foreground mt-3">{t('subtitle')}</p>

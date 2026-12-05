@@ -1,25 +1,47 @@
 import type { Metadata } from 'next';
 import { hasLocale } from 'next-intl';
-import { setRequestLocale } from 'next-intl/server';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
-import { use } from 'react';
 
 import { CtaSection } from '@/components/marketing/cta-section';
-import { FaqSection } from '@/components/marketing/faq-section';
+import { FAQ_KEYS, FaqSection } from '@/components/marketing/faq-section';
 import { FeatureGrid } from '@/components/marketing/feature-grid';
 import { HeroSection } from '@/components/marketing/hero-section';
+import { JsonLd } from '@/components/seo/json-ld';
+import { brand } from '@/config/brand';
 import { routing } from '@/i18n/routing';
+import { faqPageJsonLd, softwareApplicationJsonLd } from '@/libs/json-ld';
 import { siteMetadata } from '@/libs/site-metadata';
 
-export default function HomePage({ params }: { params: Promise<{ locale: string }> }) {
-  const { locale } = use(params);
+export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) {
     notFound();
   }
   setRequestLocale(locale);
 
+  const [faq, meta] = await Promise.all([
+    getTranslations({ locale, namespace: 'marketing.faq' }),
+    getTranslations({ locale, namespace: 'meta' }),
+  ]);
+
   return (
     <>
+      <JsonLd
+        data={softwareApplicationJsonLd({
+          name: brand.name,
+          description: meta('home.description', { appName: brand.name }),
+          url: brand.url,
+        })}
+      />
+      <JsonLd
+        data={faqPageJsonLd(
+          FAQ_KEYS.map((key) => ({
+            question: faq(`items.${key}.q`, { appName: brand.name }),
+            answer: faq(`items.${key}.a`),
+          })),
+        )}
+      />
       <HeroSection />
       <FeatureGrid />
       <FaqSection />

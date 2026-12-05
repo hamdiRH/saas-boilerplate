@@ -2,7 +2,7 @@ import { useTranslations } from 'next-intl';
 
 import { brand } from '@/config/brand';
 
-const FAQ_KEYS = ['q1', 'q2', 'q3', 'q4', 'q5'] as const;
+export const FAQ_KEYS = ['q1', 'q2', 'q3', 'q4', 'q5'] as const;
 
 export function FaqSection() {
   const t = useTranslations('marketing.faq');

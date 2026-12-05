@@ -4,8 +4,11 @@ import { setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { use } from 'react';
 
+import { JsonLd } from '@/components/seo/json-ld';
 import { brand } from '@/config/brand';
 import { routing } from '@/i18n/routing';
+import { breadcrumbJsonLd } from '@/libs/json-ld';
+import { pageUrl } from '@/libs/seo';
 import { siteMetadata } from '@/libs/site-metadata';
 
 export async function generateMetadata({
@@ -24,9 +27,16 @@ export default function AboutPage({ params }: { params: Promise<{ locale: string
   }
   setRequestLocale(locale);
   const t = useTranslations('about');
+  const nav = useTranslations('nav');
 
   return (
     <article className="mx-auto max-w-3xl space-y-8 px-4 py-20">
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: nav('home'), url: pageUrl(brand.url, locale, '/') },
+          { name: nav('about'), url: pageUrl(brand.url, locale, '/about') },
+        ])}
+      />
       <header>
         <h1 className="text-4xl font-semibold tracking-tight">
           {t('title', { appName: brand.name })}
