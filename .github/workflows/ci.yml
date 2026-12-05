@@ -19,6 +19,8 @@ env:
   NEXT_PUBLIC_APP_NAME: Nexora
   BETTER_AUTH_SECRET: ci-only-secret-ci-only-secret-0123456789
   ALLOW_LOCAL_SERVICES: 'true'
+  CSP_MODE: enforce
+  NEXT_PUBLIC_SENTRY_DSN: https://public@o0.ingest.sentry.io/0
 
 jobs:
   changes:

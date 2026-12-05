@@ -77,6 +77,7 @@ export const Env = createEnv({
     BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET,
     BETTER_STACK_SOURCE_TOKEN: process.env.BETTER_STACK_SOURCE_TOKEN,
     BETTER_STACK_INGESTING_HOST: process.env.BETTER_STACK_INGESTING_HOST,
+    CSP_MODE: process.env.CSP_MODE,
     DATABASE_URL: process.env.DATABASE_URL,
     DATABASE_URL_UNPOOLED: process.env.DATABASE_URL_UNPOOLED,
     DB_DATA_DIR: process.env.DB_DATA_DIR,
@@ -120,6 +121,7 @@ export const Env = createEnv({
   },
   server: {
     APP_VERSION: z.string().min(1).optional(),
+    CSP_MODE: z.enum(['off', 'report-only', 'enforce']).default('report-only'),
     ARCJET_KEY: z.string().min(1).optional(),
     ARCJET_MODE: z.enum(['DRY_RUN', 'LIVE']).optional(),
     // CI/e2e only: lets a production build use the embedded database and the console email transport.

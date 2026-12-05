@@ -120,6 +120,18 @@ describe('proxy request IDs', () => {
     expect(intlMiddleware).not.toHaveBeenCalled();
   });
 
+  it('adds a CSP to strict dynamic pages and forwards it to next-intl', async () => {
+    const request = new NextRequest('https://app.test/sign-in');
+
+    const response = await proxy(request);
+    const [forwardedRequest] = intlMiddleware.mock.calls[0] ?? [];
+
+    expect(forwardedRequest.headers.get('content-security-policy')).toContain(`'unsafe-inline'`);
+    expect(response.headers.get('content-security-policy-report-only')).toContain(
+      `'unsafe-inline'`,
+    );
+  });
+
   it('matches page routes and the auth API only', () => {
     expect(config.matcher).toEqual(['/((?!api|trpc|_next|_vercel|.*\\..*).*)', '/api/auth/:path*']);
   });

@@ -84,6 +84,19 @@ describe('Env', () => {
     expect(Env.APP_VERSION).toBe('v1.2.3');
   });
 
+  it('defaults CSP to report-only and accepts enforce', async () => {
+    vi.stubEnv('NEXT_PUBLIC_APP_URL', 'https://example.com');
+    vi.stubEnv('NEXT_PUBLIC_APP_NAME', 'My App');
+
+    const { Env: defaultEnv } = await import('./env');
+    expect(defaultEnv.CSP_MODE).toBe('report-only');
+
+    vi.resetModules();
+    vi.stubEnv('CSP_MODE', 'enforce');
+    const { Env: enforcedEnv } = await import('./env');
+    expect(enforcedEnv.CSP_MODE).toBe('enforce');
+  });
+
   it('throws when NEXT_PUBLIC_APP_URL is not a URL', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     vi.stubEnv('NEXT_PUBLIC_APP_URL', 'not-a-url');

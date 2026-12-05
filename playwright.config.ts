@@ -13,6 +13,8 @@ const appEnv = {
   DATABASE_URL_UNPOOLED: `postgres://postgres:postgres@127.0.0.1:${E2E_DB_PORT}/postgres`,
   DB_SERVER_PORT: String(E2E_DB_PORT),
   EMAIL_TRANSPORT: 'console',
+  CSP_MODE: 'enforce',
+  NEXT_PUBLIC_SENTRY_DSN: 'https://public@o0.ingest.sentry.io/0',
   // Git Bash sets HOSTNAME to the PC name; Next standalone would bind to that, not localhost.
   HOSTNAME: '0.0.0.0',
   NEXT_PUBLIC_APP_NAME: 'Nexora',
