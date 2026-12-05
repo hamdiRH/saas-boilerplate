@@ -1,4 +1,3 @@
-import { getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { Suspense } from 'react';
 
@@ -10,6 +9,7 @@ import { UserMenu } from '@/components/layout/user-menu';
 import { AppNav } from '@/components/org/app-nav';
 import { OrgSwitcher } from '@/components/org/org-switcher';
 import { Skeleton } from '@/components/ui/skeleton';
+import { brand } from '@/config/brand';
 import { listMyOrganizations } from '@/data/organizations';
 import { requireSession } from '@/data/session';
 
@@ -19,7 +19,7 @@ async function AuthenticatedAppLayout({ children }: { children: ReactNode }) {
   // cached per request; pages call it too
   const session = await requireSession();
   const { user } = session;
-  const [organizations, t] = await Promise.all([listMyOrganizations(), getTranslations()]);
+  const organizations = await listMyOrganizations();
 
   return (
     <>
@@ -27,7 +27,7 @@ async function AuthenticatedAppLayout({ children }: { children: ReactNode }) {
       <ImpersonationBanner />
       <div className="flex min-h-screen">
         <aside className="hidden w-60 shrink-0 border-e p-4 md:block">
-          <p className="mb-6 font-semibold">{t('common.appName')}</p>
+          <p className="mb-6 font-semibold">{brand.name}</p>
           <AppNav />
         </aside>
 

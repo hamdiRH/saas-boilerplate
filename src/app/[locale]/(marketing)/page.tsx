@@ -1,15 +1,27 @@
-import { useTranslations } from 'next-intl';
+import { hasLocale } from 'next-intl';
+import { setRequestLocale } from 'next-intl/server';
+import { notFound } from 'next/navigation';
+import { use } from 'react';
 
-import { Button } from '@/components/ui/button';
+import { CtaSection } from '@/components/marketing/cta-section';
+import { FaqSection } from '@/components/marketing/faq-section';
+import { FeatureGrid } from '@/components/marketing/feature-grid';
+import { HeroSection } from '@/components/marketing/hero-section';
+import { routing } from '@/i18n/routing';
 
-export default function HomePage() {
-  const t = useTranslations('marketing');
+export default function HomePage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = use(params);
+  if (!hasLocale(routing.locales, locale)) {
+    notFound();
+  }
+  setRequestLocale(locale);
 
   return (
-    <section className="mx-auto flex max-w-2xl flex-col items-center gap-6 px-4 py-24 text-center">
-      <h1 className="text-4xl font-semibold tracking-tight">{t('title')}</h1>
-      <p className="text-muted-foreground">{t('subtitle')}</p>
-      <Button>{t('cta')}</Button>
-    </section>
+    <>
+      <HeroSection />
+      <FeatureGrid />
+      <FaqSection />
+      <CtaSection />
+    </>
   );
 }

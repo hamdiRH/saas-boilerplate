@@ -5,6 +5,7 @@ import { LocaleSwitcher } from '@/components/layout/locale-switcher';
 import { MobileNav } from '@/components/layout/mobile-nav';
 import type { NavLink } from '@/components/layout/mobile-nav';
 import { buttonVariants } from '@/components/ui/button';
+import { brand } from '@/config/brand';
 import { Link } from '@/i18n/navigation';
 
 import { ThemeToggle } from './theme-toggle';
@@ -13,13 +14,15 @@ const SiteHeader = () => {
   const t = useTranslations();
   const links: readonly NavLink[] = [
     { href: '/', label: t('nav.home') },
+    { href: '/pricing', label: t('nav.pricing') },
+    { href: '/about', label: t('nav.about') },
     { href: '/contact', label: t('nav.contact') },
   ];
   return (
     <header className="border-b">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
         <Link href="/" className="font-semibold">
-          {t('common.appName')}
+          {brand.name}
         </Link>
 
         <nav className="hidden items-center gap-6 text-sm md:flex">
