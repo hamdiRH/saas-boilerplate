@@ -4,7 +4,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { FormProvider, useForm, useWatch } from 'react-hook-form';
-import { toast } from 'sonner';
 
 import { FormError } from '@/components/forms/form-error';
 import { SubmitButton } from '@/components/forms/submit-button';
@@ -14,6 +13,7 @@ import { useRouter } from '@/i18n/navigation';
 import { trackEvent } from '@/libs/analytics/client';
 import { authClient } from '@/libs/auth-client';
 import { authErrorKey } from '@/libs/auth-error-keys';
+import { notify } from '@/libs/notify';
 import { checkSlug, slugify } from '@/libs/slug';
 import { createOrgSchema } from '@/validations/org';
 import type { CreateOrgInput } from '@/validations/org';
@@ -89,9 +89,9 @@ export function CreateOrganizationForm() {
       organizationId: data.id,
     });
     if (activeError) {
-      toast.error(t('activeFailed'));
+      notify.error(t('activeFailed'));
     } else {
-      toast.success(t('created'));
+      notify.success(t('created'));
     }
     trackEvent('org_created', { via: 'form' });
     router.push(`/dashboard/${data.slug}`);

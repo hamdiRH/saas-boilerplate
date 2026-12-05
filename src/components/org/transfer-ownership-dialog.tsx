@@ -2,7 +2,6 @@
 
 import { useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
-import { toast } from 'sonner';
 
 import { transferOwnership } from '@/actions/organization';
 import { ReauthNotice } from '@/components/account/reauth-notice';
@@ -26,6 +25,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { useRouter } from '@/i18n/navigation';
+import { notify } from '@/libs/notify';
 
 interface Candidate {
   memberId: string;
@@ -68,7 +68,7 @@ export function TransferOwnershipDialog({
     setBusy(false);
 
     if (result.ok) {
-      toast.success(t('transferred'));
+      notify.success(t('transferred'));
       handleOpenChange(false);
       router.refresh();
     } else if (result.error.code === 'REAUTH_REQUIRED') {

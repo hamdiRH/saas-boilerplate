@@ -4,7 +4,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
-import { toast } from 'sonner';
 
 import { FormError } from '@/components/forms/form-error';
 import { SubmitButton } from '@/components/forms/submit-button';
@@ -12,6 +11,7 @@ import { TextField } from '@/components/forms/text-field';
 import { getPathname } from '@/i18n/navigation';
 import { authClient } from '@/libs/auth-client';
 import { authErrorKey } from '@/libs/auth-error-keys';
+import { notify } from '@/libs/notify';
 import { changeEmailSchema } from '@/validations/account';
 import type { ChangeEmailInput } from '@/validations/account';
 
@@ -38,7 +38,7 @@ export function ChangeEmailForm() {
       setFormError(authErrorKey(error));
       return;
     }
-    toast.success(t('sent'));
+    notify.success(t('sent'));
     form.reset();
   }
 

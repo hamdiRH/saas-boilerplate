@@ -1,7 +1,9 @@
+import { FolderPlus, SearchX } from 'lucide-react';
 import type { Route } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 
+import { EmptyState } from '@/components/layout/empty-state';
 import { PageHeader } from '@/components/layout/page-header';
 import { CreateProjectDialog } from '@/components/org/create-project-dialog';
 import { Can } from '@/components/org/org-provider';
@@ -37,13 +39,34 @@ export default async function ProjectsPage({
     pageSize: PAGE_SIZE,
   });
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const t = await getTranslations('org.projects');
+  const [t, tEmpty] = await Promise.all([
+    getTranslations('org.projects'),
+    getTranslations('empty'),
+  ]);
 
   const pageHref = (target: number) =>
     `/dashboard/${orgSlug}/projects?${new URLSearchParams({
       ...(q ? { q } : {}),
       page: String(target),
     })}` as Route;
+  const emptyState = q ? (
+    <EmptyState
+      icon={SearchX}
+      title={tEmpty('search.title')}
+      description={tEmpty('search.description', { query: q })}
+    />
+  ) : (
+    <EmptyState
+      icon={FolderPlus}
+      title={tEmpty('projects.title')}
+      description={tEmpty('projects.description')}
+      action={
+        <Can request={{ project: ['create'] }}>
+          <CreateProjectDialog orgSlug={orgSlug} triggerLabel={tEmpty('projects.action')} />
+        </Can>
+      }
+    />
+  );
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
@@ -72,7 +95,7 @@ export default async function ProjectsPage({
       </search>
 
       {items.length === 0 ? (
-        <p className="text-muted-foreground text-sm">{t('empty')}</p>
+        emptyState
       ) : (
         <ul className="divide-y rounded-md border">
           {items.map((item) => (

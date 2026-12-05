@@ -2,11 +2,11 @@
 
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
+import { notify } from '@/libs/notify';
 import { downloadTextFile } from '@/utils/download';
 
 export function BackupCodes({ codes, onDone }: { codes: string[]; onDone: () => void }) {
@@ -15,7 +15,7 @@ export function BackupCodes({ codes, onDone }: { codes: string[]; onDone: () => 
 
   async function copy() {
     await navigator.clipboard.writeText(codes.join('\n'));
-    toast.success(t('copied'));
+    notify.success(t('copied'));
   }
 
   return (

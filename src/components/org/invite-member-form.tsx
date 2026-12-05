@@ -4,7 +4,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Controller, FormProvider, useForm } from 'react-hook-form';
-import { toast } from 'sonner';
 
 import { FormError } from '@/components/forms/form-error';
 import { SubmitButton } from '@/components/forms/submit-button';
@@ -21,6 +20,7 @@ import { useRouter } from '@/i18n/navigation';
 import { trackEvent } from '@/libs/analytics/client';
 import { authClient } from '@/libs/auth-client';
 import { authErrorKey } from '@/libs/auth-error-keys';
+import { notify } from '@/libs/notify';
 import { inviteSchema } from '@/validations/invitation';
 import type { InviteInput } from '@/validations/invitation';
 
@@ -59,7 +59,7 @@ export function InviteMemberForm({
       return;
     }
     trackEvent('member_invited', { role: values.role });
-    toast.success(t('sent', { email: values.email }));
+    notify.success(t('sent', { email: values.email }));
     form.reset();
     router.refresh();
   }

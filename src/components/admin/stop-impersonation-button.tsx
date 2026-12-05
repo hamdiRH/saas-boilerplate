@@ -2,12 +2,12 @@
 
 import { useTranslations } from 'next-intl';
 import { useTransition } from 'react';
-import { toast } from 'sonner';
 
 import { stopImpersonation } from '@/actions/admin';
 import { Button } from '@/components/ui/button';
 import { useRouter } from '@/i18n/navigation';
 import { resetAnalytics } from '@/libs/analytics/client';
+import { notify } from '@/libs/notify';
 
 export function StopImpersonationButton() {
   const t = useTranslations('admin.banner');
@@ -25,7 +25,7 @@ export function StopImpersonationButton() {
           const result = await stopImpersonation();
           if (!result.ok) {
             const key = result.error.messageKey;
-            toast.error(tAll.has(key as never) ? tAll(key as never) : t('stopFailed'));
+            notify.error(tAll.has(key as never) ? tAll(key as never) : t('stopFailed'));
             return;
           }
           resetAnalytics();

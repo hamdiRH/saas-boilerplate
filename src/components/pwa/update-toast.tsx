@@ -2,9 +2,9 @@
 
 import { useTranslations } from 'next-intl';
 import { useEffect } from 'react';
-import { toast } from 'sonner';
 
 import { usePwa } from '@/hooks/use-pwa';
+import { notify } from '@/libs/notify';
 
 const TOAST_ID = 'pwa-update';
 
@@ -17,13 +17,13 @@ export function UpdateToast() {
     if (!updateAvailable) {
       return;
     }
-    toast(t('message'), {
+    notify.info(t('message'), {
       action: { label: t('action'), onClick: applyUpdate },
       duration: Infinity,
       id: TOAST_ID,
     });
     return () => {
-      toast.dismiss(TOAST_ID);
+      notify.dismiss(TOAST_ID);
     };
   }, [applyUpdate, t, updateAvailable]);
 

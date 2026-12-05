@@ -4,13 +4,13 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
-import { toast } from 'sonner';
 
 import { submitContact } from '@/actions/contact';
 import { FormError } from '@/components/forms/form-error';
 import { SubmitButton } from '@/components/forms/submit-button';
 import { TextField } from '@/components/forms/text-field';
 import { TextareaField } from '@/components/forms/textarea-field';
+import { notify } from '@/libs/notify';
 import { contactSchema } from '@/validations/contact';
 import type { ContactInput } from '@/validations/contact';
 
@@ -30,7 +30,7 @@ export function ContactForm() {
     const result = await submitContact(values);
 
     if (result.ok) {
-      toast.success(t('success'));
+      notify.success(t('success'));
       form.reset();
       return;
     }

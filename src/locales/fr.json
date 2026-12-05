@@ -4,7 +4,31 @@
     "openMenu": "Ouvrir le menu",
     "menu": "Menu",
     "showPassword": "Afficher le mot de passe",
-    "hidePassword": "Masquer le mot de passe"
+    "hidePassword": "Masquer le mot de passe",
+    "loading": "Chargement…"
+  },
+  "empty": {
+    "projects": {
+      "title": "Aucun projet pour l'instant",
+      "description": "Les projets regroupent le travail de votre organisation. Créez le premier pour commencer.",
+      "action": "Créer un projet"
+    },
+    "search": {
+      "title": "Aucun résultat",
+      "description": "Rien ne correspond à « {query} ». Essayez une autre recherche."
+    },
+    "invitations": {
+      "title": "Aucune invitation en attente",
+      "description": "Invitez des collègues depuis le formulaire ci-dessus."
+    },
+    "passkeys": {
+      "title": "Aucune clé d'accès pour l'instant",
+      "description": "Les clés d'accès permettent de se connecter avec une empreinte, un visage ou le code de l'appareil."
+    },
+    "users": {
+      "title": "Aucun utilisateur trouvé",
+      "description": "Essayez un autre terme de recherche."
+    }
   },
   "meta": {
     "home": {

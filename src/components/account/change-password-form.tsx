@@ -4,7 +4,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Controller, FormProvider, useForm } from 'react-hook-form';
-import { toast } from 'sonner';
 
 import { changePassword } from '@/actions/account';
 import { PasswordStrength } from '@/components/auth/password-strength';
@@ -13,6 +12,7 @@ import { PasswordField } from '@/components/forms/password-field';
 import { SubmitButton } from '@/components/forms/submit-button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Field, FieldLabel } from '@/components/ui/field';
+import { notify } from '@/libs/notify';
 import { applyActionError } from '@/utils/form-errors';
 import { changePasswordSchema } from '@/validations/account';
 import type { ChangePasswordInput } from '@/validations/account';
@@ -36,7 +36,7 @@ export function ChangePasswordForm() {
     const result = await changePassword(values);
 
     if (result.ok) {
-      toast.success(t('changed'));
+      notify.success(t('changed'));
       form.reset();
       return;
     }

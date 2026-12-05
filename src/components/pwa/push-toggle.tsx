@@ -2,12 +2,12 @@
 
 import { useTranslations } from 'next-intl';
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { toast } from 'sonner';
 
 import { sendTestPush, subscribePush, unsubscribePush } from '@/actions/push';
 import { Button } from '@/components/ui/button';
 import { usePwa } from '@/hooks/use-pwa';
 import { Env } from '@/libs/env';
+import { notify } from '@/libs/notify';
 import { urlBase64ToUint8Array } from '@/libs/pwa/vapid';
 
 type Environment = 'checking' | 'denied' | 'iosInstallFirst' | 'ok' | 'unsupported';
@@ -66,7 +66,7 @@ export function PushToggle() {
   async function enable() {
     const publicKey = Env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
     if (!publicKey) {
-      toast.error(t('unavailable'));
+      notify.error(t('unavailable'));
       return;
     }
     setBusy(true);
@@ -84,11 +84,11 @@ export function PushToggle() {
           setSubscribed(true);
         } else {
           await subscription.unsubscribe();
-          toast.error(t('error'));
+          notify.error(t('error'));
         }
       }
     } catch {
-      toast.error(t('error'));
+      notify.error(t('error'));
     }
     setBusy(false);
   }
@@ -104,7 +104,7 @@ export function PushToggle() {
       }
       setSubscribed(false);
     } catch {
-      toast.error(t('error'));
+      notify.error(t('error'));
     }
     setBusy(false);
   }
@@ -114,12 +114,12 @@ export function PushToggle() {
     try {
       const result = await sendTestPush({});
       if (result.ok) {
-        toast.success(t('testSent'));
+        notify.success(t('testSent'));
       } else {
-        toast.error(t('error'));
+        notify.error(t('error'));
       }
     } catch {
-      toast.error(t('error'));
+      notify.error(t('error'));
     }
     setBusy(false);
   }

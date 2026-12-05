@@ -13,13 +13,19 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 
-export function CreateProjectDialog({ orgSlug }: { orgSlug: string }) {
+export function CreateProjectDialog({
+  orgSlug,
+  triggerLabel,
+}: {
+  orgSlug: string;
+  triggerLabel?: string;
+}) {
   const t = useTranslations('org.projects');
   const [open, setOpen] = useState(false);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button>{t('new')}</Button>} />
+      <DialogTrigger render={<Button>{triggerLabel ?? t('new')}</Button>} />
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{t('new')}</DialogTitle>

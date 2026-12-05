@@ -45,5 +45,5 @@ test('an organization owner can create, edit, search, and delete a project', asy
   await expect(dialog.getByText('Delete this project? This cannot be undone.')).toBeVisible();
   await dialog.getByRole('button', { name: 'Delete', exact: true }).click();
   await expect(page).toHaveURL(`/dashboard/${orgSlug}/projects`);
-  await expect(page.getByText('No projects yet.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'No projects yet' })).toBeVisible();
 });

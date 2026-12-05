@@ -2,7 +2,6 @@
 
 import { useFormatter, useTranslations } from 'next-intl';
 import { useTransition } from 'react';
-import { toast } from 'sonner';
 
 import { leaveOrganization, removeMember, updateMemberRole } from '@/actions/organization';
 import { Badge } from '@/components/ui/badge';
@@ -15,6 +14,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { useRouter } from '@/i18n/navigation';
+import { notify } from '@/libs/notify';
 import { assignableRoles, canManageTarget, hasRole } from '@/libs/org-members';
 import { hasPermission } from '@/libs/permissions';
 import type { ActionResult } from '@/utils/action';
@@ -66,10 +66,10 @@ export function MembersTable({
       const result = await task();
       if (!result.ok) {
         const key = result.error.messageKey;
-        toast.error(tAll.has(key as never) ? tAll(key as never) : tAll('errors.internal'));
+        notify.error(tAll.has(key as never) ? tAll(key as never) : tAll('errors.internal'));
         return;
       }
-      toast.success(success);
+      notify.success(success);
       afterSuccess?.();
       router.refresh();
     });

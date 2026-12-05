@@ -3,7 +3,6 @@
 import { useTranslations } from 'next-intl';
 import type { FormEvent } from 'react';
 import { useState } from 'react';
-import { toast } from 'sonner';
 
 import { deleteOrganization } from '@/actions/organization';
 import { ReauthNotice } from '@/components/account/reauth-notice';
@@ -22,6 +21,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useRouter } from '@/i18n/navigation';
+import { notify } from '@/libs/notify';
 
 export function DeleteOrganizationForm({ orgSlug, orgName }: { orgSlug: string; orgName: string }) {
   const t = useTranslations('org.settings.danger');
@@ -52,7 +52,7 @@ export function DeleteOrganizationForm({ orgSlug, orgName }: { orgSlug: string; 
     setBusy(false);
 
     if (result.ok) {
-      toast.success(t('deleted'));
+      notify.success(t('deleted'));
       router.replace('/dashboard');
       router.refresh();
     } else if (result.error.code === 'REAUTH_REQUIRED') {

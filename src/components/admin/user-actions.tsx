@@ -2,7 +2,6 @@
 
 import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
-import { toast } from 'sonner';
 
 import { banUser, revokeUserSessions, setUserRole, unbanUser } from '@/actions/admin';
 import { ImpersonateButton } from '@/components/admin/impersonate-button';
@@ -17,6 +16,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { useRouter } from '@/i18n/navigation';
+import { notify } from '@/libs/notify';
 import type { ActionResult } from '@/utils/action';
 
 interface Props {
@@ -42,10 +42,10 @@ export function UserActions({ userId, banned, role, isSelf, isAdmin }: Props) {
       const result = await task();
       if (!result.ok) {
         const key = result.error.messageKey;
-        toast.error(tAll.has(key as never) ? tAll(key as never) : tAll('errors.internal'));
+        notify.error(tAll.has(key as never) ? tAll(key as never) : tAll('errors.internal'));
         return;
       }
-      toast.success(success);
+      notify.success(success);
       router.refresh();
     });
   }

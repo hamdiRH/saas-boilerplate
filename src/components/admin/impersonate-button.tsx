@@ -2,11 +2,11 @@
 
 import { useTranslations } from 'next-intl';
 import { useTransition } from 'react';
-import { toast } from 'sonner';
 
 import { startImpersonation } from '@/actions/admin';
 import { Button } from '@/components/ui/button';
 import { useRouter } from '@/i18n/navigation';
+import { notify } from '@/libs/notify';
 
 export function ImpersonateButton({ userId }: { userId: string }) {
   const t = useTranslations('admin.user');
@@ -23,7 +23,7 @@ export function ImpersonateButton({ userId }: { userId: string }) {
           const result = await startImpersonation({ userId });
           if (!result.ok) {
             const key = result.error.messageKey;
-            toast.error(tAll.has(key as never) ? tAll(key as never) : tAll('errors.internal'));
+            notify.error(tAll.has(key as never) ? tAll(key as never) : tAll('errors.internal'));
             return;
           }
           router.push('/dashboard');

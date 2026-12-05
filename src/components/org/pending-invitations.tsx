@@ -1,14 +1,16 @@
 'use client';
 
+import { MailCheck } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useTransition } from 'react';
-import { toast } from 'sonner';
 
+import { EmptyState } from '@/components/layout/empty-state';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useRouter } from '@/i18n/navigation';
 import { authClient } from '@/libs/auth-client';
 import { authErrorKey } from '@/libs/auth-error-keys';
+import { notify } from '@/libs/notify';
 
 interface InvitationItem {
   id: string;
@@ -33,6 +35,7 @@ type InvitationAction = () => Promise<{ error: ActionError | null }>;
 
 export function PendingInvitations({ invitations, organizationId, canManage }: Props) {
   const t = useTranslations('org.invitations');
+  const tEmpty = useTranslations('empty.invitations');
   const tRoles = useTranslations('org.roles');
   const tAll = useTranslations();
   const format = useFormatter();
@@ -45,19 +48,21 @@ export function PendingInvitations({ invitations, organizationId, canManage }: P
         const { error } = await task();
         if (error) {
           const key = authErrorKey(error);
-          toast.error(tAll.has(key as never) ? tAll(key as never) : tAll('errors.internal'));
+          notify.error(tAll.has(key as never) ? tAll(key as never) : tAll('errors.internal'));
           return;
         }
-        toast.success(success);
+        notify.success(success);
         router.refresh();
       } catch {
-        toast.error(tAll('errors.internal'));
+        notify.error(tAll('errors.internal'));
       }
     });
   }
 
   if (invitations.length === 0) {
-    return <p className="text-muted-foreground text-sm">{t('none')}</p>;
+    return (
+      <EmptyState icon={MailCheck} title={tEmpty('title')} description={tEmpty('description')} />
+    );
   }
 
   return (

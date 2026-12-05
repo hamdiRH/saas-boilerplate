@@ -4,7 +4,31 @@
     "openMenu": "Open menu",
     "menu": "Menu",
     "showPassword": "Show password",
-    "hidePassword": "Hide password"
+    "hidePassword": "Hide password",
+    "loading": "Loading…"
+  },
+  "empty": {
+    "projects": {
+      "title": "No projects yet",
+      "description": "Projects group the work of your organization. Create the first one to get started.",
+      "action": "Create a project"
+    },
+    "search": {
+      "title": "No results",
+      "description": "Nothing matches “{query}”. Try a different search."
+    },
+    "invitations": {
+      "title": "No pending invitations",
+      "description": "Invite teammates from the form above."
+    },
+    "passkeys": {
+      "title": "No passkeys yet",
+      "description": "Passkeys let you sign in with your fingerprint, face or device PIN."
+    },
+    "users": {
+      "title": "No users found",
+      "description": "Try another search term."
+    }
   },
   "meta": {
     "home": {
