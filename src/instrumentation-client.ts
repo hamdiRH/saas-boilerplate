@@ -11,6 +11,8 @@ if (dsn) {
     dsn,
     environment: IS_PRODUCTION ? 'production' : 'development',
     tracesSampleRate: IS_PRODUCTION ? 0.1 : 1,
+    replaysSessionSampleRate: 0,
+    replaysOnErrorSampleRate: 1,
     beforeSend: (event) => scrubEvent(event),
     beforeSendTransaction: (event) => scrubEvent(event),
     ...(isSpotlightEnabled() ? { integrations: [spotlightBrowserIntegration()] } : {}),

@@ -7,6 +7,9 @@ import { notFound } from 'next/navigation';
 import Script from 'next/script';
 import type { ReactNode } from 'react';
 
+import { ConsentBanner } from '@/components/consent/consent-banner';
+import { ConsentProvider } from '@/components/consent/consent-provider';
+import { SentryReplayConsent } from '@/components/consent/sentry-replay-consent';
 import { ThemeProvider } from '@/components/providers/theme-provider';
 import { InstallPrompt } from '@/components/pwa/install-prompt';
 import { OfflineBanner } from '@/components/pwa/offline-banner';
@@ -58,20 +61,24 @@ export default async function RootLayout({
           </Script>
         )}
         <NextIntlClientProvider>
-          <ThemeProvider
-            attribute="class"
-            defaultTheme="system"
-            enableSystem
-            disableTransitionOnChange
-          >
-            <PwaProvider>
-              <OfflineBanner />
-              {children}
-              <InstallPrompt />
-              <UpdateToast />
-            </PwaProvider>
-            <Toaster richColors />
-          </ThemeProvider>
+          <ConsentProvider>
+            <ThemeProvider
+              attribute="class"
+              defaultTheme="system"
+              enableSystem
+              disableTransitionOnChange
+            >
+              <PwaProvider>
+                <OfflineBanner />
+                {children}
+                <InstallPrompt />
+                <UpdateToast />
+              </PwaProvider>
+              <Toaster richColors />
+              <ConsentBanner />
+              <SentryReplayConsent />
+            </ThemeProvider>
+          </ConsentProvider>
         </NextIntlClientProvider>
       </body>
     </html>

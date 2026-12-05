@@ -4,6 +4,7 @@ import { test as base } from '@playwright/test';
 import type { Browser, Page } from '@playwright/test';
 
 import type { Persona, World } from './global-setup';
+import { consentCookie } from './helpers/consent';
 import { randomIp } from './helpers/users';
 
 interface PersonaPages {
@@ -21,6 +22,7 @@ async function openAs(browser: Browser, baseURL: string | undefined, persona: Pe
     storageState: persona.state,
     extraHTTPHeaders: { 'x-forwarded-for': randomIp() },
   });
+  await context.addCookies([consentCookie(baseURL ?? 'http://localhost:3000')]);
   return { page: await context.newPage(), close: () => context.close() };
 }
 
@@ -53,8 +55,9 @@ export const test = base.extend<PersonaPages>({
     await opened.close();
   },
   _clientIp: [
-    async ({ context }, provide) => {
+    async ({ context, baseURL }, provide) => {
       await context.setExtraHTTPHeaders({ 'x-forwarded-for': randomIp() });
+      await context.addCookies([consentCookie(baseURL ?? 'http://localhost:3000')]);
       await provide(undefined);
     },
     { auto: true },

@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 
+import { useConsent } from '@/components/consent/consent-provider';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import {
   DropdownMenu,
@@ -32,6 +33,8 @@ function initials(name: string) {
 
 export function UserMenu({ isAdmin = false, user }: Props) {
   const t = useTranslations('auth.userMenu');
+  const footerT = useTranslations('footer');
+  const { openSettings } = useConsent();
   const router = useRouter();
 
   async function signOut() {
@@ -61,6 +64,7 @@ export function UserMenu({ isAdmin = false, user }: Props) {
         {isAdmin ? (
           <DropdownMenuItem render={<Link href="/admin/users" />}>{t('admin')}</DropdownMenuItem>
         ) : null}
+        <DropdownMenuItem onSelect={openSettings}>{footerT('cookieSettings')}</DropdownMenuItem>
         <DropdownMenuItem onClick={signOut}>{t('signOut')}</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
