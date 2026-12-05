@@ -50,9 +50,14 @@ describe('buildMetadata', () => {
       url: 'https://app.test/fr/pricing',
       siteName: 'Acme',
       locale: 'fr_FR',
+      images: ['https://app.test/fr/opengraph-image'],
       alternateLocale: ['en_US'],
     });
-    expect(meta.twitter).toMatchObject({ card: 'summary_large_image', title: 'Tarifs' });
+    expect(meta.twitter).toMatchObject({
+      card: 'summary_large_image',
+      title: 'Tarifs',
+      images: ['https://app.test/fr/twitter-image'],
+    });
   });
 
   it('can use an absolute title for the home page', () => {

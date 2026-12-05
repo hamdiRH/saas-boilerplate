@@ -43,6 +43,8 @@ export function buildMetadata({
   indexable,
 }: MetadataInput): Metadata {
   const url = pageUrl(baseUrl, locale, path);
+  const openGraphImage = pageUrl(baseUrl, locale, '/opengraph-image');
+  const twitterImage = pageUrl(baseUrl, locale, '/twitter-image');
 
   return {
     title: absoluteTitle ? { absolute: title } : title,
@@ -55,11 +57,12 @@ export function buildMetadata({
       title,
       description,
       locale: OG_LOCALE[locale],
+      images: [openGraphImage],
       alternateLocale: routing.locales
         .filter((code) => code !== locale)
         .map((code) => OG_LOCALE[code]),
     },
-    twitter: { card: 'summary_large_image', title, description },
+    twitter: { card: 'summary_large_image', title, description, images: [twitterImage] },
     robots: indexable ? { index: true, follow: true } : { index: false, follow: false },
   };
 }

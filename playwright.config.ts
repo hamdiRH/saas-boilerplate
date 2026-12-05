@@ -21,6 +21,8 @@ const appEnv = {
   HOSTNAME: '0.0.0.0',
   NEXT_PUBLIC_APP_NAME: 'Nexora',
   NEXT_PUBLIC_APP_URL: baseURL,
+  SITE_INDEXING: 'true',
+  LEGAL_NOINDEX: 'true',
   PORT: String(E2E_PORT),
   // Dummy values: they only make the GitHub button appear — we never complete a real OAuth flow
   GITHUB_CLIENT_ID: 'e2e-github-id',
