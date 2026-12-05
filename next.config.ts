@@ -5,7 +5,7 @@ import type { NextConfig } from 'next';
 import createNextIntlPlugin from 'next-intl/plugin';
 
 import { Env } from './src/libs/env';
-import type { getSecurityHeaders as getSecurityHeadersType } from './src/libs/security-headers';
+import type { buildSecurityHeaders as buildSecurityHeadersType } from './src/libs/security-headers';
 
 const withBundleAnalyzer = bundleAnalyzer({ enabled: process.env.ANALYZE === 'true' });
 
@@ -19,13 +19,15 @@ const nextConfig: NextConfig = {
     useOffline: true,
   },
   async headers() {
-    const { getSecurityHeaders } = await jiti.import<{
-      getSecurityHeaders: typeof getSecurityHeadersType;
+    const { buildSecurityHeaders } = await jiti.import<{
+      buildSecurityHeaders: typeof buildSecurityHeadersType;
     }>('./src/libs/security-headers');
 
     return [
       {
-        headers: getSecurityHeaders({ isProduction: process.env.NODE_ENV === 'production' }),
+        headers: buildSecurityHeaders({
+          production: process.env.NODE_ENV === 'production',
+        }),
         source: '/:path*',
       },
       {
