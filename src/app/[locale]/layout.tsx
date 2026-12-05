@@ -66,6 +66,8 @@ export const viewport: Viewport = {
   ],
 };
 
+export const instant = false;
+
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
