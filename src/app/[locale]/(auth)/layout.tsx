@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 async function AuthLayout({ children }: { children: ReactNode }) {
   await connection();
   return (
-    <main id="main" className="flex min-h-screen items-center justify-center p-4">
+    <main id="main" tabIndex={-1} className="flex min-h-screen items-center justify-center p-4">
       <div className="w-full max-w-sm space-y-6 rounded-lg border p-6 shadow-sm">{children}</div>
     </main>
   );

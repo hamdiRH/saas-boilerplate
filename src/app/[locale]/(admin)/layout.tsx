@@ -19,7 +19,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
         </Link>
         <ThemeToggle />
       </header>
-      <main id="main" className="mx-auto max-w-5xl p-6">
+      <main id="main" tabIndex={-1} className="mx-auto max-w-5xl p-6">
         {children}
       </main>
     </div>

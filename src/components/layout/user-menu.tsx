@@ -50,10 +50,11 @@ export function UserMenu({ isAdmin = false, user }: Props) {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger aria-label={t('menuLabel')}>
+      <DropdownMenuTrigger>
         <Avatar className="size-8">
           <AvatarFallback>{initials(user.name) || '?'}</AvatarFallback>
         </Avatar>
+        <span className="sr-only"> {t('menuLabel')}</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
         <DropdownMenuGroup>

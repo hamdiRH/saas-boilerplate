@@ -23,7 +23,7 @@ test('opens the user menu with its group label and sign-out action', async () =>
     </NextIntlClientProvider>,
   );
 
-  await screen.getByRole('button', { name: 'Account menu' }).click();
+  await screen.getByRole('button', { name: 'AL Account menu' }).click();
 
   await expect.element(screen.getByText('Signed in as')).toBeVisible();
   await expect.element(screen.getByText('ada@example.com')).toBeVisible();
@@ -41,6 +41,6 @@ test('shows the admin console link only for platform admins', async () => {
     </NextIntlClientProvider>,
   );
 
-  await screen.getByRole('button', { name: 'Account menu' }).click();
+  await screen.getByRole('button', { name: 'AL Account menu' }).click();
   await expect.element(screen.getByRole('link', { name: 'Admin' })).toBeVisible();
 });

@@ -36,7 +36,7 @@ export default async function MarketingLayout({
       <JsonLd data={webSiteJsonLd({ name: brand.name, url: brand.url })} />
       <div className="flex min-h-screen flex-col">
         <SiteHeader />
-        <main id="main" className="flex-1">
+        <main id="main" tabIndex={-1} className="flex-1">
           {children}
         </main>
         <SiteFooter />

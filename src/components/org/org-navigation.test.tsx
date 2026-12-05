@@ -79,7 +79,7 @@ test('sets the selected organization active and navigates to it', async () => {
     />,
   );
 
-  await screen.getByRole('button', { name: 'Switch organization' }).click();
+  await screen.getByRole('button', { name: 'Acme Inc. Switch organization' }).click();
   await screen.getByRole('menuitem', { name: 'Contoso' }).click();
 
   expect(setActive).toHaveBeenCalledWith({ organizationId: 'org-contoso' });

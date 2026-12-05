@@ -12,6 +12,7 @@ import { ConsentBanner } from '@/components/consent/consent-banner';
 import { ConsentProvider } from '@/components/consent/consent-provider';
 import { SentryReplayConsent } from '@/components/consent/sentry-replay-consent';
 import { LazyToaster } from '@/components/layout/lazy-toaster';
+import { SkipLink } from '@/components/layout/skip-link';
 import { ThemeProvider } from '@/components/providers/theme-provider';
 import { InstallPrompt } from '@/components/pwa/install-prompt';
 import { OfflineBanner } from '@/components/pwa/offline-banner';
@@ -81,12 +82,13 @@ export default async function RootLayout({
   return (
     <html lang={locale} suppressHydrationWarning>
       <body className={`${geistMono.variable} antialiased`}>
-        {IS_PRODUCTION ? null : (
-          <Script id="pwa-dev-reset" strategy="beforeInteractive">
-            {DEV_SW_RESET_SCRIPT}
-          </Script>
-        )}
         <NextIntlClientProvider>
+          <SkipLink />
+          {IS_PRODUCTION ? null : (
+            <Script id="pwa-dev-reset" strategy="beforeInteractive">
+              {DEV_SW_RESET_SCRIPT}
+            </Script>
+          )}
           <ConsentProvider>
             <AnalyticsProvider>
               <ThemeProvider

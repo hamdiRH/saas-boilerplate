@@ -44,13 +44,9 @@ export function OrgSwitcher({ organizations }: Props) {
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
-          <Button
-            variant="outline"
-            size="sm"
-            aria-label={t('label')}
-            className="max-w-52 justify-between"
-          >
+          <Button variant="outline" size="sm" className="max-w-52 justify-between">
             <span className="truncate">{current?.name ?? t('label')}</span>
+            {current ? <span className="sr-only"> {t('label')}</span> : null}
             <ChevronsUpDown className="size-4 shrink-0 opacity-50" aria-hidden />
           </Button>
         }

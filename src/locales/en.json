@@ -1,6 +1,7 @@
 {
   "common": {
     "appName": "Nexora",
+    "skipToContent": "Skip to content",
     "openMenu": "Open menu",
     "menu": "Menu",
     "showPassword": "Show password",

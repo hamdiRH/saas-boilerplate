@@ -50,7 +50,7 @@ async function AuthenticatedAppLayout({ children }: { children: ReactNode }) {
               />
             </div>
           </header>
-          <main id="main" className="flex-1 p-6">
+          <main id="main" tabIndex={-1} className="flex-1 p-6">
             {children}
           </main>
         </div>
@@ -70,7 +70,7 @@ function AppLayoutFallback() {
         <header className="flex h-14 items-center border-b px-4">
           <Skeleton className="h-4 w-24" />
         </header>
-        <main className="flex-1 p-6">
+        <main id="main" tabIndex={-1} className="flex-1 p-6">
           <Skeleton className="h-8 w-40" />
         </main>
       </div>

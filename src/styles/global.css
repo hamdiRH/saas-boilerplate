@@ -66,8 +66,8 @@
   --secondary-foreground: oklch(0.208 0.04 265.8);
   --muted: oklch(0.968 0.007 247.9); /* derived: slate-100 */
   --muted-foreground: oklch(
-    0.554 0.041 257.4
-  ); /* derived: slate-500; brand Muted #94A3B8 is 2.6:1 on white (fails AA) */
+    0.446 0.043 257.3
+  ); /* derived: slate-600; passes AA on muted surfaces */
   --accent: oklch(0.958 0.02 279.9); /* derived: primary tint */
   --accent-foreground: oklch(0.511 0.231 277.7);
   --warning: oklch(0.92 0.15 95);
@@ -138,5 +138,16 @@
   }
   html {
     @apply font-sans;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
