@@ -14,6 +14,8 @@ const appEnv = {
   DB_SERVER_PORT: String(E2E_DB_PORT),
   EMAIL_TRANSPORT: 'console',
   CSP_MODE: 'enforce',
+  NEXT_PUBLIC_POSTHOG_KEY: 'phc_e2e_dummy',
+  NEXT_PUBLIC_POSTHOG_HOST: 'https://eu.i.posthog.com',
   NEXT_PUBLIC_SENTRY_DSN: 'https://public@o0.ingest.sentry.io/0',
   // Git Bash sets HOSTNAME to the PC name; Next standalone would bind to that, not localhost.
   HOSTNAME: '0.0.0.0',

@@ -11,9 +11,12 @@ const withBundleAnalyzer = bundleAnalyzer({ enabled: process.env.ANALYZE === 'tr
 
 const jiti = createJiti(import.meta.url);
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
+const posthogHost = process.env.NEXT_PUBLIC_POSTHOG_HOST ?? 'https://eu.i.posthog.com';
+const posthogAssets = posthogHost.replace('.i.posthog.com', '-assets.i.posthog.com');
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  skipTrailingSlashRedirect: true,
   experimental: {
     agentFeedback: true,
     useOffline: true,
@@ -38,6 +41,18 @@ const nextConfig: NextConfig = {
           { key: 'Content-Security-Policy', value: "default-src 'self'; script-src 'self'" },
         ],
         source: '/sw.js',
+      },
+    ];
+  },
+  rewrites() {
+    return [
+      {
+        source: '/ingest/static/:path*',
+        destination: `${posthogAssets}/static/:path*`,
+      },
+      {
+        source: '/ingest/:path*',
+        destination: `${posthogHost}/:path*`,
       },
     ];
   },

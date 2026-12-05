@@ -1,4 +1,4 @@
-const CONSENT_COOKIE = 'consent';
+export const CONSENT_COOKIE = 'consent';
 export const CONSENT_VERSION = 1;
 const MAX_AGE_SECONDS = 60 * 60 * 24 * 180;
 

@@ -84,6 +84,18 @@ describe('Env', () => {
     expect(Env.APP_VERSION).toBe('v1.2.3');
   });
 
+  it('loads optional PostHog configuration', async () => {
+    vi.stubEnv('NEXT_PUBLIC_APP_URL', 'https://example.com');
+    vi.stubEnv('NEXT_PUBLIC_APP_NAME', 'My App');
+    vi.stubEnv('NEXT_PUBLIC_POSTHOG_KEY', 'phc_test');
+    vi.stubEnv('NEXT_PUBLIC_POSTHOG_HOST', 'https://us.i.posthog.com');
+
+    const { Env } = await import('./env');
+
+    expect(Env.NEXT_PUBLIC_POSTHOG_KEY).toBe('phc_test');
+    expect(Env.NEXT_PUBLIC_POSTHOG_HOST).toBe('https://us.i.posthog.com');
+  });
+
   it('defaults CSP to report-only and accepts enforce', async () => {
     vi.stubEnv('NEXT_PUBLIC_APP_URL', 'https://example.com');
     vi.stubEnv('NEXT_PUBLIC_APP_NAME', 'My App');

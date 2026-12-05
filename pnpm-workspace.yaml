@@ -20,6 +20,8 @@ permissions:
     build: true
   '@swc/core':
     build: true
+  core-js:
+    build: true
   esbuild:
     build: true
   lefthook:

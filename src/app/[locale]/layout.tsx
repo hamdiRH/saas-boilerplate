@@ -7,6 +7,7 @@ import { notFound } from 'next/navigation';
 import Script from 'next/script';
 import type { ReactNode } from 'react';
 
+import { AnalyticsProvider } from '@/components/analytics/analytics-provider';
 import { ConsentBanner } from '@/components/consent/consent-banner';
 import { ConsentProvider } from '@/components/consent/consent-provider';
 import { SentryReplayConsent } from '@/components/consent/sentry-replay-consent';
@@ -62,22 +63,24 @@ export default async function RootLayout({
         )}
         <NextIntlClientProvider>
           <ConsentProvider>
-            <ThemeProvider
-              attribute="class"
-              defaultTheme="system"
-              enableSystem
-              disableTransitionOnChange
-            >
-              <PwaProvider>
-                <OfflineBanner />
-                {children}
-                <InstallPrompt />
-                <UpdateToast />
-              </PwaProvider>
-              <Toaster richColors />
-              <ConsentBanner />
-              <SentryReplayConsent />
-            </ThemeProvider>
+            <AnalyticsProvider>
+              <ThemeProvider
+                attribute="class"
+                defaultTheme="system"
+                enableSystem
+                disableTransitionOnChange
+              >
+                <PwaProvider>
+                  <OfflineBanner />
+                  {children}
+                  <InstallPrompt />
+                  <UpdateToast />
+                </PwaProvider>
+                <Toaster richColors />
+                <ConsentBanner />
+                <SentryReplayConsent />
+              </ThemeProvider>
+            </AnalyticsProvider>
           </ConsentProvider>
         </NextIntlClientProvider>
       </body>

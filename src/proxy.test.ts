@@ -133,6 +133,9 @@ describe('proxy request IDs', () => {
   });
 
   it('matches page routes and the auth API only', () => {
-    expect(config.matcher).toEqual(['/((?!api|trpc|_next|_vercel|.*\\..*).*)', '/api/auth/:path*']);
+    expect(config.matcher).toEqual([
+      '/((?!api|trpc|ingest|_next|_vercel|.*\\..*).*)',
+      '/api/auth/:path*',
+    ]);
   });
 });
