@@ -3,6 +3,7 @@ import { beforeEach, expect, test } from 'vitest';
 import { renderWithIntl } from '../../../tests/utils/render';
 import { ConsentBanner } from './consent-banner';
 import { ConsentProvider } from './consent-provider';
+import { CookieSettingsButton } from './cookie-settings-button';
 
 const mount = () =>
   renderWithIntl(
@@ -44,4 +45,14 @@ test('Global Privacy Control means no prompt and analytics off', async () => {
   await expect
     .poll(() => screen.getByRole('button', { name: 'Accept all' }).elements().length)
     .toBe(0);
+});
+
+test('cookie settings button can use a page-specific label', async () => {
+  const screen = await renderWithIntl(
+    <ConsentProvider>
+      <CookieSettingsButton label="Change your choices" />
+    </ConsentProvider>,
+  );
+
+  await expect.element(screen.getByRole('button', { name: 'Change your choices' })).toBeVisible();
 });

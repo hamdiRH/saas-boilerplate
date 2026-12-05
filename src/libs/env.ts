@@ -88,6 +88,7 @@ export const Env = createEnv({
     EMAIL_FROM: process.env.EMAIL_FROM,
     EMAIL_TRANSPORT: process.env.EMAIL_TRANSPORT,
     LOG_LEVEL: process.env.LOG_LEVEL,
+    LEGAL_NOINDEX: process.env.LEGAL_NOINDEX,
     NEXT_PUBLIC_APP_NAME: process.env.NEXT_PUBLIC_APP_NAME,
     NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
     NEXT_PUBLIC_SUPPORT_EMAIL: process.env.NEXT_PUBLIC_SUPPORT_EMAIL,
@@ -132,6 +133,7 @@ export const Env = createEnv({
     ARCJET_MODE: z.enum(['DRY_RUN', 'LIVE']).optional(),
     // CI/e2e only: lets a production build use the embedded database and the console email transport.
     ALLOW_LOCAL_SERVICES: z.stringbool().default(false),
+    LEGAL_NOINDEX: flag('true'),
     // Header that carries the real client IP for rate limiting. Default is correct on Vercel
     // (it overwrites x-forwarded-for). Behind any other proxy, set the header YOUR proxy controls.
     AUTH_IP_HEADER: z.string().min(1).default('x-forwarded-for'),

@@ -172,6 +172,65 @@
       "p3": "Tout est testé, des composants aux parcours complets."
     }
   },
+  "legal": {
+    "notice": "Cette page est un modèle, pas un avis juridique. Faites-la relire par un juriste avant de la publier.",
+    "updated": "Modèle — à adapter avant usage",
+    "terms": {
+      "title": "Conditions d'utilisation",
+      "s1": {
+        "title": "Acceptation",
+        "body": "En utilisant {appName}, vous acceptez ces conditions. Si vous êtes en désaccord, n'utilisez pas le service."
+      },
+      "s2": {
+        "title": "Comptes",
+        "body": "Vous êtes responsable de votre compte et de la sécurité de vos identifiants. Signalez-nous rapidement tout usage non autorisé."
+      },
+      "s3": {
+        "title": "Usage acceptable",
+        "body": "N'abusez pas du service : pas d'attaques, pas de collecte massive, pas de contenu illégal."
+      },
+      "s4": {
+        "title": "Responsabilité et modifications",
+        "body": "Le service est fourni en l'état. Nous pouvons modifier ces conditions ; continuer à l'utiliser vaut acceptation."
+      }
+    },
+    "privacy": {
+      "title": "Politique de confidentialité",
+      "s1": {
+        "title": "Données collectées",
+        "body": "Données de compte (nom, e-mail), données d'organisation que vous créez, et journaux techniques nécessaires pour exploiter et sécuriser le service."
+      },
+      "s2": {
+        "title": "Utilisation",
+        "body": "Pour fournir et sécuriser le service, communiquer avec vous et — uniquement avec votre accord — l'améliorer grâce aux statistiques."
+      },
+      "s3": {
+        "title": "Sous-traitants",
+        "body": "Prestataires d'hébergement, de base de données, d'envoi d'e-mails, de suivi d'erreurs et, avec votre accord, de statistiques. Indiquez les vôtres ici."
+      },
+      "s4": {
+        "title": "Vos droits",
+        "body": "Vous pouvez accéder à vos données, les corriger, les exporter ou les supprimer, et retirer votre consentement à tout moment depuis les paramètres des cookies."
+      },
+      "s5": { "title": "Contact", "body": "Une question sur vos données ? Écrivez à {email}." }
+    },
+    "cookies": {
+      "title": "Politique de cookies",
+      "s1": {
+        "title": "Cookies essentiels",
+        "body": "Nécessaires à la connexion, à la sécurité, à la langue et pour mémoriser votre choix. Toujours actifs."
+      },
+      "s2": {
+        "title": "Statistiques",
+        "body": "Statistiques d'usage anonymes. Désactivées tant que vous n'avez pas accepté ; vous pouvez changer d'avis à tout moment."
+      },
+      "s3": {
+        "title": "Enregistrements d'erreurs",
+        "body": "Courts enregistrements autour des erreurs, textes et médias masqués. Désactivés tant que vous n'avez pas accepté."
+      },
+      "manage": "Modifier vos choix"
+    }
+  },
   "auth": {
     "signIn": {
       "title": "Content de vous revoir",

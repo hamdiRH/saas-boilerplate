@@ -1,4 +1,12 @@
-export type RouteKind = 'page' | 'auth-api' | 'auth-signup' | 'auth-email-link' | 'auth-sign-in';
+import { splitLocale } from '@/libs/route-guard';
+
+export type RouteKind =
+  | 'page'
+  | 'contact'
+  | 'auth-api'
+  | 'auth-signup'
+  | 'auth-email-link'
+  | 'auth-sign-in';
 
 const AUTH_API_PATH = '/api/auth';
 
@@ -6,7 +14,11 @@ function isSameOrChildPath(pathname: string, routePath: string): boolean {
   return pathname === routePath || pathname.startsWith(`${routePath}/`);
 }
 
-export function classifyRoute(pathname: string): RouteKind {
+export function classifyRoute(pathname: string, method = 'GET'): RouteKind {
+  if (method === 'POST' && splitLocale(pathname).path === '/contact') {
+    return 'contact';
+  }
+
   if (!isSameOrChildPath(pathname, AUTH_API_PATH)) {
     return 'page';
   }

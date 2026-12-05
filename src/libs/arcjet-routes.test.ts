@@ -17,4 +17,10 @@ describe('classifyRoute', () => {
     expect(classifyRoute('/api/authentication/sign-up')).toBe('page');
     expect(classifyRoute('/api/auth/sign-up-extra')).toBe('auth-api');
   });
+
+  it('classifies contact submissions separately in every locale', () => {
+    expect(classifyRoute('/contact', 'POST')).toBe('contact');
+    expect(classifyRoute('/fr/contact', 'POST')).toBe('contact');
+    expect(classifyRoute('/contact', 'GET')).toBe('page');
+  });
 });

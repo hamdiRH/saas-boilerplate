@@ -34,6 +34,7 @@ test('submits valid data to the server action', async () => {
       email: 'ada@example.com',
       message: 'Hello there, this is a test.',
       name: 'Ada Lovelace',
+      website: '',
     }),
   );
 });

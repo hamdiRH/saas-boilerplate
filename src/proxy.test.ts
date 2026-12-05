@@ -4,12 +4,20 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { REQUEST_ID_HEADER } from './libs/request-id';
 import proxy, { config } from './proxy';
 
-const { getSessionCookie, intlMiddleware, protectRequest } = vi.hoisted(() => ({
+const { env, getSessionCookie, intlMiddleware, protectRequest } = vi.hoisted(() => ({
+  env: {
+    ALLOW_LOCAL_SERVICES: false,
+    CSP_MODE: 'report-only',
+    NODE_ENV: 'test',
+    NEXT_PUBLIC_SENTRY_DSN: undefined as string | undefined,
+    NEXT_PUBLIC_SENTRY_SPOTLIGHT: false,
+  },
   getSessionCookie: vi.fn(),
   intlMiddleware: vi.fn(),
   protectRequest: vi.fn(),
 }));
 
+vi.mock('./libs/env', () => ({ Env: env }));
 vi.mock('better-auth/cookies', () => ({ getSessionCookie }));
 vi.mock('next-intl/middleware', () => ({ default: () => intlMiddleware }));
 vi.mock('./libs/arcjet', () => ({ protectRequest }));
@@ -19,6 +27,13 @@ beforeEach(() => {
   getSessionCookie.mockReturnValue('session');
   intlMiddleware.mockReturnValue(NextResponse.next());
   protectRequest.mockResolvedValue({ allowed: true });
+  Object.assign(env, {
+    ALLOW_LOCAL_SERVICES: false,
+    CSP_MODE: 'report-only',
+    NODE_ENV: 'test',
+    NEXT_PUBLIC_SENTRY_DSN: undefined,
+    NEXT_PUBLIC_SENTRY_SPOTLIGHT: false,
+  });
 });
 
 describe('proxy request IDs', () => {
@@ -129,6 +144,21 @@ describe('proxy request IDs', () => {
     expect(forwardedRequest.headers.get('content-security-policy')).toContain(`'unsafe-inline'`);
     expect(response.headers.get('content-security-policy-report-only')).toContain(
       `'unsafe-inline'`,
+    );
+  });
+
+  it('does not upgrade the HTTP-only local E2E origin in a production build', async () => {
+    Object.assign(env, {
+      ALLOW_LOCAL_SERVICES: true,
+      CSP_MODE: 'enforce',
+      NODE_ENV: 'production',
+    });
+    const request = new NextRequest('http://localhost:3100/');
+
+    const response = await proxy(request);
+
+    expect(response.headers.get('content-security-policy')).not.toContain(
+      'upgrade-insecure-requests',
     );
   });
 

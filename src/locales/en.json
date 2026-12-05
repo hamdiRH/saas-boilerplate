@@ -167,6 +167,65 @@
       "p3": "Everything is tested, from components to whole user journeys."
     }
   },
+  "legal": {
+    "notice": "This page is a template, not legal advice. Have it reviewed by a qualified lawyer before you publish it.",
+    "updated": "Template — adapt before use",
+    "terms": {
+      "title": "Terms of service",
+      "s1": {
+        "title": "Acceptance",
+        "body": "By using {appName} you agree to these terms. If you do not agree, please do not use the service."
+      },
+      "s2": {
+        "title": "Accounts",
+        "body": "You are responsible for your account and for keeping your credentials safe. Tell us promptly about any unauthorised use."
+      },
+      "s3": {
+        "title": "Acceptable use",
+        "body": "Do not misuse the service: no attacks, no scraping at scale, no unlawful content."
+      },
+      "s4": {
+        "title": "Liability and changes",
+        "body": "The service is provided as is. We may update these terms; continued use means you accept the changes."
+      }
+    },
+    "privacy": {
+      "title": "Privacy policy",
+      "s1": {
+        "title": "Data we collect",
+        "body": "Account data (name, email), organization data you create, and technical logs needed to run and secure the service."
+      },
+      "s2": {
+        "title": "How we use it",
+        "body": "To provide and secure the service, communicate with you, and — only if you consent — to improve it with analytics."
+      },
+      "s3": {
+        "title": "Who processes it",
+        "body": "Service providers such as hosting, database, email delivery, error tracking and, with your consent, analytics. List yours here."
+      },
+      "s4": {
+        "title": "Your rights",
+        "body": "You can access, correct, export or delete your data, and withdraw consent at any time from the cookie settings."
+      },
+      "s5": { "title": "Contact", "body": "Questions about privacy? Write to {email}." }
+    },
+    "cookies": {
+      "title": "Cookie policy",
+      "s1": {
+        "title": "Essential cookies",
+        "body": "Needed for sign-in, security, language and to remember your cookie choice. They are always on."
+      },
+      "s2": {
+        "title": "Analytics",
+        "body": "Anonymous usage statistics. Off until you agree; you can change your mind at any time."
+      },
+      "s3": {
+        "title": "Error recordings",
+        "body": "Short recordings around errors, with text and media masked. Off until you agree."
+      },
+      "manage": "Change your choices"
+    }
+  },
   "auth": {
     "signIn": {
       "title": "Welcome back",

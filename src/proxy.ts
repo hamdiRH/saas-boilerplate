@@ -44,7 +44,7 @@ export default async function proxy(request: NextRequest) {
         dev: Env.NODE_ENV !== 'production',
       }),
       reportUri: '/api/csp-report',
-      upgradeInsecure: Env.NODE_ENV === 'production',
+      upgradeInsecure: Env.NODE_ENV === 'production' && !Env.ALLOW_LOCAL_SERVICES,
     });
     forwardedHeaders.set('Content-Security-Policy', policy);
     cspHeader = {

@@ -22,6 +22,7 @@ export interface EmailProtectClient {
 export interface Clients {
   general?: ProtectClient;
   auth?: ProtectClient;
+  contact?: ProtectClient;
   email?: EmailProtectClient;
 }
 
@@ -69,7 +70,14 @@ export async function evaluate(
   { request, pathname, email }: Input,
   kind: RouteKind = classifyRoute(pathname),
 ): Promise<Verdict> {
-  const requestClient = kind === 'page' ? clients.general : (clients.auth ?? clients.general);
+  let requestClient: ProtectClient | undefined;
+  if (kind === 'page') {
+    requestClient = clients.general;
+  } else if (kind === 'contact') {
+    requestClient = clients.contact ?? clients.general;
+  } else {
+    requestClient = clients.auth ?? clients.general;
+  }
   const generalVerdict = await evaluateClient(
     requestClient ? () => requestClient.protect(request) : undefined,
     pathname,
@@ -120,6 +128,14 @@ const auth: ProtectClient | undefined = Env.ARCJET_KEY
     })
   : undefined;
 
+const contact: ProtectClient | undefined = Env.ARCJET_KEY
+  ? arcjet({
+      key: Env.ARCJET_KEY,
+      characteristics: ['ip.src'],
+      rules: [...createBaseRules(), slidingWindow({ mode, interval: '1h', max: 5 })],
+    })
+  : undefined;
+
 const email: EmailProtectClient | undefined = Env.ARCJET_KEY
   ? arcjet({
       key: Env.ARCJET_KEY,
@@ -135,8 +151,8 @@ export async function protectRequest(
   request: Request,
   { pathname }: Omit<Input, 'request' | 'email'>,
 ): Promise<Verdict> {
-  const kind = classifyRoute(pathname);
-  const requestVerdict = await evaluate({ general, auth }, { request, pathname }, kind);
+  const kind = classifyRoute(pathname, request.method);
+  const requestVerdict = await evaluate({ general, auth, contact }, { request, pathname }, kind);
   if (!requestVerdict.allowed || !Env.ARCJET_KEY || !kindsWithEmail.includes(kind)) {
     return requestVerdict;
   }

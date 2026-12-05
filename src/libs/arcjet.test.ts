@@ -109,6 +109,30 @@ describe('evaluate', () => {
     expect(auth.protect).toHaveBeenCalledTimes(1);
   });
 
+  it('uses the contact profile only for contact submissions', async () => {
+    const general = client(decision(false));
+    const contact = client(decision(true, { isRateLimit: () => true }));
+    const auth = client(decision(false));
+
+    await expect(
+      evaluate(
+        { general, auth, contact },
+        {
+          request: new Request('http://localhost/contact', { method: 'POST' }),
+          pathname: '/contact',
+        },
+        'contact',
+      ),
+    ).resolves.toEqual({ allowed: false, reason: 'rate_limit', status: 429 });
+    expect(contact.protect).toHaveBeenCalledTimes(1);
+    expect(general.protect).not.toHaveBeenCalled();
+    expect(auth.protect).not.toHaveBeenCalled();
+
+    await evaluate({ general, auth, contact }, { request, pathname: '/api/auth/get-session' });
+    expect(auth.protect).toHaveBeenCalledTimes(1);
+    expect(contact.protect).toHaveBeenCalledTimes(1);
+  });
+
   it('only applies the email client to email-bearing auth routes', async () => {
     const emailClient = client(decision(true, { isEmail: () => true }));
 
@@ -184,7 +208,7 @@ describe('evaluate', () => {
       protectConfiguredRequest(signupRequest, { pathname: '/api/auth/sign-up/email' }),
     ).resolves.toEqual({ allowed: true });
 
-    expect(mocks.arcjet).toHaveBeenCalledTimes(3);
+    expect(mocks.arcjet).toHaveBeenCalledTimes(4);
     expect(calls).toEqual([
       { request: signupRequest, options: undefined },
       {
@@ -238,7 +262,7 @@ it.each([
 
     await import('./arcjet');
 
-    expect(mocks.arcjet).toHaveBeenCalledTimes(3);
+    expect(mocks.arcjet).toHaveBeenCalledTimes(4);
     expect(mocks.arcjet).toHaveBeenNthCalledWith(
       1,
       expect.objectContaining({
@@ -263,6 +287,18 @@ it.each([
     expect(mocks.arcjet).toHaveBeenNthCalledWith(
       3,
       expect.objectContaining({
+        characteristics: ['ip.src'],
+        key: 'ajkey_test',
+        rules: expect.arrayContaining([
+          expect.objectContaining({ mode: expected, rule: 'shield' }),
+          expect.objectContaining({ mode: expected, rule: 'bot' }),
+          expect.objectContaining({ interval: '1h', max: 5, rule: 'slidingWindow' }),
+        ]),
+      }),
+    );
+    expect(mocks.arcjet).toHaveBeenNthCalledWith(
+      4,
+      expect.objectContaining({
         characteristics: ['userEmail'],
         key: 'ajkey_test',
         rules: expect.arrayContaining([
@@ -271,7 +307,7 @@ it.each([
         ]),
       }),
     );
-    expect(mocks.shield).toHaveBeenCalledTimes(2);
+    expect(mocks.shield).toHaveBeenCalledTimes(3);
     expect(mocks.shield).toHaveBeenCalledWith({ mode: expected });
     expect(mocks.validateEmail).toHaveBeenCalledWith({
       deny: ['DISPOSABLE', 'INVALID', 'NO_MX_RECORDS'],

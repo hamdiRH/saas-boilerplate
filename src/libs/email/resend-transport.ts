@@ -19,6 +19,7 @@ export class ResendTransport implements EmailTransport {
       body: JSON.stringify({
         from: this.from,
         html: message.html,
+        ...(message.replyTo ? { reply_to: message.replyTo } : {}),
         subject: message.subject,
         tags: Object.entries(message.tags ?? {}).map(([name, value]) => ({ name, value })),
         text: message.text,

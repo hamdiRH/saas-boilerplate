@@ -20,7 +20,7 @@ export function ContactForm() {
   const [formReference, setFormReference] = useState<string | null>(null);
 
   const form = useForm<ContactInput>({
-    defaultValues: { email: '', message: '', name: '' },
+    defaultValues: { email: '', message: '', name: '', website: '' },
     resolver: zodResolver(contactSchema),
   });
 
@@ -57,6 +57,14 @@ export function ContactForm() {
         <TextField name="name" label={t('name')} autoComplete="name" />
         <TextField name="email" label={t('email')} type="email" autoComplete="email" />
         <TextareaField name="message" label={t('message')} rows={5} />
+        <input
+          {...form.register('website')}
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          aria-hidden="true"
+          className="sr-only"
+        />
         <SubmitButton>{t('send')}</SubmitButton>
       </form>
     </FormProvider>
