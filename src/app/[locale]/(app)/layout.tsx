@@ -4,13 +4,13 @@ import { Suspense } from 'react';
 
 import { ImpersonationBanner } from '@/components/admin/impersonation-banner';
 import { AnalyticsIdentity } from '@/components/analytics/analytics-identity';
+import { Logo } from '@/components/layout/logo';
 import { MobileNav } from '@/components/layout/mobile-nav';
 import { ThemeToggle } from '@/components/layout/theme-toggle';
 import { UserMenu } from '@/components/layout/user-menu';
 import { AppNav } from '@/components/org/app-nav';
 import { OrgSwitcher } from '@/components/org/org-switcher';
 import { Skeleton } from '@/components/ui/skeleton';
-import { brand } from '@/config/brand';
 import { listMyOrganizations } from '@/data/organizations';
 import { requireSession } from '@/data/session';
 
@@ -32,7 +32,7 @@ async function AuthenticatedAppLayout({ children }: { children: ReactNode }) {
       <ImpersonationBanner />
       <div className="flex min-h-screen">
         <aside className="hidden w-60 shrink-0 border-e p-4 md:block">
-          <p className="mb-6 font-semibold">{brand.name}</p>
+          <Logo className="mb-6" />
           <AppNav />
         </aside>
 

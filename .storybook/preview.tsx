@@ -29,11 +29,22 @@ const withDirection: Decorator = (Story, context) => {
   );
 };
 
+const withAccent: Decorator = (Story, context) => {
+  const { accent } = context.globals;
+  if (accent === 'blue' || accent === 'green') {
+    document.documentElement.dataset.accent = accent;
+  } else {
+    delete document.documentElement.dataset.accent;
+  }
+  return <Story />;
+};
+
 const preview: Preview = {
   decorators: [
     withThemeByClassName({ themes: { light: '', dark: 'dark' }, defaultTheme: 'light' }),
     withIntl,
     withDirection,
+    withAccent,
   ],
   globalTypes: {
     locale: {
@@ -60,8 +71,21 @@ const preview: Preview = {
         dynamicTitle: true,
       },
     },
+    accent: {
+      description: 'Accent colour',
+      toolbar: {
+        title: 'Accent',
+        icon: 'paintbrush',
+        items: [
+          { value: 'neutral', title: 'Neutral' },
+          { value: 'blue', title: 'Blue' },
+          { value: 'green', title: 'Green' },
+        ],
+        dynamicTitle: true,
+      },
+    },
   },
-  initialGlobals: { direction: 'ltr', locale: 'en' },
+  initialGlobals: { accent: 'neutral', direction: 'ltr', locale: 'en' },
   parameters: {
     layout: 'centered',
     nextjs: { appDirectory: true },

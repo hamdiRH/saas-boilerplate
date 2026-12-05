@@ -83,7 +83,12 @@ export default async function RootLayout({
   }
   const dir = Env.NEXT_PUBLIC_FORCE_DIR ?? getDirection(locale);
   return (
-    <html lang={locale} dir={dir} suppressHydrationWarning>
+    <html
+      lang={locale}
+      dir={dir}
+      data-accent={Env.NEXT_PUBLIC_ACCENT === 'neutral' ? undefined : Env.NEXT_PUBLIC_ACCENT}
+      suppressHydrationWarning
+    >
       <body className={`${geistMono.variable} antialiased`}>
         <DirectionProvider dir={dir}>
           <NextIntlClientProvider>

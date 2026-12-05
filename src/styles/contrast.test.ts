@@ -45,12 +45,14 @@ const contexts: { name: string; tokens: Record<string, string> }[] = [
   ...accents.flatMap((accent) => {
     const light = block(`:root[data-accent='${accent}']`);
     const night = block(`.dark[data-accent='${accent}']`);
-    return Object.keys(light).length === 0
-      ? []
-      : [
-          { name: `light + ${accent}`, tokens: { ...root, ...light } },
-          { name: `dark + ${accent}`, tokens: { ...root, ...dark, ...light, ...night } },
-        ];
+    if (Object.keys(light).length === 0 || Object.keys(night).length === 0) {
+      throw new Error(`Missing light or dark tokens for the ${accent} accent`);
+    }
+
+    return [
+      { name: `light + ${accent}`, tokens: { ...root, ...light } },
+      { name: `dark + ${accent}`, tokens: { ...root, ...dark, ...light, ...night } },
+    ];
   }),
 ];
 
@@ -65,6 +67,7 @@ const pairs: [string, string, number][] = [
   ['accent-foreground', 'accent', 4.5],
   ['destructive', 'background', 4.5],
   ['ring', 'background', 3],
+  ['input', 'background', 3],
 ];
 
 describe.each(contexts)('contrast · $name', ({ tokens }) => {

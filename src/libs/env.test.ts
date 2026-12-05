@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const baseline = () => {
   vi.stubEnv('ALLOW_LOCAL_SERVICES', 'false');
+  vi.stubEnv('NEXT_PUBLIC_ACCENT', '');
   vi.stubEnv('NEXT_PUBLIC_APP_URL', 'https://example.com');
   vi.stubEnv('NEXT_PUBLIC_APP_NAME', 'My App');
   vi.stubEnv('NODE_ENV', 'production');
@@ -47,6 +48,28 @@ describe('Env', () => {
 
     expect(Env.PUSH_ENABLED).toBe(false);
     expect(Env.NEXT_PUBLIC_PWA_ENABLED).toBe(true);
+    expect(Env.NEXT_PUBLIC_ACCENT).toBe('neutral');
+  });
+
+  it('accepts a configured accent preset', async () => {
+    vi.stubEnv('NEXT_PUBLIC_APP_URL', 'https://example.com');
+    vi.stubEnv('NEXT_PUBLIC_APP_NAME', 'My App');
+    vi.stubEnv('NODE_ENV', 'test');
+    vi.stubEnv('NEXT_PUBLIC_ACCENT', 'blue');
+
+    const { Env } = await import('./env');
+
+    expect(Env.NEXT_PUBLIC_ACCENT).toBe('blue');
+  });
+
+  it('rejects unsupported accent presets', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.stubEnv('NEXT_PUBLIC_APP_URL', 'https://example.com');
+    vi.stubEnv('NEXT_PUBLIC_APP_NAME', 'My App');
+    vi.stubEnv('NODE_ENV', 'test');
+    vi.stubEnv('NEXT_PUBLIC_ACCENT', 'purple');
+
+    await expect(import('./env')).rejects.toThrow(/Invalid environment variables/iu);
   });
 
   it('accepts the optional Arcjet key and supported mode', async () => {
@@ -117,12 +140,13 @@ describe('Env', () => {
     await expect(import('./env')).rejects.toThrow(/Invalid environment variables/iu);
   });
 
-  it('throws when a required variable is empty', async () => {
-    vi.spyOn(console, 'error').mockImplementation(() => {});
+  it('defaults the product name when the optional setting is empty', async () => {
     vi.stubEnv('NEXT_PUBLIC_APP_URL', 'https://example.com');
     vi.stubEnv('NEXT_PUBLIC_APP_NAME', '');
 
-    await expect(import('./env')).rejects.toThrow(/Invalid environment variables/iu);
+    const { Env } = await import('./env');
+
+    expect(Env.NEXT_PUBLIC_APP_NAME).toBe('Nexora');
   });
 
   it('does not supply a default sender address', async () => {

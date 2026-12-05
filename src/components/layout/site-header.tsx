@@ -2,10 +2,10 @@ import type { Route } from 'next';
 import { useTranslations } from 'next-intl';
 
 import { LocaleSwitcher } from '@/components/layout/locale-switcher';
+import { Logo } from '@/components/layout/logo';
 import { MobileNav } from '@/components/layout/mobile-nav';
 import type { NavLink } from '@/components/layout/mobile-nav';
 import { buttonVariants } from '@/components/ui/button';
-import { brand } from '@/config/brand';
 import { Link } from '@/i18n/navigation';
 
 import { ThemeToggle } from './theme-toggle';
@@ -21,8 +21,8 @@ const SiteHeader = () => {
   return (
     <header className="border-b">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
-        <Link href="/" className="font-semibold">
-          {brand.name}
+        <Link href="/" className="inline-flex">
+          <Logo />
         </Link>
 
         <nav className="hidden items-center gap-6 text-sm md:flex">
