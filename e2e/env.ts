@@ -1,6 +1,7 @@
 export const E2E_PORT = 3100;
 export const E2E_DB_PORT = 5434;
 export const baseURL = `http://localhost:${E2E_PORT}`;
+export const isRtlE2e = process.env.E2E_RTL === '1';
 
 export const appEnv = {
   ALLOW_LOCAL_SERVICES: 'true',
@@ -21,4 +22,5 @@ export const appEnv = {
   NEXT_PUBLIC_SENTRY_DSN: 'https://public@o0.ingest.sentry.io/0',
   PORT: String(E2E_PORT),
   SITE_INDEXING: 'true',
+  ...(isRtlE2e ? { NEXT_PUBLIC_FORCE_DIR: 'rtl' } : {}),
 };

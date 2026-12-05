@@ -31,7 +31,7 @@ export function PasskeyButton({ callbackUrl }: { callbackUrl: string }) {
     setBusy(false);
 
     if (failure) {
-      // cancel → friendly message
+      // Cancellation displays the friendly message.
       setError(authErrorKey(failure, 'auth.errors.passkeyFailed'));
       return;
     }

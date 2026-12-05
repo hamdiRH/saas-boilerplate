@@ -30,7 +30,7 @@ export function MobileMenu({
         }
       }}
     >
-      <SheetContent side="left">
+      <SheetContent side="start">
         <SheetHeader>
           <SheetTitle>{title}</SheetTitle>
         </SheetHeader>

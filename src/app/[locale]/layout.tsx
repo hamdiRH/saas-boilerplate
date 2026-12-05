@@ -1,5 +1,6 @@
 import '@fontsource-variable/inter';
 import '@fontsource-variable/plus-jakarta-sans';
+import { DirectionProvider } from '@radix-ui/react-direction';
 import type { Metadata, Viewport } from 'next';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import localFont from 'next/font/local';
@@ -19,6 +20,7 @@ import { OfflineBanner } from '@/components/pwa/offline-banner';
 import { PwaProvider } from '@/components/pwa/pwa-provider';
 import { UpdateToast } from '@/components/pwa/update-toast';
 import { brand } from '@/config/brand';
+import { getDirection } from '@/i18n/direction';
 import { routing } from '@/i18n/routing';
 import { Env, IS_PRODUCTION } from '@/libs/env';
 import { PWA_BRAND } from '@/libs/pwa/brand';
@@ -79,37 +81,40 @@ export default async function RootLayout({
   if (!hasLocale(routing.locales, locale)) {
     notFound();
   }
+  const dir = Env.NEXT_PUBLIC_FORCE_DIR ?? getDirection(locale);
   return (
-    <html lang={locale} suppressHydrationWarning>
+    <html lang={locale} dir={dir} suppressHydrationWarning>
       <body className={`${geistMono.variable} antialiased`}>
-        <NextIntlClientProvider>
-          <SkipLink />
-          {IS_PRODUCTION ? null : (
-            <Script id="pwa-dev-reset" strategy="beforeInteractive">
-              {DEV_SW_RESET_SCRIPT}
-            </Script>
-          )}
-          <ConsentProvider>
-            <AnalyticsProvider>
-              <ThemeProvider
-                attribute="class"
-                defaultTheme="system"
-                enableSystem
-                disableTransitionOnChange
-              >
-                <PwaProvider>
-                  <OfflineBanner />
-                  {children}
-                  <InstallPrompt />
-                  <UpdateToast />
-                </PwaProvider>
-                <LazyToaster />
-                <ConsentBanner />
-                <SentryReplayConsent />
-              </ThemeProvider>
-            </AnalyticsProvider>
-          </ConsentProvider>
-        </NextIntlClientProvider>
+        <DirectionProvider dir={dir}>
+          <NextIntlClientProvider>
+            <SkipLink />
+            {IS_PRODUCTION ? null : (
+              <Script id="pwa-dev-reset" strategy="beforeInteractive">
+                {DEV_SW_RESET_SCRIPT}
+              </Script>
+            )}
+            <ConsentProvider>
+              <AnalyticsProvider>
+                <ThemeProvider
+                  attribute="class"
+                  defaultTheme="system"
+                  enableSystem
+                  disableTransitionOnChange
+                >
+                  <PwaProvider>
+                    <OfflineBanner />
+                    {children}
+                    <InstallPrompt />
+                    <UpdateToast />
+                  </PwaProvider>
+                  <LazyToaster />
+                  <ConsentBanner />
+                  <SentryReplayConsent />
+                </ThemeProvider>
+              </AnalyticsProvider>
+            </ConsentProvider>
+          </NextIntlClientProvider>
+        </DirectionProvider>
       </body>
     </html>
   );

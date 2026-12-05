@@ -1,3 +1,4 @@
+import { DirectionProvider } from '@radix-ui/react-direction';
 import { withThemeByClassName } from '@storybook/addon-themes';
 import type { Decorator, Preview } from '@storybook/nextjs-vite';
 import { NextIntlClientProvider } from 'next-intl';
@@ -18,10 +19,21 @@ const withIntl: Decorator = (Story, context) => {
   );
 };
 
+const withDirection: Decorator = (Story, context) => {
+  const dir = context.globals.direction === 'rtl' ? 'rtl' : 'ltr';
+  document.documentElement.dir = dir;
+  return (
+    <DirectionProvider dir={dir}>
+      <Story />
+    </DirectionProvider>
+  );
+};
+
 const preview: Preview = {
   decorators: [
     withThemeByClassName({ themes: { light: '', dark: 'dark' }, defaultTheme: 'light' }),
     withIntl,
+    withDirection,
   ],
   globalTypes: {
     locale: {
@@ -36,8 +48,20 @@ const preview: Preview = {
         dynamicTitle: true,
       },
     },
+    direction: {
+      description: 'Text direction',
+      toolbar: {
+        title: 'Direction',
+        icon: 'transfer',
+        items: [
+          { value: 'ltr', title: 'Left to right' },
+          { value: 'rtl', title: 'Right to left' },
+        ],
+        dynamicTitle: true,
+      },
+    },
   },
-  initialGlobals: { locale: 'en' },
+  initialGlobals: { direction: 'ltr', locale: 'en' },
   parameters: {
     layout: 'centered',
     nextjs: { appDirectory: true },

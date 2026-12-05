@@ -23,7 +23,7 @@ export function SocialButtons({
   const t = useTranslations('auth.signIn');
   const [pending, setPending] = useState<string | null>(null);
 
-  // nothing configured → nothing rendered
+  // No configured providers means no buttons are rendered.
   if (providers.length === 0) {
     return null;
   }

@@ -35,7 +35,7 @@ export function ContactForm() {
       return;
     }
 
-    // Server-side validation errors → show them under the matching fields
+    // Server-side validation errors are shown under their matching fields.
     if (result.error.fieldErrors) {
       for (const [name, keys] of Object.entries(result.error.fieldErrors)) {
         const [key] = keys;

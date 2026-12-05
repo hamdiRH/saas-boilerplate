@@ -51,7 +51,7 @@ const SiteHeader = () => {
           <Link
             href="/sign-up"
             prefetch={false}
-            className={`${buttonVariants({ size: 'sm' })} hidden sm:inline-flex`}
+            className={`${buttonVariants({ size: 'sm' })} max-sm:hidden`}
           >
             {t('nav.getStarted')}
           </Link>

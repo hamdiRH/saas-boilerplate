@@ -193,6 +193,9 @@ importers:
       '@logtape/logtape':
         specifier: 2.4.2
         version: 2.4.2
+      '@radix-ui/react-direction':
+        specifier: 1.2.0
+        version: 1.2.0(@types/react@19.3.0)(react@19.3.1)
       '@react-email/components':
         specifier: 1.0.12
         version: 1.0.12(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -3339,6 +3342,15 @@ packages:
       proxy-agent:
         optional: true
       yauzl:
+        optional: true
+
+  '@radix-ui/react-direction@1.2.0':
+    resolution: {integrity: sha512-FtRA52a/r+LKStFT+neLUm+8vSe7wbzkbQGGeU8ixFiwC8NU14Evoq9ATECqL3eGbcUzJR4fyfA4KkK/q6dfqg==}
+    peerDependencies:
+      '@types/react': '*'
+      react: ^16.8 || ^17.0 || ^18.0 || ^19.0 || ^19.0.0-rc
+    peerDependenciesMeta:
+      '@types/react':
         optional: true
 
   '@react-email/body@0.3.0':
@@ -10613,6 +10625,12 @@ snapshots:
       yargs: 18.2.0
     optionalDependencies:
       proxy-agent: 8.0.3(supports-color@8.1.1)
+
+  '@radix-ui/react-direction@1.2.0(@types/react@19.3.0)(react@19.3.1)':
+    dependencies:
+      react: 19.3.1
+    optionalDependencies:
+      '@types/react': 19.3.0
 
   '@react-email/body@0.3.0(react@19.3.1)':
     dependencies:
