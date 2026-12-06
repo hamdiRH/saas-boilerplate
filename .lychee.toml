@@ -1,0 +1,12 @@
+# Link checker configuration
+accept = [200, 206, 429]
+exclude = [
+  '^https?://localhost',
+  '^https?://127\.0\.0\.1',
+  'OWNER/REPO',
+  'example\.com',
+  'your-app\.example',
+]
+exclude_path = ['node_modules', '.next', 'CHANGELOG.md', 'docs/tutorial', 'docs/roadmap']
+max_retries = 2
+timeout = 20

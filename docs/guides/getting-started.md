@@ -47,3 +47,5 @@ Run `pnpm check`. See the [testing guide](./testing.md) for the test layers and 
 | Passkey sign-in is unavailable | Use `http://localhost:3000` or HTTPS, and make sure it matches `NEXT_PUBLIC_APP_URL`. |
 | Line-ending changes on Windows | Set `git config core.autocrlf false`; the repository uses LF. |
 | Slow or locked files | Keep the checkout outside synchronized folders such as OneDrive. |
+
+For more setup issues, see the [troubleshooting guide](./troubleshooting.md).

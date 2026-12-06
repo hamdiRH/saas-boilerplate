@@ -1,5 +1,13 @@
 # Testing
 
+## Five test layers
+
+1. **Unit:** pure validation, permissions, formatting, and helpers (`pnpm test`).
+2. **Integration:** real Drizzle/Better Auth flows against an isolated in-memory PGlite database, also run by `pnpm test`.
+3. **Browser components:** interactive components in Chromium with localized messages and navigation mocks (`pnpm test:browser`).
+4. **End-to-end:** Playwright exercises complete user flows against a separate PGlite database and app port (`pnpm e2e`).
+5. **Visual regression:** the E2E page/theme/viewport matrix compares against CI-generated baselines (`pnpm e2e:visual`; see the [visual testing guide](./visual-testing.md)).
+
 | Command                  | What it runs                                         |
 | ------------------------ | ---------------------------------------------------- |
 | `pnpm test`              | Unit and integration tests (Node, in-memory PGlite)  |
@@ -25,6 +33,12 @@
 The E2E runner starts its own PGlite database on port 5434 and app on port 3100. Use `pnpm e2e:reset` before a clean run; it removes only E2E database/auth state and preserves the shared `.emails` directory.
 
 Browser component tests use `tests/utils/render.tsx` to provide English or French messages and `tests/utils/browser-mocks.tsx` for localized navigation. Prefer accessible roles and labels, and use `vi.waitFor` or `expect.element` instead of fixed delays.
+
+## Security suites and coverage
+
+`tests/security/idor.test.ts` checks cross-tenant resource isolation; `authz-matrix.test.ts` checks the role/permission matrix; `action-coverage.test.ts` verifies protected Server Actions are registered in the matrix. `src/data/tenant-boundary.test.ts` and `src/data/guard-coverage.test.ts` enforce raw-database import and page-guard boundaries. Extend these alongside any new tenant resource, permission, action, or protected page.
+
+`pnpm test:coverage` enforces repository-wide floors of **68% lines, 67% functions, 67% statements, and 64% branches**. Additional line floors are 70% for account/auth/forms/org components, 74% for `src/data/**`, and 83% for `src/libs/**`. Use `pnpm coverage:summary` to inspect per-area results; add tests rather than lowering the thresholds or excluding changed files.
 
 ## Rules
 

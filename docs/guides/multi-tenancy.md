@@ -2,11 +2,17 @@
 
 Organizations are the tenant boundary. Organization roles and permissions are defined in [`src/libs/permissions.ts`](../../src/libs/permissions.ts); platform-admin access is a separate role. For the role matrix and owner/member-management rules, see [`rbac.md`](./rbac.md).
 
+## Model, workspaces, and routes
+
+Better Auth stores an **organization**, its **members** (the user-to-organization membership and role), and **invitations** (pending membership with an assigned role). Tenant pages live under `/dashboard/[orgSlug]` inside the locale route group, for example `src/app/[locale]/(app)/dashboard/[orgSlug]/projects/`. The slug selects the organization; it is not proof that the current user belongs to it.
+
+New users receive a personal workspace by default. `AUTO_CREATE_PERSONAL_ORG=false` disables automatic workspace creation, but does not disable organization membership or tenant authorization.
+
 ## Authorization layers
 
 1. **Session and membership:** Pages use `requireOrgMember(orgSlug)` or a permission-aware page guard. Server Actions resolve membership with `getOrgMembershipOrThrow`. A user who is not a member gets a not-found response, so tenant existence is not disclosed.
 2. **Permission:** `requirePagePermission` handles page access; `withOrgPermission` wraps tenant Server Actions. Roles are read from the database for each request. Client-side permission helpers only control presentation and are never a security boundary.
-3. **Data scope:** Tenant feature code accesses data through `tenantDb(orgId)` in `src/data/tenant-db.ts`. Do not import `@/db/client` or `@/db/schema` from `src/app`, `src/components`, or `src/actions`; `src/data/tenant-boundary.test.ts` enforces this boundary.
+3. **Data scope:** Tenant feature code accesses data through `tenantDb(orgId)` in `src/data/tenant-db.ts`. This centralizes tenant predicates and keeps feature routes/actions from issuing unscoped queries. Resolve and authorize the organization before creating the tenant-scoped repository; the helper does not replace the session or permission guard. Do not import `@/db/client` or `@/db/schema` from `src/app`, `src/components`, or `src/actions`; `src/data/tenant-boundary.test.ts` enforces this boundary.
 
 ## Adding a tenant-scoped resource
 

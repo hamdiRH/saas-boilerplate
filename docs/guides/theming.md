@@ -4,7 +4,7 @@
 
 | What | Where |
 | --- | --- |
-| Product name, URL, support email, social links | `.env` (`NEXT_PUBLIC_APP_NAME`, `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_SUPPORT_EMAIL`) and `src/config/brand.ts` |
+| Product name, URL, support email, social links | `.env.local` (`NEXT_PUBLIC_APP_NAME`, `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_SUPPORT_EMAIL`) and `src/config/brand.ts` |
 | Colours, radius | `src/styles/theme.css` (OKLCH tokens, light and dark) |
 | Accent colour | `NEXT_PUBLIC_ACCENT=neutral\|blue\|green` (presets in `theme.css`) |
 | Logo mark | `src/components/layout/logo.tsx` |

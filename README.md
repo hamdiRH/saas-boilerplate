@@ -81,7 +81,8 @@ Sign in at <http://localhost:3000/sign-in> with `demo@example.com` / `Demo-Passw
 | `pnpm db:migrate` / `pnpm db:seed` / `pnpm db:studio` / `pnpm db:reset` | Local database workflow |
 | `pnpm admin:grant` | Grant platform-admin access to a verified user listed in `ADMIN_EMAILS` |
 | `pnpm i18n:check` | Check translations for missing keys and invalid ICU messages |
-| `pnpm docs:env` / `pnpm docs:check-env` | Generate or verify the environment reference |
+| `pnpm docs:env` | Regenerate the environment reference |
+| `pnpm docs:check` | Verify environment docs and pnpm commands in examples and guides |
 | `pnpm release:dry` | Preview release analysis without publishing |
 
 See `package.json` for the complete script list.
@@ -103,13 +104,11 @@ e2e/  tests/  .storybook/  docs/  scripts/  loadtest/
 
 ## Documentation
 
-| Start here | Build | Operate |
+| Start here | Build product | Operate and quality |
 | --- | --- | --- |
-| [Getting started](docs/guides/getting-started.md) | [Adding a feature](docs/guides/adding-a-feature.md) | [Releasing](docs/guides/releasing.md) |
-| [Environment](docs/guides/environment.md) | [Authentication](docs/guides/auth.md) · [security details](docs/guides/auth-security.md) | [Observability](docs/guides/observability.md) |
-| [Database](docs/guides/database.md) | [Multi-tenancy](docs/guides/multi-tenancy.md) · [RBAC](docs/guides/rbac.md) | [Security](docs/guides/security.md) |
-| [Troubleshooting](docs/guides/troubleshooting.md) | [Testing](docs/guides/testing.md) · [Accessibility](docs/guides/accessibility.md) | [Security](docs/guides/security.md) |
-| [Upgrading](docs/guides/upgrading.md) | [i18n](docs/guides/i18n.md) · [Theming](docs/guides/theming.md) | [Performance](docs/guides/performance.md) · [SEO](docs/guides/seo.md) |
+| [Getting started](docs/guides/getting-started.md) · [Environment](docs/guides/environment.md) | [Adding a feature](docs/guides/adding-a-feature.md) · [Authentication](docs/guides/auth.md) · [Social auth](docs/guides/social-auth.md) | [Testing](docs/guides/testing.md) · [Visual testing](docs/guides/visual-testing.md) · [Observability](docs/guides/observability.md) |
+| [Database](docs/guides/database.md) · [Docker](docs/guides/docker.md) | [Auth security](docs/guides/auth-security.md) · [Multi-tenancy](docs/guides/multi-tenancy.md) · [RBAC](docs/guides/rbac.md) | [Security](docs/guides/security.md) · [Performance](docs/guides/performance.md) · [SEO](docs/guides/seo.md) |
+| [Troubleshooting](docs/guides/troubleshooting.md) · [Upgrading](docs/guides/upgrading.md) | [i18n](docs/guides/i18n.md) · [Theming](docs/guides/theming.md) · [Accessibility](docs/guides/accessibility.md) | [Releasing](docs/guides/releasing.md) · [AI agents](docs/guides/ai-agents.md) · [Knip](docs/guides/knip.md) · [Azure DevOps](docs/guides/azure-devops.md) |
 
 For repository conventions and architecture boundaries, read [`AGENTS.md`](AGENTS.md).
 

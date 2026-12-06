@@ -29,7 +29,7 @@ BREAKING CHANGE: accounts created before 1.4 must verify their email. See the mi
 1. Determines the next version from commits, updates `CHANGELOG.md` and `package.json`.
 2. Commits those files as `chore(release): x.y.z [skip ci]`.
 3. Creates a `vX.Y.Z` tag and GitHub Release with generated notes.
-4. The tag starts the deployment workflow; see [Deployment](./deployment.md).
+4. Release automation is defined in [`.github/workflows/release.yml`](../../.github/workflows/release.yml). Deployment configuration is a separate workflow concern.
 
 ## Previewing a release safely
 
@@ -43,4 +43,4 @@ Dry-run mode does not create a release, tag, or release commit.
 
 ## Hotfixes and rollback
 
-Fix the issue on a branch and merge a `fix:` commit to produce a patch release. To undo a bad release, ship a `revert:` commit and follow the rollback runbook in [Deployment](./deployment.md#rollback-runbook).
+Fix the issue on a branch and merge a `fix:` commit to produce a patch release. To undo a bad release, ship a `revert:` commit. Before reverting a database change, follow the expand/contract guidance in the [database guide](./database.md#expandcontract) so the rollback code remains compatible with the deployed schema.

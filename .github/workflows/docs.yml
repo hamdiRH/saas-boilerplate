@@ -1,0 +1,111 @@
+name: Docs
+
+on:
+  pull_request:
+    paths:
+      - '**/*.md'
+      - 'docs/**'
+      - '.env.example'
+      - '.nvmrc'
+      - 'scripts/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'drizzle/**'
+      - '.lychee.toml'
+      - '.github/workflows/docs.yml'
+      - 'src/libs/env.ts'
+  schedule:
+    - cron: '0 6 * * 3'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  links:
+    name: Links
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: lycheeverse/lychee-action@v2
+        with:
+          args: --config .lychee.toml --no-progress '**/*.md'
+          fail: true
+
+  consistency:
+    name: Env table and commands
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - run: pnpm docs:check
+
+  quickstart:
+    name: README quick start from scratch
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_PUBLIC_APP_NAME: SaaS Boilerplate
+      ALLOW_LOCAL_SERVICES: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Time the documented steps
+        shell: bash
+        run: |
+          set -euo pipefail
+          start=$(date +%s)
+          pnpm install --frozen-lockfile
+          cp .env.example .env.local
+          pnpm setup:env
+
+          db_pid=''
+          app_pid=''
+          cleanup() {
+            if [ -n "$app_pid" ]; then kill "$app_pid" 2>/dev/null || true; fi
+            if [ -n "$db_pid" ]; then kill "$db_pid" 2>/dev/null || true; fi
+          }
+          trap cleanup EXIT
+
+          pnpm db:server > /tmp/saas-docs-db.log 2>&1 &
+          db_pid=$!
+          db_ready=false
+          for attempt in $(seq 1 30); do
+            if pnpm db:ping >/dev/null 2>&1; then
+              db_ready=true
+              break
+            fi
+            sleep 1
+          done
+          if [ "$db_ready" != true ]; then
+            cat /tmp/saas-docs-db.log
+            echo 'PGlite did not become ready in 30 seconds.'
+            exit 1
+          fi
+
+          pnpm db:migrate
+          pnpm db:seed
+          pnpm build
+
+          pnpm start > /tmp/saas-docs-app.log 2>&1 &
+          app_pid=$!
+          app_ready=false
+          for attempt in $(seq 1 30); do
+            if curl -fsS --max-time 10 http://localhost:3000/api/health >/dev/null; then
+              app_ready=true
+              break
+            fi
+            sleep 2
+          done
+          if [ "$app_ready" != true ]; then
+            cat /tmp/saas-docs-app.log
+            echo 'The production server did not become healthy in 60 seconds.'
+            exit 1
+          fi
+          curl -fsSL --max-time 10 -o /dev/null http://localhost:3000/
+          echo "Quick start took $(( $(date +%s) - start )) seconds"
