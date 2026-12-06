@@ -9,7 +9,10 @@ const config: KnipConfig = {
     'src/templates/emails/**/*.tsx',
     'scripts/**/*.{ts,mjs}',
     'src/sw/{sw,kill}.ts',
+    'src/sentry.server.config.ts',
     'src/libs/auth-providers.ts',
+    'checkly.config.ts',
+    '__checks__/**/*.ts',
     '.storybook/stubs/*.ts',
     // 'e2e/**/*.ts',
     // 'src/**/*.stories.{ts,tsx}',
@@ -18,8 +21,9 @@ const config: KnipConfig = {
   ],
   // shadcn primitives intentionally export more than we use
   ignore: ['src/components/ui/**', 'src/db/**', 'src/libs/auth.ts'],
+  // Geist is consumed as a font asset path so its preload option can be configured.
   // UI primitives are intentionally ignored as entry points, including their package imports.
-  ignoreDependencies: ['@faker-js/faker', '@react-email/ui'],
+  ignoreDependencies: ['@faker-js/faker', '@react-email/ui', 'geist'],
   project: ['src/**/*.{ts,tsx,css}', 'scripts/**/*.{ts,mjs}'],
 };
 

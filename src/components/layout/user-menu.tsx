@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 
+import { useConsent } from '@/components/consent/consent-provider';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import {
   DropdownMenu,
@@ -13,6 +14,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Link, useRouter } from '@/i18n/navigation';
+import { resetAnalytics } from '@/libs/analytics/client';
 import { authClient } from '@/libs/auth-client';
 import { clearPwaData } from '@/libs/pwa/register';
 
@@ -32,9 +34,12 @@ function initials(name: string) {
 
 export function UserMenu({ isAdmin = false, user }: Props) {
   const t = useTranslations('auth.userMenu');
+  const footerT = useTranslations('footer');
+  const { openSettings } = useConsent();
   const router = useRouter();
 
   async function signOut() {
+    resetAnalytics();
     // invalidates the session server-side and clears the cookie
     await authClient.signOut();
     // Nothing from this session may stay readable on a shared device.
@@ -45,10 +50,11 @@ export function UserMenu({ isAdmin = false, user }: Props) {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger aria-label={t('menuLabel')}>
+      <DropdownMenuTrigger>
         <Avatar className="size-8">
           <AvatarFallback>{initials(user.name) || '?'}</AvatarFallback>
         </Avatar>
+        <span className="sr-only"> {t('menuLabel')}</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
         <DropdownMenuGroup>
@@ -61,6 +67,7 @@ export function UserMenu({ isAdmin = false, user }: Props) {
         {isAdmin ? (
           <DropdownMenuItem render={<Link href="/admin/users" />}>{t('admin')}</DropdownMenuItem>
         ) : null}
+        <DropdownMenuItem onSelect={openSettings}>{footerT('cookieSettings')}</DropdownMenuItem>
         <DropdownMenuItem onClick={signOut}>{t('signOut')}</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

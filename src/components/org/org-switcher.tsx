@@ -3,7 +3,6 @@
 import { ChevronsUpDown } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useParams } from 'next/navigation';
-import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -17,6 +16,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Link, useRouter } from '@/i18n/navigation';
 import { authClient } from '@/libs/auth-client';
+import { notify } from '@/libs/notify';
 
 interface Props {
   organizations: { id: string; name: string; slug: string }[];
@@ -32,10 +32,10 @@ export function OrgSwitcher({ organizations }: Props) {
     try {
       const { error } = await authClient.organization.setActive({ organizationId: org.id });
       if (error) {
-        toast.error(t('activeFailed'));
+        notify.error(t('activeFailed'));
       }
     } catch {
-      toast.error(t('activeFailed'));
+      notify.error(t('activeFailed'));
     }
     router.push(`/dashboard/${org.slug}`);
   }
@@ -44,13 +44,9 @@ export function OrgSwitcher({ organizations }: Props) {
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
-          <Button
-            variant="outline"
-            size="sm"
-            aria-label={t('label')}
-            className="max-w-52 justify-between"
-          >
+          <Button variant="outline" size="sm" className="max-w-52 justify-between">
             <span className="truncate">{current?.name ?? t('label')}</span>
+            {current ? <span className="sr-only"> {t('label')}</span> : null}
             <ChevronsUpDown className="size-4 shrink-0 opacity-50" aria-hidden />
           </Button>
         }

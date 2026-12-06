@@ -15,6 +15,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Field, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { trackEvent } from '@/libs/analytics/client';
 import { authClient } from '@/libs/auth-client';
 import { authErrorKey } from '@/libs/auth-error-keys';
 import { backupCodeSchema, totpSchema } from '@/validations/security';
@@ -78,6 +79,7 @@ function EmailOtpForm({ callbackUrl }: { callbackUrl: string }) {
     if (failure) {
       return setError(authErrorKey(failure, 'auth.errors.invalidCode'));
     }
+    trackEvent('user_signed_in', { method: 'two_factor' });
     router.push(callbackUrl as Route);
     router.refresh();
   }
@@ -160,6 +162,7 @@ function TotpForm({ callbackUrl }: Props) {
         return;
       }
 
+      trackEvent('user_signed_in', { method: 'two_factor' });
       router.push(callbackUrl as Route);
       router.refresh();
     },
@@ -234,6 +237,7 @@ function BackupForm({ callbackUrl }: Props) {
       return;
     }
 
+    trackEvent('user_signed_in', { method: 'two_factor' });
     router.push(callbackUrl as Route);
     router.refresh();
   }

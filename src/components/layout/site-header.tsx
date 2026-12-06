@@ -2,6 +2,7 @@ import type { Route } from 'next';
 import { useTranslations } from 'next-intl';
 
 import { LocaleSwitcher } from '@/components/layout/locale-switcher';
+import { Logo } from '@/components/layout/logo';
 import { MobileNav } from '@/components/layout/mobile-nav';
 import type { NavLink } from '@/components/layout/mobile-nav';
 import { buttonVariants } from '@/components/ui/button';
@@ -13,13 +14,15 @@ const SiteHeader = () => {
   const t = useTranslations();
   const links: readonly NavLink[] = [
     { href: '/', label: t('nav.home') },
+    { href: '/pricing', label: t('nav.pricing') },
+    { href: '/about', label: t('nav.about') },
     { href: '/contact', label: t('nav.contact') },
   ];
   return (
     <header className="border-b">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
-        <Link href="/" className="font-semibold">
-          {t('common.appName')}
+        <Link href="/" className="inline-flex">
+          <Logo />
         </Link>
 
         <nav className="hidden items-center gap-6 text-sm md:flex">
@@ -38,12 +41,17 @@ const SiteHeader = () => {
           <LocaleSwitcher />
           <ThemeToggle />
           {/* Links styled as buttons: a <button> must never wrap an <a>. */}
-          <Link href="/sign-in" className={buttonVariants({ size: 'sm', variant: 'ghost' })}>
+          <Link
+            href="/sign-in"
+            prefetch={false}
+            className={buttonVariants({ size: 'sm', variant: 'ghost' })}
+          >
             {t('nav.signIn')}
           </Link>
           <Link
             href="/sign-up"
-            className={`${buttonVariants({ size: 'sm' })} hidden sm:inline-flex`}
+            prefetch={false}
+            className={`${buttonVariants({ size: 'sm' })} max-sm:hidden`}
           >
             {t('nav.getStarted')}
           </Link>

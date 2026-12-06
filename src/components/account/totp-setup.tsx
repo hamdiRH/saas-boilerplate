@@ -4,7 +4,6 @@ import { useTranslations } from 'next-intl';
 import { QRCodeSVG } from 'qrcode.react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import { toast } from 'sonner';
 
 import { BackupCodes } from '@/components/account/backup-codes';
 import { FormError } from '@/components/forms/form-error';
@@ -14,6 +13,7 @@ import { Label } from '@/components/ui/label';
 import { useRouter } from '@/i18n/navigation';
 import { authClient } from '@/libs/auth-client';
 import { authErrorKey } from '@/libs/auth-error-keys';
+import { notify } from '@/libs/notify';
 import { secretFromTotpUri } from '@/utils/totp';
 
 type Step = 'start' | 'scan' | 'backup';
@@ -71,7 +71,7 @@ export function TotpSetup() {
       setError(authErrorKey(failure, 'auth.errors.invalidCode'));
       return;
     }
-    toast.success(t('enabled'));
+    notify.success(t('enabled'));
     setStep('backup');
   }
 

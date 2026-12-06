@@ -1,5 +1,6 @@
 const KEYS: Record<string, string> = {
   EMAIL_NOT_VERIFIED: 'auth.errors.emailNotVerified',
+  EMAIL_REJECTED: 'validation.emailRejected',
   INVALID_EMAIL_OR_PASSWORD: 'auth.errors.invalidCredentials',
   INVALID_PASSWORD: 'auth.errors.wrongPassword',
   INVALID_TOKEN: 'auth.errors.invalidToken',

@@ -1,8 +1,10 @@
-import { getTranslations } from 'next-intl/server';
+import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { Suspense } from 'react';
 
 import { ImpersonationBanner } from '@/components/admin/impersonation-banner';
+import { AnalyticsIdentity } from '@/components/analytics/analytics-identity';
+import { Logo } from '@/components/layout/logo';
 import { MobileNav } from '@/components/layout/mobile-nav';
 import { ThemeToggle } from '@/components/layout/theme-toggle';
 import { UserMenu } from '@/components/layout/user-menu';
@@ -14,17 +16,23 @@ import { requireSession } from '@/data/session';
 
 export const instant = false;
 
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+};
+
 async function AuthenticatedAppLayout({ children }: { children: ReactNode }) {
   // cached per request; pages call it too
-  const { user } = await requireSession();
-  const [organizations, t] = await Promise.all([listMyOrganizations(), getTranslations()]);
+  const session = await requireSession();
+  const { user } = session;
+  const organizations = await listMyOrganizations();
 
   return (
     <>
+      {session.session.impersonatedBy ? null : <AnalyticsIdentity userId={session.user.id} />}
       <ImpersonationBanner />
       <div className="flex min-h-screen">
         <aside className="hidden w-60 shrink-0 border-e p-4 md:block">
-          <p className="mb-6 font-semibold">{t('common.appName')}</p>
+          <Logo className="mb-6" />
           <AppNav />
         </aside>
 
@@ -42,7 +50,7 @@ async function AuthenticatedAppLayout({ children }: { children: ReactNode }) {
               />
             </div>
           </header>
-          <main id="main" className="flex-1 p-6">
+          <main id="main" tabIndex={-1} className="flex-1 p-6">
             {children}
           </main>
         </div>
@@ -62,7 +70,7 @@ function AppLayoutFallback() {
         <header className="flex h-14 items-center border-b px-4">
           <Skeleton className="h-4 w-24" />
         </header>
-        <main className="flex-1 p-6">
+        <main id="main" tabIndex={-1} className="flex-1 p-6">
           <Skeleton className="h-8 w-40" />
         </main>
       </div>

@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Suspense } from 'react';
 
@@ -5,9 +6,15 @@ import { ForgotPasswordForm } from '@/components/auth/forgot-password-form';
 import { Skeleton } from '@/components/ui/skeleton';
 import { requireGuest } from '@/data/session';
 import { Link } from '@/i18n/navigation';
+import { siteMetadata } from '@/libs/site-metadata';
 
 interface ForgotPasswordPageProps {
   params: Promise<{ locale: string }>;
+}
+
+export async function generateMetadata({ params }: ForgotPasswordPageProps): Promise<Metadata> {
+  const { locale } = await params;
+  return siteMetadata({ locale, key: 'forgotPassword', path: '/forgot-password', noindex: true });
 }
 
 async function ForgotPasswordContent({ params }: ForgotPasswordPageProps) {

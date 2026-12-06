@@ -2,13 +2,13 @@
 
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { toast } from 'sonner';
 
 import { FormError } from '@/components/forms/form-error';
 import { Button } from '@/components/ui/button';
 import { useRouter } from '@/i18n/navigation';
 import { authClient } from '@/libs/auth-client';
 import { authErrorKey } from '@/libs/auth-error-keys';
+import { notify } from '@/libs/notify';
 
 interface Props {
   invitationId: string;
@@ -52,13 +52,13 @@ export function AcceptInvitationButtons({ invitationId, orgName, orgSlug }: Prop
           organizationId,
         });
         if (activeError) {
-          toast.error(t('activeFailed'));
+          notify.error(t('activeFailed'));
         }
       } catch {
-        toast.error(t('activeFailed'));
+        notify.error(t('activeFailed'));
       }
     }
-    toast.success(t('joined', { org: orgName }));
+    notify.success(t('joined', { org: orgName }));
     router.push(`/dashboard/${orgSlug}`);
     router.refresh();
   }
@@ -80,7 +80,7 @@ export function AcceptInvitationButtons({ invitationId, orgName, orgSlug }: Prop
       setBusy(false);
       return;
     }
-    toast(t('declined'));
+    notify.info(t('declined'));
     router.push('/dashboard');
     router.refresh();
   }

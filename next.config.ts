@@ -1,29 +1,36 @@
 import bundleAnalyzer from '@next/bundle-analyzer';
+import { withSentryConfig } from '@sentry/nextjs/config';
 import { createJiti } from 'jiti';
 import type { NextConfig } from 'next';
 import createNextIntlPlugin from 'next-intl/plugin';
 
-import type { getSecurityHeaders as getSecurityHeadersType } from './src/libs/security-headers';
+import { Env } from './src/libs/env';
+import type { buildSecurityHeaders as buildSecurityHeadersType } from './src/libs/security-headers';
 
 const withBundleAnalyzer = bundleAnalyzer({ enabled: process.env.ANALYZE === 'true' });
 
 const jiti = createJiti(import.meta.url);
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
+const posthogHost = process.env.NEXT_PUBLIC_POSTHOG_HOST ?? 'https://eu.i.posthog.com';
+const posthogAssets = posthogHost.replace('.i.posthog.com', '-assets.i.posthog.com');
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  skipTrailingSlashRedirect: true,
   experimental: {
     agentFeedback: true,
     useOffline: true,
   },
   async headers() {
-    const { getSecurityHeaders } = await jiti.import<{
-      getSecurityHeaders: typeof getSecurityHeadersType;
+    const { buildSecurityHeaders } = await jiti.import<{
+      buildSecurityHeaders: typeof buildSecurityHeadersType;
     }>('./src/libs/security-headers');
 
     return [
       {
-        headers: getSecurityHeaders({ isProduction: process.env.NODE_ENV === 'production' }),
+        headers: buildSecurityHeaders({
+          production: process.env.NODE_ENV === 'production',
+        }),
         source: '/:path*',
       },
       {
@@ -34,6 +41,18 @@ const nextConfig: NextConfig = {
           { key: 'Content-Security-Policy', value: "default-src 'self'; script-src 'self'" },
         ],
         source: '/sw.js',
+      },
+    ];
+  },
+  rewrites() {
+    return [
+      {
+        source: '/ingest/static/:path*',
+        destination: `${posthogAssets}/static/:path*`,
+      },
+      {
+        source: '/ingest/:path*',
+        destination: `${posthogHost}/:path*`,
       },
     ];
   },
@@ -64,4 +83,13 @@ const validateEnvironment = async (): Promise<void> => {
 
 void validateEnvironment();
 
-export default withBundleAnalyzer(withNextIntl(nextConfig));
+const config = withBundleAnalyzer(withNextIntl(nextConfig));
+
+export default withSentryConfig(config, {
+  org: Env.SENTRY_ORG,
+  project: Env.SENTRY_PROJECT,
+  authToken: Env.SENTRY_AUTH_TOKEN,
+  silent: !Env.SENTRY_AUTH_TOKEN,
+  widenClientFileUpload: true,
+  sourcemaps: { deleteSourcemapsAfterUpload: true },
+});

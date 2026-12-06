@@ -3,6 +3,7 @@
 import { withOrgPermission } from '@/data/authz';
 import { getSessionOrThrow } from '@/data/session';
 import { tenantDb } from '@/data/tenant-db';
+import { trackServer } from '@/libs/analytics/server';
 import { NotFoundError } from '@/libs/errors';
 import { createAction } from '@/utils/action';
 import type {
@@ -25,6 +26,9 @@ const handleCreate = createAction(
         { name: input.name, description: input.description || null, status: input.status },
         session.user.id,
       );
+      if (!session.session.impersonatedBy) {
+        await trackServer(session.user.id, 'project_created', { status: input.status });
+      }
       return { id: row.id };
     },
   ),

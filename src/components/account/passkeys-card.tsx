@@ -1,16 +1,17 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
+import { KeyRound } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
-import { toast } from 'sonner';
 
 import { deletePasskey } from '@/actions/security';
 import { ReauthNotice } from '@/components/account/reauth-notice';
 import { FormError } from '@/components/forms/form-error';
 import { SubmitButton } from '@/components/forms/submit-button';
 import { TextField } from '@/components/forms/text-field';
+import { EmptyState } from '@/components/layout/empty-state';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -19,11 +20,13 @@ import { usePasskeySupport } from '@/hooks/use-passkey-support';
 import { useRouter } from '@/i18n/navigation';
 import { authClient } from '@/libs/auth-client';
 import { authErrorKey } from '@/libs/auth-error-keys';
+import { notify } from '@/libs/notify';
 import { passkeyNameSchema } from '@/validations/security';
 import type { PasskeyNameInput } from '@/validations/security';
 
 export function PasskeysCard({ passkeys }: { passkeys: PasskeySummary[] }) {
   const t = useTranslations('security.passkeys');
+  const tEmpty = useTranslations('empty.passkeys');
   const format = useFormatter();
   const router = useRouter();
   const supported = usePasskeySupport();
@@ -45,7 +48,7 @@ export function PasskeysCard({ passkeys }: { passkeys: PasskeySummary[] }) {
       setFormError(authErrorKey(error, 'auth.errors.passkeyFailed'));
       return;
     }
-    toast.success(t('added'));
+    notify.success(t('added'));
     form.reset();
     router.refresh();
   }
@@ -54,7 +57,7 @@ export function PasskeysCard({ passkeys }: { passkeys: PasskeySummary[] }) {
     startTransition(async () => {
       const result = await deletePasskey({ id });
       if (result.ok) {
-        toast.success(t('removed'));
+        notify.success(t('removed'));
         router.refresh();
       } else if (result.error.code === 'REAUTH_REQUIRED') {
         setNeedsReauth(true);
@@ -82,7 +85,7 @@ export function PasskeysCard({ passkeys }: { passkeys: PasskeySummary[] }) {
         setFormError(authErrorKey(error));
         return;
       }
-      toast.success(t('renamed'));
+      notify.success(t('renamed'));
       setEditing(null);
       router.refresh();
     });
@@ -98,7 +101,7 @@ export function PasskeysCard({ passkeys }: { passkeys: PasskeySummary[] }) {
       <FormError messageKey={formError} />
 
       {passkeys.length === 0 ? (
-        <p className="text-muted-foreground text-sm">{t('empty')}</p>
+        <EmptyState icon={KeyRound} title={tEmpty('title')} description={tEmpty('description')} />
       ) : (
         <ul className="divide-y rounded-md border">
           {passkeys.map((item) => (

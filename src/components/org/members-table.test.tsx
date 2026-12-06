@@ -107,6 +107,6 @@ test('removes a manageable member and refreshes the directory', async () => {
   await vi.waitFor(() =>
     expect(removeMember).toHaveBeenCalledWith({ orgSlug: 'acme', memberId: 'admin-id' }),
   );
-  expect(toastSuccess).toHaveBeenCalledOnce();
+  await vi.waitFor(() => expect(toastSuccess).toHaveBeenCalledOnce());
   expect(refresh).toHaveBeenCalledOnce();
 });

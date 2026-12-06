@@ -29,7 +29,7 @@ export function ForgotPasswordForm() {
       email,
       redirectTo: getPathname({ href: '/reset-password', locale }),
     });
-    // ALWAYS the same confirmation → no account enumeration
+    // Always return the same confirmation to prevent account enumeration.
     setSentTo(email);
   }
 

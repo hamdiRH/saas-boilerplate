@@ -34,5 +34,5 @@ test('requests a confirmation for the new email and clears the form on success',
     }),
   );
   await expect.element(email).toHaveValue('');
-  expect(toastSuccess).toHaveBeenCalledOnce();
+  await vi.waitFor(() => expect(toastSuccess).toHaveBeenCalledOnce());
 });

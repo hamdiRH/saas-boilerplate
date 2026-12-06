@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { hasLocale } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
@@ -8,9 +9,15 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { requireGuest } from '@/data/session';
 import { Link } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
+import { siteMetadata } from '@/libs/site-metadata';
 
 interface SignUpPageProps {
   params: Promise<{ locale: string }>;
+}
+
+export async function generateMetadata({ params }: SignUpPageProps): Promise<Metadata> {
+  const { locale } = await params;
+  return siteMetadata({ locale, key: 'signUp', path: '/sign-up', noindex: true });
 }
 
 async function SignUpContent({ params }: SignUpPageProps) {

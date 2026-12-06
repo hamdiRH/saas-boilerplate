@@ -1,0 +1,30 @@
+name: RTL review
+
+on:
+  schedule:
+    - cron: '0 6 * * 2'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  NEXT_PUBLIC_APP_NAME: Nexora
+  BETTER_AUTH_SECRET: ci-only-secret-ci-only-secret-0123456789
+
+jobs:
+  rtl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm e2e:rtl
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: rtl-report
+          path: |
+            playwright-report
+            test-results

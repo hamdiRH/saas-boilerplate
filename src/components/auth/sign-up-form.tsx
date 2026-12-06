@@ -12,6 +12,7 @@ import { PasswordField } from '@/components/forms/password-field';
 import { SubmitButton } from '@/components/forms/submit-button';
 import { TextField } from '@/components/forms/text-field';
 import { getPathname } from '@/i18n/navigation';
+import { trackEvent } from '@/libs/analytics/client';
 import { authClient } from '@/libs/auth-client';
 import { authErrorKey } from '@/libs/auth-error-keys';
 import { signUpSchema } from '@/validations/auth';
@@ -44,6 +45,7 @@ export function SignUpForm() {
       setFormError(authErrorKey(error));
       return;
     }
+    trackEvent('user_signed_up', { method: 'password' });
     setSubmittedEmail(values.email);
   }
 

@@ -33,7 +33,7 @@ export function ThemeToggle() {
       <DropdownMenuContent align="end">
         {themes.map(({ value, label, icon: Icon }) => (
           <DropdownMenuItem key={value} onClick={() => setTheme(value)}>
-            <Icon className="mr-2 size-4" />
+            <Icon className="ms-2 size-4" />
             {label}
           </DropdownMenuItem>
         ))}

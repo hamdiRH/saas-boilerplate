@@ -13,7 +13,8 @@ export default defineConfig({
     },
   },
   optimizeDeps: {
-    include: ['better-auth/plugins/access'],
+    include: ['better-auth/plugins/access', 'posthog-js'],
+    exclude: ['posthog-node'],
   },
   test: {
     coverage: {

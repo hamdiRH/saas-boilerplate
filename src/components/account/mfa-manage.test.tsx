@@ -37,7 +37,7 @@ test('regenerates backup codes and returns to MFA management after confirmation'
 
   await expect.element(screen.getByText('new-code')).toBeVisible();
   expect(generateBackupCodes).toHaveBeenCalledWith({ password: 'Current-Pass-123' });
-  expect(toastSuccess).toHaveBeenCalledOnce();
+  await vi.waitFor(() => expect(toastSuccess).toHaveBeenCalledOnce());
 
   await screen.getByText('I have saved my backup codes').click({ force: true });
   await screen.getByRole('button', { name: 'Done' }).click();
@@ -54,5 +54,5 @@ test('disables MFA with the confirmed password and refreshes the account', async
 
   await vi.waitFor(() => expect(disable).toHaveBeenCalledWith({ password: 'Current-Pass-123' }));
   expect(refresh).toHaveBeenCalledOnce();
-  expect(toastSuccess).toHaveBeenCalledOnce();
+  await vi.waitFor(() => expect(toastSuccess).toHaveBeenCalledOnce());
 });

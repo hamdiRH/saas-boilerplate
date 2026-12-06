@@ -7,6 +7,7 @@ import { redirect } from '@/i18n/navigation';
 import { AuthorizationError, NotFoundError } from '@/libs/errors';
 import { hasPermission } from '@/libs/permissions';
 import type { PermissionRequest } from '@/libs/permissions';
+import { bindContext } from '@/libs/request-context';
 
 import { findMembership } from './org-queries';
 import { getSessionOrThrow, requireSession } from './session';
@@ -58,6 +59,10 @@ export function withOrgPermission<Input extends { orgSlug: string }, Result>(
   request: PermissionRequest,
   handler: (input: Input, context: OrgContext) => Promise<Result>,
 ) {
-  return async (input: Input): Promise<Result> =>
-    handler(input, await requirePermission(input.orgSlug, request));
+  return async (input: Input): Promise<Result> => {
+    const context = await requirePermission(input.orgSlug, request);
+    return bindContext({ orgId: context.org.id, userId: context.session.user.id }, () =>
+      handler(input, context),
+    );
+  };
 }

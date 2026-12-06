@@ -34,6 +34,7 @@ test('submits valid data to the server action', async () => {
       email: 'ada@example.com',
       message: 'Hello there, this is a test.',
       name: 'Ada Lovelace',
+      website: '',
     }),
   );
 });
@@ -55,4 +56,23 @@ test('displays server-side field errors returned by the action', async () => {
   await screen.getByRole('button', { name: 'Send message' }).click();
 
   await expect.element(screen.getByText('Enter a valid email address')).toBeVisible();
+});
+
+test('displays the request reference for unexpected action errors', async () => {
+  submitContact.mockResolvedValue({
+    error: {
+      code: 'INTERNAL',
+      messageKey: 'errors.internal',
+      reference: 'trace-12345678',
+    },
+    ok: false,
+  });
+  const screen = await renderWithIntl(<ContactForm />);
+
+  await screen.getByLabelText('Name').fill('Ada Lovelace');
+  await screen.getByLabelText('Email').fill('ada@example.com');
+  await screen.getByLabelText('Message').fill('Hello there, this is a test.');
+  await screen.getByRole('button', { name: 'Send message' }).click();
+
+  await expect.element(screen.getByText('Reference: trace-12345678')).toBeVisible();
 });

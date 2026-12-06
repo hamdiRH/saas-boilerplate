@@ -3,7 +3,6 @@
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import { toast } from 'sonner';
 
 import { BackupCodes } from '@/components/account/backup-codes';
 import { FormError } from '@/components/forms/form-error';
@@ -22,6 +21,7 @@ import { Label } from '@/components/ui/label';
 import { useRouter } from '@/i18n/navigation';
 import { authClient } from '@/libs/auth-client';
 import { authErrorKey } from '@/libs/auth-error-keys';
+import { notify } from '@/libs/notify';
 
 function PasswordPrompt({
   id,
@@ -69,7 +69,7 @@ export function MfaManage() {
       return setError(authErrorKey(failure));
     }
 
-    toast.success(t('disabled'));
+    notify.success(t('disabled'));
     setOpen(false);
     router.refresh();
   }
@@ -86,7 +86,7 @@ export function MfaManage() {
       return setError(authErrorKey(failure));
     }
 
-    toast.success(t('regenerated'));
+    notify.success(t('regenerated'));
     setRegenPassword('');
     setRegenOpen(false);
     setNewCodes(data.backupCodes);

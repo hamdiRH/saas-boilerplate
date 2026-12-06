@@ -137,12 +137,8 @@ export default async function globalSetup(config: FullConfig) {
       throw new Error('The organization admin should have joined the owner organization');
     }
 
-    const promoted = await sessions
-      .get('owner')
-      ?.post('/api/auth/organization/update-member-role', {
-        data: { memberId: adminMember.id, role: 'admin', organizationId: org.id },
-      });
-    expect(promoted?.ok(), 'promote to admin').toBeTruthy();
+    // The HTTP route for role changes is disabled on purpose: seed the role directly.
+    await queryDb(`update member set role = 'admin' where id = $1`, [adminMember.id]);
 
     const projectId = randomUUID();
     await queryDb(

@@ -28,6 +28,6 @@ test('saves the updated profile name and refreshes server-rendered account detai
   await screen.getByRole('button', { name: 'Save changes' }).click();
 
   await vi.waitFor(() => expect(updateUser).toHaveBeenCalledWith({ name: 'Ada Byron' }));
-  expect(toastSuccess).toHaveBeenCalledOnce();
+  await vi.waitFor(() => expect(toastSuccess).toHaveBeenCalledOnce());
   expect(refresh).toHaveBeenCalledOnce();
 });

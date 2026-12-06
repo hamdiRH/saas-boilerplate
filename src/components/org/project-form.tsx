@@ -4,7 +4,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
 import { Controller, FormProvider, useForm } from 'react-hook-form';
-import { toast } from 'sonner';
 
 import { createProject, updateProject } from '@/actions/projects';
 import { FormError } from '@/components/forms/form-error';
@@ -20,6 +19,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { useRouter } from '@/i18n/navigation';
+import { notify } from '@/libs/notify';
 import { applyActionError } from '@/utils/form-errors';
 import { projectSchema } from '@/validations/project';
 import type { ProjectFormInput } from '@/validations/project';
@@ -56,7 +56,7 @@ export function ProjectForm({ orgSlug, project, onDone }: ProjectFormProps) {
       return;
     }
 
-    toast.success(project ? t('saved') : t('created'));
+    notify.success(project ? t('saved') : t('created'));
     onDone?.();
     if (project) {
       router.refresh();

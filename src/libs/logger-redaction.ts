@@ -1,7 +1,7 @@
 import type { LogRecord, Sink } from '@logtape/logtape';
 
 const SENSITIVE_KEY =
-  /pass(?:word)?|token|secret|authorization|cookie|api[-_]?key|otp|totp|backup.?codes?|verification.?code|private.?key/iu;
+  /pass(?:word)?|token|secret|session|authorization|cookie|api[-_]?key|otp|totp|backup.?codes?|verification.?code|private.?key/iu;
 export const REDACTED = '[REDACTED]';
 
 /** Deeply masks values whose KEY looks sensitive. Pure → easy to test. */
@@ -28,5 +28,9 @@ export function redactValue(value: unknown, depth = 0): unknown {
 /** Wraps a sink so every record is redacted before it is written anywhere. */
 export function withRedaction(sink: Sink): Sink {
   return (record: LogRecord) =>
-    sink({ ...record, properties: redactValue(record.properties) as Record<string, unknown> });
+    sink({
+      ...record,
+      message: record.message.map((part) => redactValue(part)),
+      properties: redactValue(record.properties) as Record<string, unknown>,
+    });
 }

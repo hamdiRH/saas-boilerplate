@@ -2,10 +2,10 @@
 
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
 import { usePwa } from '@/hooks/use-pwa';
+import { notify } from '@/libs/notify';
 
 export function PwaStatus() {
   const t = useTranslations('pwa.status');
@@ -16,9 +16,9 @@ export function PwaStatus() {
     setBusy(true);
     try {
       await clearOfflineData();
-      toast.success(t('cleared'));
+      notify.success(t('cleared'));
     } catch {
-      toast.error(t('clearFailed'));
+      notify.error(t('clearFailed'));
     }
     setBusy(false);
   }

@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { expect, test, vi } from 'vitest';
 import { render } from 'vitest-browser-react';
 
+import { ConsentProvider } from '@/components/consent/consent-provider';
 import { UserMenu } from '@/components/layout/user-menu';
 import messages from '@/locales/en.json';
 
@@ -16,11 +17,13 @@ vi.mock('@/i18n/navigation', () => ({
 test('opens the user menu with its group label and sign-out action', async () => {
   const screen = await render(
     <NextIntlClientProvider locale="en" messages={messages}>
-      <UserMenu user={{ email: 'ada@example.com', name: 'Ada Lovelace' }} />
+      <ConsentProvider>
+        <UserMenu user={{ email: 'ada@example.com', name: 'Ada Lovelace' }} />
+      </ConsentProvider>
     </NextIntlClientProvider>,
   );
 
-  await screen.getByRole('button', { name: 'Account menu' }).click();
+  await screen.getByRole('button', { name: 'AL Account menu' }).click();
 
   await expect.element(screen.getByText('Signed in as')).toBeVisible();
   await expect.element(screen.getByText('ada@example.com')).toBeVisible();
@@ -32,10 +35,12 @@ test('opens the user menu with its group label and sign-out action', async () =>
 test('shows the admin console link only for platform admins', async () => {
   const screen = await render(
     <NextIntlClientProvider locale="en" messages={messages}>
-      <UserMenu isAdmin user={{ email: 'ada@example.com', name: 'Ada Lovelace' }} />
+      <ConsentProvider>
+        <UserMenu isAdmin user={{ email: 'ada@example.com', name: 'Ada Lovelace' }} />
+      </ConsentProvider>
     </NextIntlClientProvider>,
   );
 
-  await screen.getByRole('button', { name: 'Account menu' }).click();
+  await screen.getByRole('button', { name: 'AL Account menu' }).click();
   await expect.element(screen.getByRole('link', { name: 'Admin' })).toBeVisible();
 });

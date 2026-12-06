@@ -1,8 +1,9 @@
+import { UserSearch } from 'lucide-react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
-import { Suspense } from 'react';
 import { z } from 'zod';
 
+import { EmptyState } from '@/components/layout/empty-state';
 import { PageHeader } from '@/components/layout/page-header';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -43,7 +44,10 @@ async function AdminUsersContent({ params, searchParams }: AdminUsersPageProps) 
     pageSize: PAGE_SIZE,
   });
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const t = await getTranslations('admin.users');
+  const [t, tEmpty] = await Promise.all([
+    getTranslations('admin.users'),
+    getTranslations('empty.users'),
+  ]);
 
   const href = (target: number) =>
     `/admin/users?${new URLSearchParams({
@@ -71,7 +75,7 @@ async function AdminUsersContent({ params, searchParams }: AdminUsersPageProps) 
       </search>
 
       {items.length === 0 ? (
-        <p className="text-muted-foreground text-sm">{t('noResults')}</p>
+        <EmptyState icon={UserSearch} title={tEmpty('title')} description={tEmpty('description')} />
       ) : (
         <div className="overflow-x-auto rounded-md border">
           <table className="w-full text-sm">
@@ -132,9 +136,5 @@ async function AdminUsersContent({ params, searchParams }: AdminUsersPageProps) 
 }
 
 export default function AdminUsersPage(props: AdminUsersPageProps) {
-  return (
-    <Suspense fallback={null}>
-      <AdminUsersContent {...props} />
-    </Suspense>
-  );
+  return <AdminUsersContent {...props} />;
 }

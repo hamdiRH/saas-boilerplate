@@ -48,7 +48,7 @@ test('revokes an individual session and refreshes the session list', async () =>
 
   await screen.getByRole('button', { name: 'Revoke' }).click();
   await vi.waitFor(() => expect(revokeSession).toHaveBeenCalledWith({ sessionId: 'other' }));
-  expect(toastSuccess).toHaveBeenCalledOnce();
+  await vi.waitFor(() => expect(toastSuccess).toHaveBeenCalledOnce());
   expect(refresh).toHaveBeenCalledOnce();
 });
 

@@ -65,7 +65,13 @@ Update this file at the end of every sprint. It is the first file an agent or a 
 
 ## Nexora branding (D13, `feat/d13-nexora-brand`)
 
-- Default app name is **Nexora** (`NEXT_PUBLIC_APP_NAME`, `.env.example`, CI env, `common.appName` in both locales, footer); the page title now comes from `Env.NEXT_PUBLIC_APP_NAME`
-- Theme tokens in `src/styles/global.css` use the brand board colours (primary `#635BFF`, hover `#5145E5` exposed as `--color-primary-hover`, dark background `#0F172A`, border `#E5E7EB`); values not on the board are marked `derived` in the CSS
-- Light-mode `--muted-foreground` is `#64748B`, not the brand Muted `#94A3B8` (2.6:1 on white fails WCAG AA); `#94A3B8` is used in dark mode (7.0:1)
+- Default app name is **Nexora** (`src/libs/env.ts`, `.env.example`, CI env); runtime copy uses `brand.name` and `{appName}` rather than a duplicated locale key
+- The original D13 brand-board values were in `src/styles/global.css`; Sprint 7 T13 moved tokens to `src/styles/theme.css` and made neutral the default, with blue and green accent presets
+- Light-mode muted text remains darker than the brand-board `#94A3B8` to meet WCAG AA; the contrast suite checks light/dark and each accent
 - Fonts: **Plus Jakarta Sans** (Inter Variable as fallback), self-hosted via `@fontsource-variable/*`; Geist Mono is kept for code
+- Sprint 7 T13 adds neutral, blue, and green accent presets, shared Logo placement, and token tests in `src/styles/theme.css`.
+- Rebrand smoke drill: **1.1 min** for an isolated `Acme Cloud`/blue production build and browser checks of `/`, `/pricing`, and `/sign-in` in light/dark; the logo letter rendered `A`. No local env file was changed.
+
+## Observability follow-up
+
+- **TD-14** — Log batches can be lost when a serverless function is frozen before delivery; use Better Stack's Vercel integration in production.

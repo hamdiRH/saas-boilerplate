@@ -6,6 +6,11 @@ import { OrgSwitcher } from '@/components/org/org-switcher';
 
 import { renderWithIntl } from '../../../tests/utils/render';
 
+vi.mock('next/dynamic', async () => {
+  const { default: dynamicMock } = await import('../../../tests/utils/next-dynamic-mock');
+  return { __esModule: true, default: dynamicMock };
+});
+
 const { push, setActive } = vi.hoisted(() => ({
   push: vi.fn(),
   setActive: vi.fn(),
@@ -74,7 +79,7 @@ test('sets the selected organization active and navigates to it', async () => {
     />,
   );
 
-  await screen.getByRole('button', { name: 'Switch organization' }).click();
+  await screen.getByRole('button', { name: 'Acme Inc. Switch organization' }).click();
   await screen.getByRole('menuitem', { name: 'Contoso' }).click();
 
   expect(setActive).toHaveBeenCalledWith({ organizationId: 'org-contoso' });

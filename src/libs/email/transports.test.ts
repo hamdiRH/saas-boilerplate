@@ -76,13 +76,17 @@ describe('extractLinks', () => {
 describe('ResendTransport', () => {
   it('posts the message with a bearer token', async () => {
     const fetchMock = vi.fn().mockResolvedValue(new Response('{}', { status: 200 }));
-    await new ResendTransport('re_key', 'App <a@b.co>', fetchMock).send(message);
+    await new ResendTransport('re_key', 'App <a@b.co>', fetchMock).send({
+      ...message,
+      replyTo: 'visitor@example.com',
+    });
 
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect(url).toBe('https://api.resend.com/emails');
     expect((init.headers as Record<string, string>).Authorization).toBe('Bearer re_key');
     expect(JSON.parse(init.body as string)).toMatchObject({
       from: 'App <a@b.co>',
+      reply_to: 'visitor@example.com',
       tags: [{ name: 'type', value: 'test' }],
       to: ['ada@example.com'],
     });

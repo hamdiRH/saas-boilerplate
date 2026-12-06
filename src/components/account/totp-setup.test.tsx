@@ -65,7 +65,7 @@ test('shows backup codes only after the authenticator accepts the code', async (
 
   await expect.element(screen.getByText('aaaaa-bbbbb')).toBeVisible();
   expect(verifyTotp).toHaveBeenCalledWith({ code: '123456' });
-  expect(toastSuccess).toHaveBeenCalledOnce();
+  await vi.waitFor(() => expect(toastSuccess).toHaveBeenCalledOnce());
 });
 
 test('keeps setup pending when the authentication client does not return a TOTP method', async () => {

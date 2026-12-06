@@ -78,12 +78,12 @@ Create **free** accounts now (you can skip any — each ticket also works withou
 
 ```bash
 git switch -c feat/s6-t01-sentry
-pnpm add @sentry/nextjs
+pnpm add --save-exact @sentry/nextjs
 ```
 
 ### 1. Environment (all optional)
 
-📄 **Edit `src/libs/Env.ts`** — `flag` already exists. Add to `server`, `client` and `runtimeEnv`:
+📄 **Edit `src/libs/env.ts`** — `flag` already exists. Add to `server`, `client` and `runtimeEnv`:
 
 ```ts
   server: {
@@ -95,11 +95,8 @@ pnpm add @sentry/nextjs
   client: {
     // …
     NEXT_PUBLIC_SENTRY_DSN: z.url().optional(),
-    // Dev only: send events to the local Spotlight sidecar (S6-T02)
-    NEXT_PUBLIC_SENTRY_SPOTLIGHT: z
-      .enum(['true', 'false'])
-      .default('false')
-      .transform((value) => value === 'true'),
+    // S6-T02 wires this dev-only flag to the local Spotlight sidecar.
+    NEXT_PUBLIC_SENTRY_SPOTLIGHT: flag('false'),
   },
 ```
 
@@ -111,7 +108,7 @@ pnpm add @sentry/nextjs
     NEXT_PUBLIC_SENTRY_SPOTLIGHT: process.env.NEXT_PUBLIC_SENTRY_SPOTLIGHT,
 ```
 
-📄 **Append to `.env.example`:**
+📄 **Add to `.env.example`:**
 
 ```dotenv
 # ─── Sentry (optional: no DSN → nothing is sent) ────
@@ -120,7 +117,7 @@ NEXT_PUBLIC_SENTRY_DSN=
 SENTRY_ORG=
 SENTRY_PROJECT=
 SENTRY_AUTH_TOKEN=
-# Dev only: events go to the local Spotlight sidecar (pnpm spotlight)
+# Dev only; S6-T02 wires this to the local Spotlight sidecar.
 NEXT_PUBLIC_SENTRY_SPOTLIGHT=false
 ```
 
@@ -131,15 +128,26 @@ NEXT_PUBLIC_SENTRY_SPOTLIGHT=false
 ```ts
 import * as Sentry from '@sentry/nextjs';
 
-// Next calls register() once per server start. Our proxy runs on Node, so there is no edge runtime to configure.
+import { Env } from '@/libs/env';
+import { AppError } from '@/libs/errors';
+
 export async function register() {
   if (process.env.NEXT_RUNTIME === 'nodejs') {
     await import('./sentry.server.config');
   }
 }
 
-// Reports errors thrown while rendering Server Components and in Route Handlers / Server Actions
-export const onRequestError = Sentry.captureRequestError;
+export function onRequestError(
+  error: unknown,
+  request: Parameters<typeof Sentry.captureRequestError>[1],
+  context: Parameters<typeof Sentry.captureRequestError>[2],
+) {
+  if (!Env.NEXT_PUBLIC_SENTRY_DSN || error instanceof AppError) {
+    return;
+  }
+
+  Sentry.captureRequestError(error, request, context);
+}
 ```
 
 📄 **Create `src/sentry.server.config.ts`:**
@@ -147,16 +155,13 @@ export const onRequestError = Sentry.captureRequestError;
 ```ts
 import * as Sentry from '@sentry/nextjs';
 
-import { Env } from '@/libs/Env';
+import { Env } from '@/libs/env';
 
-// No DSN and no Spotlight → the SDK is never initialised, every Sentry.* call is a harmless no-op.
-if (Env.NEXT_PUBLIC_SENTRY_DSN || Env.NEXT_PUBLIC_SENTRY_SPOTLIGHT) {
+if (Env.NEXT_PUBLIC_SENTRY_DSN) {
   Sentry.init({
     dsn: Env.NEXT_PUBLIC_SENTRY_DSN,
-    spotlight: Env.NEXT_PUBLIC_SENTRY_SPOTLIGHT,
-    environment: process.env.VERCEL_ENV ?? process.env.NODE_ENV,
-    tracesSampleRate: process.env.NODE_ENV === 'production' ? 0.1 : 1,
-    sendDefaultPii: false, // never attach IPs, cookies, request bodies automatically
+    environment: Env.NODE_ENV,
+    tracesSampleRate: Env.NODE_ENV === 'production' ? 0.1 : 1,
   });
 }
 ```
@@ -164,73 +169,81 @@ if (Env.NEXT_PUBLIC_SENTRY_DSN || Env.NEXT_PUBLIC_SENTRY_SPOTLIGHT) {
 📄 **Create `src/instrumentation-client.ts`:**
 
 ```ts
-import * as Sentry from '@sentry/nextjs';
+import { captureRouterTransitionStart, init } from '@sentry/nextjs';
 
-import { Env } from '@/libs/Env';
+import { Env, IS_PRODUCTION } from '@/libs/env';
 
-if (Env.NEXT_PUBLIC_SENTRY_DSN || Env.NEXT_PUBLIC_SENTRY_SPOTLIGHT) {
-  Sentry.init({
+if (Env.NEXT_PUBLIC_SENTRY_DSN) {
+  init({
     dsn: Env.NEXT_PUBLIC_SENTRY_DSN,
-    spotlight: Env.NEXT_PUBLIC_SENTRY_SPOTLIGHT,
-    environment: process.env.NODE_ENV,
-    tracesSampleRate: process.env.NODE_ENV === 'production' ? 0.1 : 1,
-    sendDefaultPii: false,
+    environment: IS_PRODUCTION ? 'production' : 'development',
+    tracesSampleRate: IS_PRODUCTION ? 0.1 : 1,
     // Session Replay is NOT enabled here: it is added lazily after the visitor consents (S6-T10)
   });
 }
 
-export const onRouterTransitionStart = Sentry.captureRouterTransitionStart;
+export { captureRouterTransitionStart as onRouterTransitionStart } from '@sentry/nextjs';
 ```
 
-> `process.env.VERCEL_ENV`, `NODE_ENV` and `NEXT_RUNTIME` are framework-provided, not our configuration. Our env guard must allow these two files:
+The installed Sentry SDK does not expose `spotlight` or `sendDefaultPii` init options. Keep Spotlight disabled here; S6-T02 adds its supported local integration. Do not configure a production DSN until S6-T02's event scrubber is in place. `NEXT_RUNTIME` is framework-provided, so the environment guard allows it only in instrumentation:
 
 📄 **Edit `scripts/check-env-usage.mjs`:**
 
 ```js
 const ALLOWED = new Set([
-  'src/libs/Env.ts',
-  // Framework-provided variables (NEXT_RUNTIME, NODE_ENV, VERCEL_ENV) — not app configuration
+  'src/libs/env.ts',
+  // Framework-provided runtime selector, not app configuration
   'src/instrumentation.ts',
-  'src/instrumentation-client.ts',
-  'src/sentry.server.config.ts',
 ]);
 ```
 
-(also add the three files to `knip.config.ts` → `entry`)
+(Next.js recognizes both instrumentation files as entry points; add `src/sentry.server.config.ts` to `knip.config.ts` → `entry`)
 
 ### 3. The adapter the app code uses
 
-📄 **Create `src/libs/Sentry.ts`:**
+📄 **Create `src/libs/sentry.ts`:**
 
 ```ts
 import * as Sentry from '@sentry/nextjs';
 
+import { Env } from '@/libs/env';
+import { AppError } from '@/libs/errors';
 import { redactValue } from '@/libs/logger-redaction';
 
-type Context = {
+interface Context {
   requestId?: string;
   tags?: Record<string, string>;
   extra?: Record<string, unknown>;
-};
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
 
 /**
  * The only way application code reports unexpected errors. Safe to call without a DSN (no-op).
  * Expected errors (AppError subclasses: validation, forbidden…) must NOT be reported — they are not bugs.
  */
 export function reportError(error: unknown, { requestId, tags, extra }: Context = {}): void {
+  if (!Env.NEXT_PUBLIC_SENTRY_DSN || error instanceof AppError) {
+    return;
+  }
+
+  const redactedExtra = extra ? redactValue(extra) : undefined;
+
   Sentry.captureException(error, {
     tags: { ...(requestId ? { requestId } : {}), ...tags },
-    extra: extra ? (redactValue(extra) as Record<string, unknown>) : undefined,
+    extra: isRecord(redactedExtra) ? redactedExtra : undefined,
   });
 }
 ```
 
-📄 **Create `src/libs/Sentry.test.ts`:**
+📄 **Create `src/libs/sentry.test.ts`:**
 
 ```ts
 import { expect, it } from 'vitest';
 
-import { reportError } from './Sentry';
+import { reportError } from './sentry';
 
 it('is a harmless no-op when Sentry is not initialised (no DSN)', () => {
   expect(() =>
@@ -244,10 +257,10 @@ it('is a harmless no-op when Sentry is not initialised (no DSN)', () => {
 📄 **Edit `src/utils/action.ts`** — in the `catch` branch for unknown errors:
 
 ```ts
-import { reportError } from '@/libs/Sentry';
+import { reportError } from '@/libs/sentry';
 // …
 getLogger('app').error('Unhandled error in server action', { error });
-reportError(error); // Sentry (no-op without DSN)
+reportError(error); // no-op without DSN; AppError subclasses are ignored
 ```
 
 📄 **Edit `src/app/[locale]/error.tsx`** and **`(app)/error.tsx`:**
@@ -255,7 +268,7 @@ reportError(error); // Sentry (no-op without DSN)
 ```tsx
 import { useEffect } from 'react';
 
-import { reportError } from '@/libs/Sentry';
+import { reportError } from '@/libs/sentry';
 
 // inside the component, before the return:
 useEffect(() => {
@@ -266,8 +279,9 @@ useEffect(() => {
 📄 **Edit `src/app/global-error.tsx`** (crash in the root layout):
 
 ```tsx
-import * as Sentry from '@sentry/nextjs';
 import { useEffect } from 'react';
+
+import { reportError } from '@/libs/sentry';
 
 export default function GlobalError({
   error,
@@ -277,7 +291,7 @@ export default function GlobalError({
   reset: () => void;
 }) {
   useEffect(() => {
-    Sentry.captureException(error);
+    reportError(error, { tags: { boundary: 'global' } });
   }, [error]);
   // …existing markup…
 }
@@ -288,23 +302,25 @@ export default function GlobalError({
 📄 **Edit `next.config.ts`:**
 
 ```ts
-import { withSentryConfig } from '@sentry/nextjs';
+import { withSentryConfig } from '@sentry/nextjs/config';
 
-// …at the bottom, instead of `export default withNextIntl(nextConfig);`
-const config = withNextIntl(nextConfig);
+import { Env } from './src/libs/env';
+
+// Preserve the existing analyzer and internationalization wrappers.
+const config = withBundleAnalyzer(withNextIntl(nextConfig));
 
 export default withSentryConfig(config, {
-  org: process.env.SENTRY_ORG,
-  project: process.env.SENTRY_PROJECT,
-  authToken: process.env.SENTRY_AUTH_TOKEN, // without it the plugin skips the upload and only warns
-  silent: !process.env.CI,
+  org: Env.SENTRY_ORG,
+  project: Env.SENTRY_PROJECT,
+  authToken: Env.SENTRY_AUTH_TOKEN,
+  silent: !Env.SENTRY_AUTH_TOKEN,
   widenClientFileUpload: true,
   sourcemaps: { deleteSourcemapsAfterUpload: true }, // never serve source maps publicly
   // 🔍 release name defaults to the Git SHA on Vercel/GitHub; set `release: { name }` to override
 });
 ```
 
-> Add `@sentry/nextjs` to `serverExternalPackages`? Not needed. If the build complains about the Turbopack/webpack plugin mode, follow the current Sentry docs for **Turbopack** (source-map upload is supported in recent SDKs 🔍).
+> Use the current Sentry config entry point and keep existing Next.js wrappers intact. Source maps are removed after upload; without a token, no upload is attempted.
 
 ### ✅ Verify
 
@@ -342,6 +358,7 @@ type SentryEventLike = {
   message?: string;
   request?: {
     cookies?: unknown;
+    env?: unknown;
     headers?: Record<string, string>;
     url?: string;
     query_string?: unknown;
@@ -353,24 +370,33 @@ type SentryEventLike = {
   breadcrumbs?: { message?: string; data?: Record<string, unknown> }[];
 };
 
-const SECRET_PARAM = /([?&](?:token|code|secret|otp|key|password|session)=)[^&#\s]+/gi;
-const SENSITIVE_HEADER = /^(authorization|cookie|set-cookie|x-api-key|x-forwarded-for|x-real-ip)$/i;
+const SECRET_PARAM =
+  /(?:[?&]|\b)(?:access[_-]?token|refresh[_-]?token|token|code|secret|client[_-]?secret|otp|api[-_]?key|private[-_]?key|key|password|session|auth|authorization|credential|signature|jwt|e-?mail|email|user(?:name|[_-]?id)?|ip(?:[_-]?address)?)[a-z0-9_.-]*=[^&#\s"'`,;)]*/giu;
+const EMAIL = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/giu;
+const IPV4 =
+  /\b(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(?:\.(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}\b/gu;
+const SENSITIVE_HEADER =
+  /^(?:authorization|proxy-authorization|cookie|set-cookie|.*(?:api[-_]?key|access[-_]?token|auth(?:orization)?|client[-_]?secret|password|session|token|secret|client[-_]?ip|forwarded[-_]?for|real[-_]?ip|connecting[-_]?ip|e-?mail|email).*)$/iu;
 
-export const scrubString = (value: string) => value.replace(SECRET_PARAM, '$1[REDACTED]');
+export const scrubString = (value: string) =>
+  value
+    .replaceAll(SECRET_PARAM, (match) => `${match.slice(0, match.indexOf('=') + 1)}[REDACTED]`)
+    .replaceAll(EMAIL, '[REDACTED]')
+    .replaceAll(IPV4, '[REDACTED]');
 
 /** Removes secrets and personal data. Mutates and returns the event (Sentry's beforeSend contract). */
 export function scrubEvent<T extends SentryEventLike>(event: T): T {
   if (event.request) {
     delete event.request.cookies;
     delete event.request.data; // request bodies may hold passwords / codes
+    delete event.request.env;
     delete event.request.query_string;
     if (event.request.url) event.request.url = scrubString(event.request.url);
     if (event.request.headers) {
       event.request.headers = Object.fromEntries(
-        Object.entries(event.request.headers).map(([name, value]) => [
-          name,
-          SENSITIVE_HEADER.test(name) ? '[REDACTED]' : value,
-        ]),
+        Object.entries(event.request.headers)
+          .filter(([name]) => !SENSITIVE_HEADER.test(name))
+          .map(([name, value]) => [name, scrubString(value)]),
       );
     }
   }
@@ -393,6 +419,8 @@ export function scrubEvent<T extends SentryEventLike>(event: T): T {
 }
 ```
 
+The production implementation also removes IPv6 addresses and recursively scrubs string values in tags, extras, and breadcrumb data. Treat `src/libs/sentry-scrub.ts` as the canonical implementation.
+
 📄 **Create `src/libs/sentry-scrub.test.ts`:**
 
 ```ts
@@ -408,13 +436,14 @@ describe('scrubString', () => {
     expect(scrubString('failed for /verify?code=999111')).toBe(
       'failed for /verify?code=[REDACTED]',
     );
+    expect(scrubString('Bad token=SECRET')).toBe('Bad token=[REDACTED]');
   });
 });
 
 describe('scrubEvent', () => {
   it('removes cookies, bodies, auth headers, personal data and secrets in extras', () => {
     const event = scrubEvent({
-      message: 'Invalid link https://app.test/x?token=SECRET',
+      message: 'Invalid link https://app.test/x?token=SECRET for ada@example.com from 1.2.3.4',
       request: {
         url: 'https://app.test/api/auth/verify-email?token=SECRET',
         cookies: { session: 'abc' },
@@ -424,18 +453,16 @@ describe('scrubEvent', () => {
       },
       user: { id: 'u1', email: 'ada@example.com', ip_address: '1.2.3.4', username: 'ada' },
       extra: { password: 'hunter2', note: 'ok' },
-      exception: { values: [{ value: 'Bad token=SECRET here' }] },
+      exception: { values: [{ value: 'Bad token=SECRET for ada@example.com here' }] },
       breadcrumbs: [{ message: 'GET /x?code=123456', data: { apiKey: 'k', status: 200 } }],
     });
 
     expect(JSON.stringify(event)).not.toMatch(
-      /SECRET|hunter2|ada@example|1\.2\.3\.4|123456|Bearer x/,
+      /SECRET|hunter2|ada@example|1\.2\.3\.4|123456|Bearer x/u,
     );
-    expect(event.request?.headers).toMatchObject({
-      Authorization: '[REDACTED]',
-      Cookie: '[REDACTED]',
-      'user-agent': 'Chrome',
-    });
+    expect(event.request?.headers).not.toHaveProperty('Authorization');
+    expect(event.request?.headers).not.toHaveProperty('Cookie');
+    expect(event.request?.headers).toHaveProperty('user-agent', 'Chrome');
     expect(event.user).toEqual({ id: 'u1' });
     expect(event.extra).toEqual({ password: '[REDACTED]', note: 'ok' });
   });
@@ -474,6 +501,8 @@ pnpm dev
 
 > 🔒 Spotlight stays **dev-only**: it listens on localhost, and Spotlight mode is off by default.
 
+When enabled outside production, the Sentry configs use the local placeholder DSN and the SDK's supported browser/Node Spotlight integrations. This works without `NEXT_PUBLIC_SENTRY_DSN`; a production build ignores the Spotlight flag.
+
 ### 3. Source maps in CI releases (only when the token exists)
 
 The upload already happens inside `next build` when `SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, `SENTRY_PROJECT` are set. Make sure **only the real build** has them: in GitHub → _Settings → Secrets_ add the three secrets, and expose them to the **release/deploy build only** (Sprint 8) — not to PR builds from forks.
@@ -485,8 +514,8 @@ The upload already happens inside `next build` when `SENTRY_AUTH_TOKEN`, `SENTRY
 
 ## Sentry
 
-- Optional: set `NEXT_PUBLIC_SENTRY_DSN`. Without it every `Sentry.*` call is a no-op.
-- Report unexpected errors only (`reportError`, `src/libs/Sentry.ts`). `AppError` subclasses are expected → not reported.
+- Optional: set `NEXT_PUBLIC_SENTRY_DSN` to enable external reporting. Without it, reporting is disabled unless local Spotlight is enabled in development.
+- Report unexpected errors only (`reportError`, `src/libs/sentry.ts`). `AppError` subclasses are expected → not reported.
 - Everything is scrubbed before leaving the process (`src/libs/sentry-scrub.ts`): cookies, bodies, auth headers, e-mail/IP, `token|code|secret…` URL params.
 - Releases + source maps: set `SENTRY_ORG/PROJECT/AUTH_TOKEN` for production builds. Maps are deleted after upload.
 - Local debugging without an account: `pnpm spotlight` + `NEXT_PUBLIC_SENTRY_SPOTLIGHT=true`.
@@ -519,7 +548,7 @@ git switch main && git pull && git switch -c feat/s6-t03-betterstack
 
 ### 1. Environment
 
-📄 **Edit `src/libs/Env.ts`** (`server` + `runtimeEnv`):
+📄 **Edit `src/libs/env.ts`** (`server` + `runtimeEnv`):
 
 ```ts
     BETTER_STACK_SOURCE_TOKEN: z.string().min(1).optional(),
@@ -527,7 +556,7 @@ git switch main && git pull && git switch -c feat/s6-t03-betterstack
     BETTER_STACK_INGESTING_HOST: z.string().min(1).optional(),
 ```
 
-📄 **Append to `.env.example`:**
+📄 **Add to `.env.example`:**
 
 ```dotenv
 # ─── Better Stack logs (optional: both → logs are shipped; otherwise console only) ──
@@ -538,6 +567,8 @@ BETTER_STACK_INGESTING_HOST=
 ### 2. A batching sink
 
 📄 **Create `src/libs/logger-betterstack.ts`:**
+
+> In this repository, the implementation also serializes concurrent flushes, times out requests, retries only transient failures, and reports dropped/failed batches through the console-only LogTape meta category. See the checked-in sink and tests as the canonical implementation.
 
 ```ts
 import type { LogRecord, Sink } from '@logtape/logtape';
@@ -626,6 +657,8 @@ export function createBetterStackSink({
 
 📄 **Create `src/libs/logger-betterstack.test.ts`:**
 
+> The checked-in test suite also covers permanent 4xx responses, single-flight draining, redaction of interpolated objects, and logger wiring when either optional setting is absent.
+
 ```ts
 import type { LogRecord } from '@logtape/logtape';
 import { describe, expect, it, vi } from 'vitest';
@@ -676,7 +709,7 @@ describe('createBetterStackSink', () => {
   it('flushes immediately when the batch is full', async () => {
     const fetchMock = ok();
     const sink = createBetterStackSink({
-      endpoint: 'x',
+      endpoint: 'https://logs.test',
       token: 't',
       fetchImpl: fetchMock,
       maxBatch: 2,
@@ -689,7 +722,7 @@ describe('createBetterStackSink', () => {
   it('never throws into the caller when the network is down, and retries before giving up', async () => {
     const fetchMock = vi.fn().mockRejectedValue(new Error('offline'));
     const sink = createBetterStackSink({
-      endpoint: 'x',
+      endpoint: 'https://logs.test',
       token: 't',
       fetchImpl: fetchMock,
       retries: 2,
@@ -703,7 +736,7 @@ describe('createBetterStackSink', () => {
   it('bounds memory: the oldest logs are dropped beyond maxQueue', async () => {
     const fetchMock = ok();
     const sink = createBetterStackSink({
-      endpoint: 'x',
+      endpoint: 'https://logs.test',
       token: 't',
       fetchImpl: fetchMock,
       maxQueue: 3,
@@ -721,7 +754,11 @@ describe('createBetterStackSink', () => {
 
   it('keeps secrets out of what leaves the process (when wrapped with redaction)', async () => {
     const fetchMock = ok();
-    const sink = createBetterStackSink({ endpoint: 'x', token: 't', fetchImpl: fetchMock });
+    const sink = createBetterStackSink({
+      endpoint: 'https://logs.test',
+      token: 't',
+      fetchImpl: fetchMock,
+    });
     withRedaction(sink)(record('login', { password: 'hunter2', userId: 'u1' }));
     await sink.flush();
 
@@ -735,28 +772,35 @@ describe('createBetterStackSink', () => {
 
 ### 3. Plug it into the logger (only when configured)
 
-📄 **Edit `src/libs/Logger.ts`:**
+📄 **Edit `src/libs/logger.ts`:**
 
 ```ts
-import { createBetterStackSink, type FlushableSink } from '@/libs/logger-betterstack';
+import type { FlushableSink } from '@/libs/logger-betterstack';
+import { createBetterStackSink } from '@/libs/logger-betterstack';
 
-let betterStack: FlushableSink | undefined;
+interface LogRuntime {
+  __betterStackSink?: FlushableSink;
+  __logtapeConfigured?: boolean;
+}
+const globalForLog = globalThis as unknown as LogRuntime;
 
 if (!globalForLog.__logtapeConfigured) {
   const consoleSink = withRedaction(getConsoleSink({/* …unchanged formatter… */}));
 
   // Both variables → ship logs. Either missing → console only (zero-config local start).
-  if (Env.BETTER_STACK_SOURCE_TOKEN && Env.BETTER_STACK_INGESTING_HOST) {
-    betterStack = createBetterStackSink({
-      endpoint: `https://${Env.BETTER_STACK_INGESTING_HOST}`,
-      token: Env.BETTER_STACK_SOURCE_TOKEN,
-    });
-  }
+  const betterStack =
+    Env.BETTER_STACK_SOURCE_TOKEN && Env.BETTER_STACK_INGESTING_HOST
+      ? createBetterStackSink({
+          endpoint: `https://${Env.BETTER_STACK_INGESTING_HOST}`,
+          token: Env.BETTER_STACK_SOURCE_TOKEN,
+        })
+      : undefined;
+  const betterStackSink = betterStack ? withRedaction(betterStack) : consoleSink;
 
   configureSync({
     sinks: {
       console: consoleSink,
-      ...(betterStack ? { betterstack: withRedaction(betterStack) } : {}), // redaction BEFORE anything leaves
+      betterstack: betterStackSink,
     },
     loggers: [
       {
@@ -767,30 +811,26 @@ if (!globalForLog.__logtapeConfigured) {
       { category: ['logtape', 'meta'], lowestLevel: 'warning', sinks: ['console'] },
     ],
   });
+  globalForLog.__betterStackSink = betterStack;
   globalForLog.__logtapeConfigured = true;
 }
 
 /** Flush buffered logs (call at the end of serverless work). Safe when nothing is configured. */
 export async function flushLogs(): Promise<void> {
-  await betterStack?.flush();
+  await globalForLog.__betterStackSink?.flush();
 }
 ```
 
-> 🔍 `betterStack` is module-level: if Next bundles `Logger.ts` more than once, only the instance that configured LogTape holds the sink — we already keep LogTape external (`serverExternalPackages`); flush through the same module in practice (Server Actions).
+> 🔍 Store the sink beside the one-time LogTape configuration on `globalThis`, so hot reloads and duplicated server bundles can still reach the same flushable instance.
 
-📄 **Flush after Server Actions** — edit `src/utils/action.ts`: wrap the returned function so logs are flushed when the action finishes (`after()` keeps serverless alive long enough):
+📄 **Flush after Server Actions** — edit `src/utils/action.ts` and use the existing `runInBackground()` helper:
 
 ```ts
-import { after } from 'next/server';
-
-import { flushLogs, getLogger } from '@/libs/Logger';
+import { flushLogs, getLogger } from '@/libs/logger';
+import { runInBackground } from '@/utils/background';
 
 // inside createAction(...)'s returned async function, at the very top:
-try {
-  after(() => flushLogs());
-} catch {
-  // not in a request scope (tests/scripts): nothing to flush later
-}
+runInBackground(flushLogs);
 ```
 
 ### ✅ Verify
@@ -907,11 +947,11 @@ export default function proxy(request: NextRequest) {
 }
 ```
 
-> 🔍 Confirm in the next-intl docs that passing a **new `NextRequest` with modified headers** into the middleware keeps them on the rewritten request. If a server component can't read `x-request-id`, fall back to the context helper's generated id (below) — the **response header** still carries the proxy's id for support.
+> 🔍 The installed next-intl middleware copies `request.headers` into its `NextResponse.next()` / rewrite request overrides, so the modified request carries `x-request-id` downstream. Keep a focused proxy test for the forwarded request and response header.
 
 ### 3. Bind it to every log line (LogTape context)
 
-📄 **Edit `src/libs/Logger.ts`** — enable implicit contexts:
+📄 **Edit `src/libs/logger.ts`** — enable implicit contexts:
 
 ```ts
 import { AsyncLocalStorage } from 'node:async_hooks';
@@ -926,15 +966,18 @@ import 'server-only';
 import { withContext } from '@logtape/logtape';
 import { headers } from 'next/headers';
 
-import { REQUEST_ID_HEADER, resolveRequestId } from '@/libs/request-id';
-import { setRequestTag } from '@/libs/Sentry';
+import { REQUEST_ID_HEADER, resolveRequestId } from './request-id';
+import { setRequestTag } from './sentry';
 
 /** The id of the current request (header set by proxy.ts); a fresh one outside a request (tests, scripts). */
 export async function currentRequestId(): Promise<string> {
   try {
     return resolveRequestId((await headers()).get(REQUEST_ID_HEADER));
-  } catch {
-    return resolveRequestId(null);
+  } catch (error) {
+    if (error instanceof Error && error.message.includes('was called outside a request scope')) {
+      return resolveRequestId(null);
+    }
+    throw error;
   }
 }
 
@@ -945,7 +988,7 @@ export async function withRequestContext<T>(
 ): Promise<T> {
   const requestId = await currentRequestId();
   setRequestTag(requestId); // same id on Sentry events
-  return withContext({ requestId, ...extra }, () => fn(requestId));
+  return withContext({ ...extra, requestId }, () => fn(requestId));
 }
 
 /** Adds more properties (userId, orgId) once they are known — nested inside the current context. */
@@ -954,7 +997,7 @@ export function bindContext<T>(extra: Record<string, unknown>, fn: () => Promise
 }
 ```
 
-📄 **Add to `src/libs/Sentry.ts`:**
+📄 **Add to `src/libs/sentry.ts`:**
 
 ```ts
 export function setRequestTag(requestId: string): void {
@@ -1023,7 +1066,7 @@ Pass it where a Server Action result is shown — `ContactForm` first (state `{ 
 ```ts
 import { AsyncLocalStorage } from 'node:async_hooks';
 
-import { getLogger, configureSync, reset } from '@logtape/logtape';
+import { getLogger, configureSync, resetSync } from '@logtape/logtape';
 import { afterEach, expect, it, vi } from 'vitest';
 
 vi.mock('server-only', () => ({}));
@@ -1033,7 +1076,7 @@ vi.mock('next/headers', () => ({
 
 import { withRequestContext } from './request-context';
 
-afterEach(async () => reset());
+afterEach(() => resetSync());
 
 it('puts the request id on every log record written inside the context', async () => {
   const seen: Record<string, unknown>[] = [];
@@ -1055,7 +1098,7 @@ it('puts the request id on every log record written inside the context', async (
 });
 ```
 
-> 🔍 Option names (`contextLocalStorage`, `reset`) follow current LogTape docs; adjust if yours differ.
+> 🔍 Option names (`contextLocalStorage`, `resetSync`) follow the installed LogTape version.
 
 ### 5. How to trace one request (document it)
 
@@ -1064,16 +1107,16 @@ it('puts the request id on every log record written inside the context', async (
 ```markdown
 ## Following one request
 
-1. Every response carries `x-request-id` (DevTools → Network). Unexpected errors in forms/error pages show it as **Reference**.
+1. Responses handled by `src/proxy.ts` carry `x-request-id` (DevTools → Network). The current matcher excludes API and tRPC paths. Unexpected Server Action errors show it as **Reference** in forms that render `FormError`.
 2. Logs: search `requestId:"<id>"` in Better Stack (or grep the terminal).
 3. Sentry: the event has the tag `requestId` — search `requestId:<id>`.
-4. Server Action logs also carry `userId` and (for organization actions) `orgId`.
+4. Authenticated Server Action logs also carry `userId` and (for organization actions) `orgId`.
 ```
 
 ### ✅ Verify
 
 ```bash
-pnpm test && pnpm check
+pnpm check
 pnpm dev
 ```
 
@@ -1099,7 +1142,7 @@ pnpm add @arcjet/next
 
 ### 1. Environment
 
-📄 **Edit `src/libs/Env.ts`** (`server` + `runtimeEnv`):
+📄 **Edit `src/libs/env.ts`** (`server` + `runtimeEnv`):
 
 ```ts
     ARCJET_KEY: z.string().min(1).optional(),
@@ -1107,7 +1150,7 @@ pnpm add @arcjet/next
     ARCJET_MODE: z.enum(['DRY_RUN', 'LIVE']).optional(),
 ```
 
-📄 **Append to `.env.example`:**
+📄 **Add to `.env.example`:**
 
 ```dotenv
 # ─── Arcjet (optional: no key → no protection layer, nothing breaks) ──
@@ -1121,18 +1164,23 @@ ARCJET_MODE=
 📄 **Create `src/libs/arcjet-decision.ts`:**
 
 ```ts
-export type DenyReason = 'rate_limit' | 'bot' | 'shield' | 'email' | 'other';
+type DenyReason = 'rate_limit' | 'bot' | 'shield' | 'email' | 'other';
 
 export type Verdict =
   | { allowed: true }
   | { allowed: false; reason: DenyReason; status: 400 | 403 | 429 };
 
 /** The subset of Arcjet's decision object we rely on (keeps tests free of the SDK). */
-export type DecisionLike = {
-  isDenied(): boolean;
-  reason: { isRateLimit(): boolean; isBot(): boolean; isShield(): boolean; isEmail(): boolean };
+export interface DecisionLike {
+  isDenied: () => boolean;
+  reason: {
+    isRateLimit: () => boolean;
+    isBot: () => boolean;
+    isShield: () => boolean;
+    isEmail: () => boolean;
+  };
   results?: { state?: string; conclusion?: string }[];
-};
+}
 
 const STATUS: Record<DenyReason, 400 | 403 | 429> = {
   rate_limit: 429,
@@ -1145,15 +1193,12 @@ const STATUS: Record<DenyReason, 400 | 403 | 429> = {
 export function interpretDecision(decision: DecisionLike): Verdict {
   if (!decision.isDenied()) return { allowed: true };
 
-  const reason: DenyReason = decision.reason.isRateLimit()
-    ? 'rate_limit'
-    : decision.reason.isBot()
-      ? 'bot'
-      : decision.reason.isShield()
-        ? 'shield'
-        : decision.reason.isEmail()
-          ? 'email'
-          : 'other';
+  let reason: DenyReason = 'other';
+  if (decision.reason.isRateLimit()) reason = 'rate_limit';
+  else if (decision.reason.isBot()) reason = 'bot';
+  else if (decision.reason.isShield()) reason = 'shield';
+  else if (decision.reason.isEmail()) reason = 'email';
+
   return { allowed: false, reason, status: STATUS[reason] };
 }
 
@@ -1170,7 +1215,8 @@ export function wouldHaveDenied(decision: DecisionLike): boolean {
 ```ts
 import { describe, expect, it } from 'vitest';
 
-import { type DecisionLike, interpretDecision, wouldHaveDenied } from './arcjet-decision';
+import { interpretDecision, wouldHaveDenied } from './arcjet-decision';
+import type { DecisionLike } from './arcjet-decision';
 
 const decision = (
   denied: boolean,
@@ -1230,15 +1276,18 @@ export type RouteKind = 'page' | 'auth-api' | 'auth-signup' | 'auth-email-link' 
 
 /** Which protection profile applies to a request path. */
 export function classifyRoute(pathname: string): RouteKind {
-  if (!pathname.startsWith('/api/auth')) return 'page';
+  const isSameOrChildPath = (routePath: string) =>
+    pathname === routePath || pathname.startsWith(`${routePath}/`);
+  const authPath = '/api/auth';
+  if (!isSameOrChildPath(authPath)) return 'page';
 
-  if (pathname.startsWith('/api/auth/sign-up')) return 'auth-signup';
-  if (pathname.startsWith('/api/auth/sign-in/email')) return 'auth-sign-in';
+  if (isSameOrChildPath(`${authPath}/sign-up`)) return 'auth-signup';
+  if (isSameOrChildPath(`${authPath}/sign-in/email`)) return 'auth-sign-in';
   if (
-    pathname.startsWith('/api/auth/sign-in/magic-link') ||
-    pathname.startsWith('/api/auth/request-password-reset') || // 🔍 older name: /forget-password
-    pathname.startsWith('/api/auth/forget-password') ||
-    pathname.startsWith('/api/auth/send-verification-email')
+    isSameOrChildPath(`${authPath}/sign-in/magic-link`) ||
+    isSameOrChildPath(`${authPath}/request-password-reset`) ||
+    isSameOrChildPath(`${authPath}/forget-password`) ||
+    isSameOrChildPath(`${authPath}/send-verification-email`)
   ) {
     return 'auth-email-link'; // endpoints that SEND EMAIL to an address the caller chooses
   }
@@ -1269,29 +1318,64 @@ it('classifies paths into protection profiles', () => {
 
 ### 4. The adapter
 
-📄 **Create `src/libs/Arcjet.ts`:**
+📄 **Create `src/libs/arcjet.ts`:**
 
 ```ts
 import arcjet, { detectBot, shield } from '@arcjet/next';
 
-import {
-  type DecisionLike,
-  interpretDecision,
-  type Verdict,
-  wouldHaveDenied,
-} from '@/libs/arcjet-decision';
-import { classifyRoute, kindsWithEmail, type RouteKind } from '@/libs/arcjet-routes';
-import { Env } from '@/libs/Env';
-import { getLogger } from '@/libs/Logger';
+import { interpretDecision, wouldHaveDenied } from '@/libs/arcjet-decision';
+import type { DecisionLike, Verdict } from '@/libs/arcjet-decision';
+import { classifyRoute, kindsWithEmail } from '@/libs/arcjet-routes';
+import type { RouteKind } from '@/libs/arcjet-routes';
+import { Env } from '@/libs/env';
+import { getLogger } from '@/libs/logger';
 
 /** What we use of an Arcjet client — lets tests pass fakes. */
-export type ProtectClient = {
+export interface ProtectClient {
   protect: (request: Request, options?: Record<string, unknown>) => Promise<DecisionLike>;
-};
-export type Clients = { general?: ProtectClient; email?: ProtectClient };
-type Input = { request: Request; pathname: string; email?: string | undefined };
+}
+export interface Clients {
+  general?: ProtectClient;
+  email?: ProtectClient;
+}
+interface Input {
+  request: Request;
+  pathname: string;
+  email?: string | undefined;
+}
 
 const ALLOWED: Verdict = { allowed: true };
+
+async function evaluateClient(
+  client: ProtectClient | undefined,
+  request: Request,
+  pathname: string,
+  kind: RouteKind,
+  options?: Record<string, unknown>,
+): Promise<Verdict> {
+  if (!client) return ALLOWED;
+
+  const log = getLogger('security');
+  try {
+    const decision = await client.protect(request, options);
+    if (wouldHaveDenied(decision)) {
+      log.warning('Arcjet DRY_RUN would block {kind} {path}', { kind, path: pathname });
+    }
+
+    const verdict = interpretDecision(decision);
+    if (!verdict.allowed) {
+      log.warning('Arcjet blocked {kind} {path}: {reason}', {
+        kind,
+        path: pathname,
+        reason: verdict.reason,
+      });
+    }
+    return verdict;
+  } catch (error) {
+    log.error('Arcjet failed — letting the request through', { error });
+    return ALLOWED;
+  }
+}
 
 /**
  * The testable core. Fail-open by design: if Arcjet itself errors we let the request through
@@ -1302,34 +1386,17 @@ export async function evaluate(
   { request, pathname, email }: Input,
   kind: RouteKind = classifyRoute(pathname),
 ): Promise<Verdict> {
-  const log = getLogger('security');
-  const runs: { client: ProtectClient | undefined; options?: Record<string, unknown> }[] = [
-    { client: clients.general },
-    ...(email && kindsWithEmail.includes(kind)
-      ? [{ client: clients.email, options: { email, userEmail: email } }]
-      : []),
-  ];
+  const generalVerdict = await evaluateClient(clients.general, request, pathname, kind);
+  if (!generalVerdict.allowed) return generalVerdict;
 
-  for (const { client, options } of runs) {
-    if (!client) continue;
-    try {
-      const decision = await client.protect(request, options);
-      if (wouldHaveDenied(decision))
-        log.warning('Arcjet DRY_RUN would block {kind} {path}', { kind, path: pathname });
-
-      const verdict = interpretDecision(decision);
-      if (!verdict.allowed) {
-        log.warning('Arcjet blocked {kind} {path}: {reason}', {
-          kind,
-          path: pathname,
-          reason: verdict.reason,
-        });
-        return verdict;
-      }
-    } catch (error) {
-      log.error('Arcjet failed — letting the request through', { error });
-    }
+  if (email && kindsWithEmail.includes(kind)) {
+    const emailVerdict = await evaluateClient(clients.email, request, pathname, kind, {
+      email,
+      userEmail: email,
+    });
+    if (!emailVerdict.allowed) return emailVerdict;
   }
+
   return ALLOWED;
 }
 
@@ -1351,10 +1418,8 @@ const general: ProtectClient | undefined = Env.ARCJET_KEY
     })
   : undefined;
 
-export const arcjetEnabled = Boolean(general);
-
 /** Used by proxy.ts. A no-op (always allowed) when ARCJET_KEY is not set. */
-export function protectRequest(request: Request, input: Omit<Input, 'request'>) {
+export function protectRequest(request: Request, input: Omit<Input, 'request'>): Promise<Verdict> {
   return evaluate({ general }, { request, ...input });
 }
 ```
@@ -1364,7 +1429,8 @@ export function protectRequest(request: Request, input: Omit<Input, 'request'>) 
 ```ts
 import { describe, expect, it, vi } from 'vitest';
 
-import { evaluate, type ProtectClient } from './Arcjet';
+import { evaluate } from './arcjet';
+import type { ProtectClient } from './arcjet';
 import type { DecisionLike } from './arcjet-decision';
 
 const request = new Request('http://localhost/api/auth/sign-in/email', { method: 'POST' });
@@ -1435,7 +1501,7 @@ pnpm test && pnpm typecheck && pnpm lint && pnpm knip && pnpm check:env
 pnpm build            # builds WITHOUT ARCJET_KEY (the adapter is not used by any route yet)
 ```
 
-`protectRequest` is exported but nothing calls it until S6-T06 — add `src/libs/Arcjet.ts` to Knip's temporary `entry` list if it complains.
+`protectRequest` is exported but nothing calls it until S6-T06 — add `src/libs/arcjet.ts` to Knip's temporary `entry` list if it complains.
 
 **🚢 Ship** — branch `feat/s6-t05-arcjet-adapter` · message: `feat(sec): add optional arcjet adapter with dry-run mode and fail-open behaviour`
 
@@ -1503,10 +1569,10 @@ export function denyResponse(
 ```ts
 import { getSessionCookie } from 'better-auth/cookies';
 import createMiddleware from 'next-intl/middleware';
-import { type NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 
 import { routing } from './i18n/routing';
-import { protectRequest } from './libs/Arcjet';
+import { protectRequest } from './libs/arcjet';
 import { denyResponse } from './libs/proxy-responses';
 import { REQUEST_ID_HEADER, resolveRequestId, withRequestIdHeader } from './libs/request-id';
 import { buildSignInRedirect, isProtectedPath, splitLocale } from './libs/route-guard';
@@ -1516,7 +1582,7 @@ const intlMiddleware = createMiddleware(routing);
 export default async function proxy(request: NextRequest) {
   const requestId = resolveRequestId(request.headers.get(REQUEST_ID_HEADER));
   const { pathname, search } = request.nextUrl;
-  const isAuthApi = pathname.startsWith('/api/auth');
+  const isAuthApi = pathname === '/api/auth' || pathname.startsWith('/api/auth/');
 
   // 1) Abuse protection FIRST: bots and attacks shouldn't reach any of our logic.
   //    No ARCJET_KEY → always allowed. DRY_RUN → only logs.
@@ -1599,28 +1665,94 @@ git switch main && git pull && git switch -c feat/s6-t07-arcjet-limits
 📄 **Create `src/libs/request-body.ts`:**
 
 ```ts
-const MAX_BODY_BYTES = 10_000; // auth bodies are tiny; never buffer something huge in the proxy
+import { getLogger } from '@/libs/logger';
+
+const MAX_BODY_BYTES = 10_000;
+const logger = getLogger('security');
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+interface CollectedBody {
+  chunks: Uint8Array[];
+  byteLength: number;
+}
+
+async function cancelOversizedBody(reader: ReadableStreamDefaultReader<Uint8Array>): Promise<void> {
+  try {
+    await reader.cancel();
+  } catch (error) {
+    if (error instanceof Error) {
+      logger.error(error, { operation: 'cancel-oversized-request-body' });
+    } else {
+      logger.error('Request body clone cancellation failed', { error });
+    }
+  }
+}
+
+async function collectBody(
+  reader: ReadableStreamDefaultReader<Uint8Array>,
+  chunks: Uint8Array[],
+  byteLength: number,
+): Promise<CollectedBody | undefined> {
+  const { done, value } = await reader.read();
+  if (done) return { chunks, byteLength };
+
+  const nextByteLength = byteLength + value.byteLength;
+  if (nextByteLength > MAX_BODY_BYTES) {
+    void cancelOversizedBody(reader);
+    return undefined;
+  }
+
+  chunks.push(value);
+  return collectBody(reader, chunks, nextByteLength);
+}
+
+async function readJsonBody(request: Request): Promise<unknown | undefined> {
+  const { body } = request.clone();
+  if (!body) return undefined;
+
+  const reader = body.getReader();
+  let collected: CollectedBody | undefined;
+  try {
+    collected = await collectBody(reader, [], 0);
+  } finally {
+    reader.releaseLock();
+  }
+  if (!collected) return undefined;
+
+  const bytes = new Uint8Array(collected.byteLength);
+  let offset = 0;
+  for (const chunk of collected.chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+
+  try {
+    return JSON.parse(new TextDecoder().decode(bytes)) as unknown;
+  } catch (error) {
+    if (error instanceof SyntaxError) return undefined;
+    throw error;
+  }
+}
 
 /** The `email` of a JSON auth request, lower-cased — without consuming the original body. */
 export async function readEmail(request: Request): Promise<string | undefined> {
   if (request.method !== 'POST') return undefined;
-  if (!request.headers.get('content-type')?.includes('application/json')) return undefined;
-  if (Number(request.headers.get('content-length') ?? 0) > MAX_BODY_BYTES) return undefined;
+  const mediaType = request.headers.get('content-type')?.split(';', 1)[0]?.trim().toLowerCase();
+  if (mediaType !== 'application/json') return undefined;
+  const contentLength = request.headers.get('content-length');
+  if (contentLength !== null && Number(contentLength) > MAX_BODY_BYTES) return undefined;
 
-  try {
-    const body: unknown = await request.clone().json();
-    const email =
-      typeof body === 'object' && body !== null
-        ? (body as Record<string, unknown>).email
-        : undefined;
-    return typeof email === 'string' && email.length <= 254
-      ? email.trim().toLowerCase()
-      : undefined;
-  } catch {
-    return undefined; // not JSON / malformed → Better Auth will reject it itself
-  }
+  const body = await readJsonBody(request);
+  if (!isRecord(body) || typeof body.email !== 'string') return undefined;
+  const email = body.email.trim().toLowerCase();
+  return email.length > 0 && email.length <= 254 ? email : undefined;
 }
 ```
+
+In the reader, parse only a bounded stream from `request.clone()` so an absent or false `Content-Length` cannot cause the proxy to buffer an unbounded body. Syntax errors return `undefined` so Better Auth can reject the original request; stream read errors are not swallowed.
 
 📄 **Create `src/libs/request-body.test.ts`:**
 
@@ -1629,13 +1761,10 @@ import { describe, expect, it } from 'vitest';
 
 import { readEmail } from './request-body';
 
-const post = (
-  body: unknown,
-  headers: Record<string, string> = { 'content-type': 'application/json' },
-) =>
+const post = (body: unknown, headers?: Record<string, string>) =>
   new Request('http://localhost/api/auth/sign-up/email', {
     method: 'POST',
-    headers,
+    headers: headers ?? { 'content-type': 'application/json' },
     body: typeof body === 'string' ? body : JSON.stringify(body),
   });
 
@@ -1643,22 +1772,29 @@ describe('readEmail', () => {
   it('returns the normalised email and leaves the body readable', async () => {
     const request = post({ email: ' Ada@Example.COM ', password: 'x' });
     expect(await readEmail(request)).toBe('ada@example.com');
-    expect(await request.json()).toMatchObject({ password: 'x' }); // original body untouched
+    expect(await request.json()).toMatchObject({ password: 'x' });
   });
 
-  it('ignores GET, non-JSON, malformed and silly values', async () => {
+  it('ignores GET, non-JSON, malformed and invalid values', async () => {
     expect(await readEmail(new Request('http://x/', { method: 'GET' }))).toBeUndefined();
     expect(await readEmail(post('email=a@b.c', { 'content-type': 'text/plain' }))).toBeUndefined();
     expect(await readEmail(post('{nope'))).toBeUndefined();
     expect(await readEmail(post({ email: 42 }))).toBeUndefined();
-    expect(await readEmail(post({ email: 'a'.repeat(300) }))).toBeUndefined();
+    expect(await readEmail(post({ email: 'a'.repeat(255) }))).toBeUndefined();
+  });
+
+  it('ignores oversized bodies even when Content-Length is absent', async () => {
+    const request = post({ email: 'ada@example.com', padding: 'x'.repeat(10_000) });
+    expect(request.headers.has('content-length')).toBe(false);
+    expect(await readEmail(request)).toBeUndefined();
+    expect(request.bodyUsed).toBe(false);
   });
 });
 ```
 
 ### 2. Rate limits and an email client
 
-📄 **Edit `src/libs/Arcjet.ts`:**
+📄 **Edit `src/libs/arcjet.ts`:**
 
 ```ts
 import arcjet, { detectBot, shield, slidingWindow, validateEmail } from '@arcjet/next';
@@ -1666,48 +1802,87 @@ import arcjet, { detectBot, shield, slidingWindow, validateEmail } from '@arcjet
 import { readEmail } from '@/libs/request-body';
 ```
 
-Replace the `general` client with one that also rate-limits the auth API **per IP**, and add the per-email client:
+Arcjet applies all rules configured on a client each time that client protects a request. Keep separate page and auth clients so page traffic does not consume the auth API's per-IP bucket. Extend `Clients` with an `auth` client and an email client that requires its email context:
 
 ```ts
+export interface EmailProtectClient {
+  protect: (
+    request: Request,
+    options: { email: string; userEmail: string },
+  ) => Promise<DecisionLike>;
+}
+
+export interface Clients {
+  general?: ProtectClient;
+  auth?: ProtectClient;
+  email?: EmailProtectClient;
+}
+```
+
+In `evaluate`, choose the auth profile for every non-page route, falling back to `general` for existing fake clients in tests:
+
+```ts
+const requestClient = kind === 'page' ? clients.general : (clients.auth ?? clients.general);
+```
+
+Configure the page and auth profiles with the same base bot/WAF rules, but rate-limit only the auth profile:
+
+```ts
+const createBaseRules = () => [
+  shield({ mode }),
+  detectBot({
+    mode,
+    allow: ['CATEGORY:SEARCH_ENGINE', 'CATEGORY:PREVIEW', 'CATEGORY:MONITOR'],
+  }),
+];
+
 const general: ProtectClient | undefined = Env.ARCJET_KEY
   ? arcjet({
       key: Env.ARCJET_KEY,
       characteristics: ['ip.src'],
-      rules: [
-        shield({ mode }),
-        detectBot({
-          mode,
-          allow: ['CATEGORY:SEARCH_ENGINE', 'CATEGORY:PREVIEW', 'CATEGORY:MONITOR'],
-        }),
-        // Generous for humans, hopeless for scripts. (Pages are not limited: CDNs and monitors need them.)
-        // Stricter per-endpoint limits already exist inside Better Auth (src/libs/auth-rate-limit.ts).
-        slidingWindow({ mode, interval: '1m', max: 60 }),
-      ],
+      rules: createBaseRules(),
+    })
+  : undefined;
+
+const auth: ProtectClient | undefined = Env.ARCJET_KEY
+  ? arcjet({
+      key: Env.ARCJET_KEY,
+      characteristics: ['ip.src'],
+      rules: [...createBaseRules(), slidingWindow({ mode, interval: '1m', max: 60 })],
     })
   : undefined;
 
 // Per-ADDRESS protection: rotating IPs doesn't help an attacker who targets one inbox.
-const email: ProtectClient | undefined = Env.ARCJET_KEY
+const email: EmailProtectClient | undefined = Env.ARCJET_KEY
   ? arcjet({
       key: Env.ARCJET_KEY,
-      characteristics: ['userEmail'], // a custom characteristic we supply in protect(…, { userEmail })
+      characteristics: ['userEmail'],
       rules: [
         validateEmail({ mode, deny: ['DISPOSABLE', 'INVALID', 'NO_MX_RECORDS'] }),
-        slidingWindow({ mode, interval: '1h', max: 5 }), // at most 5 sign-up / reset / magic-link emails per address per hour
+        slidingWindow({ mode, interval: '1h', max: 5 }),
       ],
     })
   : undefined;
 ```
 
-and update the exported function so it reads the email only for the endpoints that need it:
+Only after the route's WAF, bot, and per-IP checks pass, read a bounded email body when the key is configured and the route needs an address. A denied request never triggers body parsing or per-email validation.
 
 ```ts
 import { classifyRoute, kindsWithEmail } from '@/libs/arcjet-routes';
 
-export async function protectRequest(request: Request, { pathname }: { pathname: string }) {
+export async function protectRequest(
+  request: Request,
+  { pathname }: { pathname: string },
+): Promise<Verdict> {
   const kind = classifyRoute(pathname);
-  const address = kindsWithEmail.includes(kind) ? await readEmail(request) : undefined;
-  return evaluate({ general, email }, { request, pathname, email: address }, kind);
+  const requestVerdict = await evaluate({ general, auth }, { request, pathname }, kind);
+  if (!requestVerdict.allowed || !Env.ARCJET_KEY || !kindsWithEmail.includes(kind)) {
+    return requestVerdict;
+  }
+
+  const address = await readEmail(request);
+  if (!address) return requestVerdict;
+  return evaluate({ email }, { request, pathname, email: address }, kind);
 }
 ```
 
@@ -1801,33 +1976,45 @@ mkdir -p src/app/api/health __checks__
 
 ### 1. The health check
 
-📄 **Edit `src/libs/Env.ts`** (`server` + `runtimeEnv`): `APP_VERSION: z.string().min(1).optional(),` · `.env.example`: `APP_VERSION=` _(optional; e.g. the Git SHA set by your deploy)_.
+📄 **Edit `src/libs/env.ts`** (`server` + `runtimeEnv`): `APP_VERSION: z.string().min(1).optional(),` · `.env.example`: `APP_VERSION=` _(optional; e.g. the Git SHA set by your deploy)_.
 
 📄 **Create `src/data/health.ts`** (database access stays in `src/data`, per the tenant-boundary rule):
 
 ```ts
 import 'server-only';
+import { setTimeout as sleep } from 'node:timers/promises';
+
 import { sql } from 'drizzle-orm';
 
 import { db } from '@/db/client';
+import { getLogger } from '@/libs/logger';
 
 export type DatabaseStatus = 'ok' | 'fail';
 
-/** `select 1` with a hard timeout: a hung database must not hang the health check. */
+const logger = getLogger('db');
+
 export async function checkDatabase(timeoutMs = 1000): Promise<DatabaseStatus> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
+  const controller = new AbortController();
+
   try {
-    await Promise.race([
-      db.execute(sql`select 1`),
-      new Promise((_, reject) => {
-        timer = setTimeout(() => reject(new Error('database timeout')), timeoutMs);
-      }),
-    ]);
+    const timeout = sleep(timeoutMs, undefined, { signal: controller.signal }).then(() => {
+      throw new Error('Database health check timed out');
+    });
+    await Promise.race([db.execute(sql`select 1`), timeout]);
+
     return 'ok';
-  } catch {
-    return 'fail'; // details stay in the logs, never in the response
+  } catch (error) {
+    if (error instanceof Error) {
+      logger.error(error, { operation: 'health-check-database' });
+    } else {
+      logger.error('Database health check failed', {
+        error,
+        operation: 'health-check-database',
+      });
+    }
+    return 'fail';
   } finally {
-    if (timer) clearTimeout(timer);
+    controller.abort();
   }
 }
 ```
@@ -1835,65 +2022,86 @@ export async function checkDatabase(timeoutMs = 1000): Promise<DatabaseStatus> {
 📄 **Create `src/app/api/health/route.ts`:**
 
 ```ts
-import { NextResponse } from 'next/server';
+import { connection } from 'next/server';
 
 import { checkDatabase } from '@/data/health';
-import { Env } from '@/libs/Env';
+import { Env } from '@/libs/env';
 
 import packageJson from '../../../../package.json';
 
-export const dynamic = 'force-dynamic'; // never cache a health check
-
-/** Public, unauthenticated, and deliberately boring: status, version, database, time. No internals. */
 export async function GET() {
+  await connection();
+
   const database = await checkDatabase();
   const healthy = database === 'ok';
 
-  return NextResponse.json(
+  return Response.json(
     {
       status: healthy ? 'ok' : 'error',
       version: Env.APP_VERSION ?? packageJson.version,
       db: database,
       time: new Date().toISOString(),
     },
-    { status: healthy ? 200 : 503, headers: { 'Cache-Control': 'no-store' } },
+    {
+      status: healthy ? 200 : 503,
+      headers: { 'Cache-Control': 'no-store' },
+    },
   );
 }
 ```
+
+Next.js 16 with Cache Components no longer supports the `dynamic` route-segment option. `connection()` ensures the database probe runs for the incoming request; `Cache-Control: no-store` prevents intermediaries from caching either result.
 
 📄 **Create `src/app/api/health/route.test.ts`:**
 
 ```ts
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const checkDatabase = vi.hoisted(() => vi.fn());
-vi.mock('@/data/health', () => ({ checkDatabase }));
+const mocks = vi.hoisted(() => ({
+  checkDatabase: vi.fn(),
+  connection: vi.fn().mockResolvedValue(undefined),
+}));
+
+vi.mock('@/data/health', () => ({ checkDatabase: mocks.checkDatabase }));
+vi.mock('next/server', () => ({ connection: mocks.connection }));
 
 import { GET } from './route';
 
-beforeEach(() => checkDatabase.mockReset());
+beforeEach(() => {
+  mocks.checkDatabase.mockReset();
+  mocks.connection.mockClear();
+  mocks.connection.mockResolvedValue(undefined);
+});
 
 describe('GET /api/health', () => {
-  it('200 with status ok when the database answers', async () => {
-    checkDatabase.mockResolvedValue('ok');
+  it('returns an uncached 200 response when the database is healthy', async () => {
+    mocks.checkDatabase.mockResolvedValue('ok');
     const response = await GET();
 
     expect(response.status).toBe(200);
     expect(response.headers.get('cache-control')).toBe('no-store');
-    expect(await response.json()).toMatchObject({
+    expect(mocks.connection).toHaveBeenCalledOnce();
+    expect(mocks.checkDatabase).toHaveBeenCalledOnce();
+    await expect(response.json()).resolves.toEqual({
       status: 'ok',
-      db: 'ok',
       version: expect.any(String),
+      db: 'ok',
+      time: expect.any(String),
     });
   });
 
-  it('503 when the database is down — and reveals nothing else', async () => {
-    checkDatabase.mockResolvedValue('fail');
+  it('returns a minimal 503 response when the database is unavailable', async () => {
+    mocks.checkDatabase.mockResolvedValue('fail');
     const response = await GET();
-    const body = await response.json();
 
     expect(response.status).toBe(503);
-    expect(Object.keys(body).sort()).toEqual(['db', 'status', 'time', 'version']);
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    await expect(response.json()).resolves.toEqual({
+      status: 'error',
+      version: expect.any(String),
+      db: 'fail',
+      time: expect.any(String),
+    });
   });
 });
 ```
@@ -1901,25 +2109,58 @@ describe('GET /api/health', () => {
 📄 **Create `src/data/health.test.ts`:**
 
 ```ts
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const execute = vi.hoisted(() => vi.fn());
-vi.mock('@/db/client', () => ({ db: { execute } }));
+const mocks = vi.hoisted(() => ({
+  execute: vi.fn(),
+  logError: vi.fn(),
+}));
+
+vi.mock('@/db/client', () => ({ db: { execute: mocks.execute } }));
+vi.mock('@/libs/logger', () => ({ getLogger: () => ({ error: mocks.logError }) }));
 
 import { checkDatabase } from './health';
 
+beforeEach(() => {
+  mocks.execute.mockReset();
+  mocks.logError.mockReset();
+  vi.useRealTimers();
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 describe('checkDatabase', () => {
-  it('ok when the query succeeds', async () => {
-    execute.mockResolvedValue([]);
-    expect(await checkDatabase()).toBe('ok');
+  it('returns ok when the query succeeds and clears its timeout', async () => {
+    vi.useFakeTimers();
+    mocks.execute.mockResolvedValue([]);
+
+    await expect(checkDatabase()).resolves.toBe('ok');
+    expect(vi.getTimerCount()).toBe(0);
   });
-  it('fail when the query throws', async () => {
-    execute.mockRejectedValue(new Error('connection refused'));
-    expect(await checkDatabase()).toBe('fail');
+
+  it('returns fail and logs when the query throws', async () => {
+    const error = new Error('connection refused');
+    mocks.execute.mockRejectedValue(error);
+
+    await expect(checkDatabase()).resolves.toBe('fail');
+    expect(mocks.logError).toHaveBeenCalledWith(error, {
+      operation: 'health-check-database',
+    });
   });
-  it('fail (not hang) when the database never answers', async () => {
-    execute.mockReturnValue(new Promise(() => undefined));
-    expect(await checkDatabase(50)).toBe('fail');
+
+  it('returns fail when the query exceeds its timeout', async () => {
+    vi.useFakeTimers();
+    mocks.execute.mockReturnValue(Promise.withResolvers().promise);
+    const result = checkDatabase(1000);
+
+    await vi.advanceTimersByTimeAsync(1000);
+    await expect(result).resolves.toBe('fail');
+    expect(mocks.logError).toHaveBeenCalledWith(
+      expect.objectContaining({ message: 'Database health check timed out' }),
+      { operation: 'health-check-database' },
+    );
   });
 });
 ```
@@ -1927,7 +2168,7 @@ describe('checkDatabase', () => {
 ### 2. Checkly: monitoring as code
 
 ```bash
-pnpm add -D checkly
+pnpm add -D checkly@10.7.1
 ```
 
 📄 **Create `checkly.config.ts`:**
@@ -1937,12 +2178,12 @@ import { defineConfig } from 'checkly';
 import { Frequency } from 'checkly/constructs';
 
 export default defineConfig({
-  projectName: 'SaaS Boilerplate',
-  logicalId: 'saas-boilerplate',
+  projectName: 'Nexora',
+  logicalId: 'nexora-saas-boilerplate',
   checks: {
     frequency: Frequency.EVERY_10M,
     locations: ['eu-west-1', 'us-east-1'],
-    runtimeId: '2025.04', // 🔍 pick a current runtime from Checkly's docs
+    runtimeId: '2026.04',
     checkMatch: '__checks__/**/*.check.ts',
     browserChecks: { testMatch: '__checks__/**/*.spec.ts' },
   },
@@ -1957,13 +2198,13 @@ import { ApiCheck, AssertionBuilder } from 'checkly/constructs';
 
 const baseUrl = process.env.CHECKLY_BASE_URL ?? 'https://your-app.example.com';
 
-new ApiCheck('health-endpoint', {
+export const healthCheck = new ApiCheck('health-endpoint', {
   name: 'API · /api/health',
   degradedResponseTime: 800,
   maxResponseTime: 3000,
   request: {
     method: 'GET',
-    url: `${baseUrl}/api/health`,
+    url: new URL('/api/health', baseUrl).toString(),
     assertions: [
       AssertionBuilder.statusCode().equals(200),
       AssertionBuilder.jsonBody('$.status').equals('ok'),
@@ -1976,13 +2217,16 @@ new ApiCheck('health-endpoint', {
 📄 **Create `__checks__/pages.check.ts`:**
 
 ```ts
+import path from 'node:path';
+
 import { BrowserCheck } from 'checkly/constructs';
 
 const baseUrl = process.env.CHECKLY_BASE_URL ?? 'https://your-app.example.com';
+const entrypoint = path.join(import.meta.dirname, 'pages.spec.ts');
 
-new BrowserCheck('public-pages', {
+export const publicPagesCheck = new BrowserCheck('public-pages', {
   name: 'Browser · landing and sign-in render',
-  code: { entrypoint: './pages.spec.ts' },
+  code: { entrypoint },
   environmentVariables: [{ key: 'BASE_URL', value: baseUrl }],
 });
 ```
@@ -2001,9 +2245,9 @@ test('the landing page renders', async ({ page }) => {
 });
 
 test('the sign-in page renders its form', async ({ page }) => {
-  await page.goto(`${baseUrl}/sign-in`);
+  await page.goto(new URL('/sign-in', baseUrl).toString());
   await expect(page.getByLabel('Email', { exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeVisible();
 });
 ```
 
@@ -2015,6 +2259,29 @@ test('the sign-in page renders its form', async ({ page }) => {
 ```
 
 📄 **Edit `knip.config.ts`** → `entry`: add `'checkly.config.ts'`, `'__checks__/**/*.ts'`. 📄 **Edit `vitest.config.ts`** → make sure the spec isn't picked up as a unit test: it ends in `.spec.ts` (our unit pattern is `*.test.ts`) ✓ nothing to do.
+
+📄 **Create `e2e/health.spec.ts`:**
+
+```ts
+import { expect, test } from '@playwright/test';
+
+test('health endpoint reports database readiness without caching or user-agent restrictions', async ({
+  request,
+}) => {
+  const response = await request.get('/api/health', {
+    headers: { 'user-agent': 'HealthCheck/1.0' },
+  });
+
+  expect(response.status()).toBe(200);
+  expect(response.headers()['cache-control']).toBe('no-store');
+  await expect(response.json()).resolves.toMatchObject({
+    status: 'ok',
+    version: expect.any(String),
+    db: 'ok',
+    time: expect.any(String),
+  });
+});
+```
 
 ### 3. Deploy checks from CI (only when the secrets exist)
 
@@ -2043,10 +2310,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
       - name: Deploy checks
-        if: ${{ env.CHECKLY_API_KEY != '' && env.CHECKLY_BASE_URL != '' }}
+        if: ${{ env.CHECKLY_API_KEY != '' && env.CHECKLY_ACCOUNT_ID != '' && env.CHECKLY_BASE_URL != '' }}
         run: pnpm checkly:deploy
       - name: Nothing to do
-        if: ${{ env.CHECKLY_API_KEY == '' || env.CHECKLY_BASE_URL == '' }}
+        if: ${{ env.CHECKLY_API_KEY == '' || env.CHECKLY_ACCOUNT_ID == '' || env.CHECKLY_BASE_URL == '' }}
         run: echo "Checkly secrets/variables not configured — skipping (optional integration)."
 ```
 
@@ -2055,15 +2322,17 @@ jobs:
 ### ✅ Verify
 
 ```bash
-pnpm test && pnpm check
-pnpm dev && curl -i http://localhost:3000/api/health
+pnpm check
+pnpm dev
 ```
+
+In another terminal, run `curl.exe -i http://localhost:3000/api/health` on Windows or `curl -i http://localhost:3000/api/health` elsewhere.
 
 1. `200` with `{"status":"ok","version":"…","db":"ok","time":"…"}` and `Cache-Control: no-store`.
 2. Stop the DB (kill `pnpm db:server`) → the same URL answers **503** within ~1 s with `db":"fail"` and nothing else. Restart the DB.
 3. Health works with **any** user-agent and is **not** rate-limited (outside the proxy matcher).
-4. (Optional, needs a Checkly account) `npx checkly login` → `pnpm checkly:test` runs both checks against `CHECKLY_BASE_URL` (use your local tunnel or deployed preview).
-5. The new workflow is green on the PR _(it only prints the "skipping" message until secrets exist)_.
+4. (Optional, needs a Checkly account) `pnpm exec checkly login`, then set `CHECKLY_BASE_URL` for `pnpm checkly:test` to a reachable public URL (use your deployed preview or local tunnel).
+5. The workflow skips cleanly on `main` or manual runs until the Checkly secrets and URL variable are configured.
 
 **🚢 Ship** — branch `feat/s6-t08-health-checkly` · message: `feat(obs): add health endpoint and checkly monitoring as code`
 
@@ -4247,7 +4516,7 @@ Optional. `ARCJET_MODE=DRY_RUN` logs would-be blocks; `LIVE` blocks. Fails open 
 **Conventions:**
 
 ```markdown
-- Every third-party integration lives behind an adapter that no-ops without its env vars. Never import vendor SDKs from components/pages: use `src/libs/Sentry.ts`, `Arcjet.ts`, `analytics/client.ts|server.ts`.
+- Every third-party integration lives behind an adapter that no-ops without its env vars. Never import vendor SDKs from components/pages: use `src/libs/sentry.ts`, `src/libs/arcjet.ts`, `analytics/client.ts|server.ts`.
 - Report only UNEXPECTED errors (`reportError`); never log or report secrets, tokens, codes or personal data (redaction + scrubbing exist, don't rely on them).
 - Analytics: typed events only (`src/libs/analytics/events.ts`), no personal data, consent-gated; posthog may only be imported by the two wrappers.
 - Third-party origin needed in the browser? Update `connectSourcesFor` in `src/libs/csp.ts` AND its test; E2E runs with the CSP enforced.

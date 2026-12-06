@@ -1,6 +1,9 @@
 'use client';
 
+import { useEffect } from 'react';
+
 import { ErrorView } from '@/components/layout/error-view';
+import { reportError } from '@/libs/sentry';
 
 export default function ErrorPage({
   error,
@@ -9,6 +12,9 @@ export default function ErrorPage({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
-  // Sprint 6 reports `error` to Sentry here
+  useEffect(() => {
+    reportError(error, { tags: { boundary: 'app' } });
+  }, [error]);
+
   return <ErrorView digest={error.digest} onRetry={reset} />;
 }

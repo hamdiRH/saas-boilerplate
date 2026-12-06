@@ -4,7 +4,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
-import { toast } from 'sonner';
 
 import { FormError } from '@/components/forms/form-error';
 import { PasswordField } from '@/components/forms/password-field';
@@ -23,6 +22,7 @@ import {
 import { useRouter } from '@/i18n/navigation';
 import { authClient } from '@/libs/auth-client';
 import { authErrorKey } from '@/libs/auth-error-keys';
+import { notify } from '@/libs/notify';
 import { createDeleteAccountSchema } from '@/validations/account';
 import type { DeleteAccountInput } from '@/validations/account';
 
@@ -50,7 +50,7 @@ export function DeleteAccountForm() {
       return;
     }
 
-    toast.success(t('deleted'));
+    notify.success(t('deleted'));
     router.replace('/');
     router.refresh();
   }

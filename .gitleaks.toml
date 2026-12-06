@@ -1,0 +1,21 @@
+title = "saas-boilerplate"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Documented placeholders and test fixtures — never real secrets"
+paths = [
+  '''\.env\.example$''',
+  '''\.env\.development$''',
+  '''^docs/''',
+  '''(^|/)tests?/''',
+  '''^e2e/''',
+  '''^\.github/workflows/''',
+]
+regexes = [
+  '''ci-only-secret-[A-Za-z0-9_-]+''',
+  '''test-secret-[A-Za-z0-9_-]+''',
+  '''Demo-Password-123''',
+  '''phc_e2e_dummy''',
+]

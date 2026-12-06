@@ -2,7 +2,6 @@
 
 import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
-import { toast } from 'sonner';
 
 import { deleteProject } from '@/actions/projects';
 import { Button } from '@/components/ui/button';
@@ -17,6 +16,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { useRouter } from '@/i18n/navigation';
+import { notify } from '@/libs/notify';
 
 export function DeleteProjectButton({ orgSlug, id }: { orgSlug: string; id: string }) {
   const t = useTranslations('org.projects');
@@ -28,10 +28,10 @@ export function DeleteProjectButton({ orgSlug, id }: { orgSlug: string; id: stri
     startTransition(async () => {
       const result = await deleteProject({ orgSlug, id });
       if (!result.ok) {
-        toast.error(t('deleteFailed'));
+        notify.error(t('deleteFailed'));
         return;
       }
-      toast.success(t('deleted'));
+      notify.success(t('deleted'));
       router.push(`/dashboard/${orgSlug}/projects`);
       router.refresh();
     });

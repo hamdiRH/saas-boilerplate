@@ -61,6 +61,8 @@ coverage
 playwright-report
 test-results
 e2e/.auth
+.lighthouseci
+local.lhci.db*
 
 # dev emails (Sprint 2)
 .emails

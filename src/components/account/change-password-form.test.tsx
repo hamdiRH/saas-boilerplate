@@ -32,5 +32,5 @@ test('changes the password and keeps the default other-session revocation enable
       revokeOtherSessions: true,
     }),
   );
-  expect(toastSuccess).toHaveBeenCalledOnce();
+  await vi.waitFor(() => expect(toastSuccess).toHaveBeenCalledOnce());
 });

@@ -47,7 +47,7 @@ test('validates a blank project name and creates a project', async () => {
     });
   });
   expect(push).toHaveBeenCalledWith('/dashboard/acme/projects/project-id');
-  expect(toastSuccess).toHaveBeenCalledOnce();
+  await vi.waitFor(() => expect(toastSuccess).toHaveBeenCalledOnce());
 });
 
 test('updates a project and refreshes the current page', async () => {

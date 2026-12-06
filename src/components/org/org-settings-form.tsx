@@ -4,7 +4,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
-import { toast } from 'sonner';
 
 import { FormError } from '@/components/forms/form-error';
 import { SubmitButton } from '@/components/forms/submit-button';
@@ -12,6 +11,7 @@ import { TextField } from '@/components/forms/text-field';
 import { useRouter } from '@/i18n/navigation';
 import { authClient } from '@/libs/auth-client';
 import { authErrorKey } from '@/libs/auth-error-keys';
+import { notify } from '@/libs/notify';
 import { updateOrgSchema } from '@/validations/org';
 import type { UpdateOrgInput } from '@/validations/org';
 
@@ -36,7 +36,7 @@ export function OrgSettingsForm({ org }: { org: { id: string; name: string; slug
       return;
     }
 
-    toast.success(t('saved'));
+    notify.success(t('saved'));
     router.replace(`/dashboard/${values.slug}/settings`);
     router.refresh();
   }

@@ -1,14 +1,82 @@
 {
   "common": {
-    "appName": "Nexora",
+    "skipToContent": "Skip to content",
     "openMenu": "Open menu",
     "menu": "Menu",
     "showPassword": "Show password",
-    "hidePassword": "Hide password"
+    "hidePassword": "Hide password",
+    "loading": "Loading…"
+  },
+  "empty": {
+    "projects": {
+      "title": "No projects yet",
+      "description": "Projects group the work of your organization. Create the first one to get started.",
+      "action": "Create a project"
+    },
+    "search": {
+      "title": "No results",
+      "description": "Nothing matches “{query}”. Try a different search."
+    },
+    "invitations": {
+      "title": "No pending invitations",
+      "description": "Invite teammates from the form above."
+    },
+    "passkeys": {
+      "title": "No passkeys yet",
+      "description": "Passkeys let you sign in with your fingerprint, face or device PIN."
+    },
+    "users": {
+      "title": "No users found",
+      "description": "Try another search term."
+    }
+  },
+  "meta": {
+    "home": {
+      "title": "{appName} — Build and launch your SaaS",
+      "description": "A production-ready SaaS starter with authentication, organizations, billing foundations and observability."
+    },
+    "pricing": {
+      "title": "Pricing",
+      "description": "Compare plans and find the right starting point for your team."
+    },
+    "about": {
+      "title": "About",
+      "description": "Learn about the principles behind {appName} and how it helps teams launch SaaS products."
+    },
+    "contact": {
+      "title": "Contact",
+      "description": "Get in touch with the {appName} team."
+    },
+    "terms": {
+      "title": "Terms of Service",
+      "description": "Review the terms that govern use of {appName}."
+    },
+    "privacy": {
+      "title": "Privacy Policy",
+      "description": "Learn how {appName} handles personal information."
+    },
+    "cookies": {
+      "title": "Cookie Policy",
+      "description": "Learn how {appName} uses cookies and similar technologies."
+    },
+    "signIn": {
+      "title": "Sign in",
+      "description": "Sign in to your {appName} account."
+    },
+    "signUp": {
+      "title": "Create an account",
+      "description": "Create your {appName} account and get started."
+    },
+    "forgotPassword": {
+      "title": "Reset your password",
+      "description": "Request a secure password reset for your {appName} account."
+    }
   },
   "nav": {
     "home": "Home",
     "contact": "Contact",
+    "pricing": "Pricing",
+    "about": "About",
     "signIn": "Sign in",
     "getStarted": "Get started",
     "dashboard": "Dashboard",
@@ -21,11 +89,208 @@
   },
   "theme": { "toggle": "Toggle theme", "light": "Light", "dark": "Dark", "system": "System" },
   "locale": { "label": "Language", "en": "English", "fr": "Français" },
-  "footer": { "rights": "All rights reserved." },
+  "footer": {
+    "rights": "All rights reserved.",
+    "cookieSettings": "Cookie settings",
+    "legal": "Legal",
+    "terms": "Terms",
+    "privacy": "Privacy",
+    "cookies": "Cookies"
+  },
+  "consent": {
+    "title": "Your privacy choices",
+    "description": "We use essential cookies to make the site work. With your permission we also use analytics and error recordings to improve it. You can change your mind at any time.",
+    "acceptAll": "Accept all",
+    "rejectAll": "Reject non-essential",
+    "customize": "Customize",
+    "save": "Save choices",
+    "settingsTitle": "Cookie settings",
+    "necessary": "Essential",
+    "necessaryDescription": "Sign-in, security and language. Always on.",
+    "analytics": "Analytics",
+    "analyticsDescription": "Anonymous usage statistics to understand what to improve.",
+    "replay": "Error recordings",
+    "replayDescription": "Short recordings around errors (text and media masked) to help us fix bugs faster.",
+    "gpc": "Your browser sent a Global Privacy Control signal, so analytics stays off."
+  },
   "marketing": {
-    "title": "Ship your SaaS faster",
-    "subtitle": "Next.js 16 · TypeScript strict · Tailwind CSS 4 · shadcn/ui",
-    "cta": "It works"
+    "hero": {
+      "badge": "Open-source SaaS starter",
+      "title": "Ship your SaaS in days, not months",
+      "subtitle": "Authentication, organizations, roles, observability and a serious test suite — already wired, already secure.",
+      "primary": "Get started",
+      "secondary": "See pricing"
+    },
+    "features": {
+      "title": "Everything a real product needs",
+      "subtitle": "Opinionated where it matters, optional everywhere else.",
+      "items": {
+        "auth": {
+          "title": "Modern authentication",
+          "body": "Email, magic links, social sign-in, passkeys and two-factor — with sensible defaults."
+        },
+        "tenancy": {
+          "title": "Multi-tenant by design",
+          "body": "Organizations, invitations and roles, with tenant isolation proven by tests."
+        },
+        "i18n": {
+          "title": "Multilingual",
+          "body": "English and French out of the box, right-to-left ready, translations synced with Crowdin."
+        },
+        "quality": {
+          "title": "Quality gates",
+          "body": "Strict TypeScript plus unit, component, end-to-end and visual tests, enforced in CI."
+        },
+        "observability": {
+          "title": "Observable and secure",
+          "body": "Error tracking, structured logs, bot protection, a strict CSP and consent-aware analytics."
+        },
+        "performance": {
+          "title": "Fast by default",
+          "body": "Static marketing pages, small bundles and a Lighthouse score you can keep."
+        }
+      }
+    },
+    "faq": {
+      "title": "Frequently asked questions",
+      "items": {
+        "q1": {
+          "q": "Is {appName} really free?",
+          "a": "Yes. The starter is open source. Third-party services such as email or monitoring have their own free tiers and are optional."
+        },
+        "q2": {
+          "q": "Which database does it use?",
+          "a": "PostgreSQL: an embedded database locally (no setup) and Neon in production. Other databases are on the roadmap."
+        },
+        "q3": {
+          "q": "Can I remove features I don't need?",
+          "a": "Yes. Every integration is optional and lives behind a small adapter, so you can switch it off or delete it."
+        },
+        "q4": {
+          "q": "Does it include billing?",
+          "a": "Not in version 1.0. The data model leaves room for plans and subscriptions."
+        },
+        "q5": {
+          "q": "How do I add another language?",
+          "a": "Add a locale to the routing configuration, create its message file and connect it in Crowdin. The guide lists every step."
+        }
+      }
+    },
+    "cta": {
+      "title": "Ready to build?",
+      "body": "Create your account and have a running, multi-tenant app in minutes.",
+      "button": "Create your account"
+    }
+  },
+  "pricing": {
+    "title": "Simple pricing",
+    "subtitle": "Placeholder plans — replace them with your own.",
+    "note": "Billing is not included in version 1.0; these tiers are examples.",
+    "tiers": {
+      "starter": {
+        "name": "Starter",
+        "price": "$0",
+        "period": "per month",
+        "description": "For trying things out.",
+        "cta": "Start free",
+        "f1": "1 organization",
+        "f2": "Up to 3 members",
+        "f3": "Community support"
+      },
+      "team": {
+        "name": "Team",
+        "price": "$29",
+        "period": "per month",
+        "description": "For growing teams.",
+        "cta": "Choose Team",
+        "f1": "Unlimited organizations",
+        "f2": "Up to 20 members",
+        "f3": "Email support"
+      },
+      "enterprise": {
+        "name": "Enterprise",
+        "price": "Custom",
+        "period": "on request",
+        "description": "For larger organizations.",
+        "cta": "Contact us",
+        "f1": "Single sign-on",
+        "f2": "Unlimited members",
+        "f3": "Priority support"
+      }
+    }
+  },
+  "about": {
+    "title": "About {appName}",
+    "intro": "{appName} is a starting point for teams who want to focus on their product instead of rebuilding sign-in, tenancy and tooling.",
+    "mission": {
+      "title": "Our mission",
+      "body": "Make the boring parts of a SaaS solid and reusable, so you can spend your time on what makes your product different."
+    },
+    "principles": {
+      "title": "Principles",
+      "p1": "Secure by default, with decisions written down.",
+      "p2": "Optional integrations: nothing is forced on you.",
+      "p3": "Everything is tested, from components to whole user journeys."
+    }
+  },
+  "legal": {
+    "notice": "This page is a template, not legal advice. Have it reviewed by a qualified lawyer before you publish it.",
+    "updated": "Template — adapt before use",
+    "terms": {
+      "title": "Terms of service",
+      "s1": {
+        "title": "Acceptance",
+        "body": "By using {appName} you agree to these terms. If you do not agree, please do not use the service."
+      },
+      "s2": {
+        "title": "Accounts",
+        "body": "You are responsible for your account and for keeping your credentials safe. Tell us promptly about any unauthorised use."
+      },
+      "s3": {
+        "title": "Acceptable use",
+        "body": "Do not misuse the service: no attacks, no scraping at scale, no unlawful content."
+      },
+      "s4": {
+        "title": "Liability and changes",
+        "body": "The service is provided as is. We may update these terms; continued use means you accept the changes."
+      }
+    },
+    "privacy": {
+      "title": "Privacy policy",
+      "s1": {
+        "title": "Data we collect",
+        "body": "Account data (name, email), organization data you create, and technical logs needed to run and secure the service."
+      },
+      "s2": {
+        "title": "How we use it",
+        "body": "To provide and secure the service, communicate with you, and — only if you consent — to improve it with analytics."
+      },
+      "s3": {
+        "title": "Who processes it",
+        "body": "Service providers such as hosting, database, email delivery, error tracking and, with your consent, analytics. List yours here."
+      },
+      "s4": {
+        "title": "Your rights",
+        "body": "You can access, correct, export or delete your data, and withdraw consent at any time from the cookie settings."
+      },
+      "s5": { "title": "Contact", "body": "Questions about privacy? Write to {email}." }
+    },
+    "cookies": {
+      "title": "Cookie policy",
+      "s1": {
+        "title": "Essential cookies",
+        "body": "Needed for sign-in, security, language and to remember your cookie choice. They are always on."
+      },
+      "s2": {
+        "title": "Analytics",
+        "body": "Anonymous usage statistics. Off until you agree; you can change your mind at any time."
+      },
+      "s3": {
+        "title": "Error recordings",
+        "body": "Short recordings around errors, with text and media masked. Off until you agree."
+      },
+      "manage": "Change your choices"
+    }
   },
   "auth": {
     "signIn": {
@@ -411,7 +676,9 @@
   "validation": {
     "required": "This field is required",
     "nameMin": "Name must be at least 2 characters",
+    "nameMax": "Name must be at most 100 characters",
     "email": "Enter a valid email address",
+    "emailRejected": "Please use a valid, permanent email address.",
     "messageMin": "Message must be at least 10 characters",
     "messageMax": "Message must be at most 1000 characters",
     "invalid": "Invalid value",

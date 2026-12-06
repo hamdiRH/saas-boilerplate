@@ -2,7 +2,6 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import { useTransition } from 'react';
-import { toast } from 'sonner';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -10,6 +9,7 @@ import { getPathname, useRouter } from '@/i18n/navigation';
 import { authClient } from '@/libs/auth-client';
 import { authErrorKey } from '@/libs/auth-error-keys';
 import type { ProviderSummary } from '@/libs/auth-providers';
+import { notify } from '@/libs/notify';
 
 interface Props {
   providers: ProviderSummary[];
@@ -45,10 +45,10 @@ export function ConnectedAccounts({ providers, linkedAccounts, accountCount }: P
       const { error } = await authClient.unlinkAccount({ accountId });
       if (error) {
         const key = authErrorKey(error);
-        toast.error(tAll.has(key as never) ? tAll(key as never) : t('lastMethod'));
+        notify.error(tAll.has(key as never) ? tAll(key as never) : t('lastMethod'));
         return;
       }
-      toast.success(t('disconnected', { provider: providerLabel }));
+      notify.success(t('disconnected', { provider: providerLabel }));
       router.refresh();
     });
   }

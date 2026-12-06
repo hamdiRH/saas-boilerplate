@@ -1,7 +1,10 @@
 import { z } from 'zod';
 
 import { AppError, ValidationError } from '@/libs/errors';
-import { getLogger } from '@/libs/logger';
+import { flushLogs, getLogger } from '@/libs/logger';
+import { withRequestContext } from '@/libs/request-context';
+import { reportError } from '@/libs/sentry';
+import { runInBackground } from '@/utils/background';
 
 export interface ActionError {
   code: string;
@@ -9,6 +12,8 @@ export interface ActionError {
   messageKey: string;
   /** Field → list of i18n keys (Zod messages) */
   fieldErrors?: Record<string, string[]>;
+  /** Request ID shown to the user for unexpected errors. */
+  reference?: string;
 }
 
 export type ActionResult<T> = { ok: true; data: T } | { ok: false; error: ActionError };
@@ -23,7 +28,7 @@ export interface ActionOptions {
   guard?: () => MaybePromise<unknown>;
 }
 
-function toErrorResult(error: unknown): { ok: false; error: ActionError } {
+function toErrorResult(error: unknown, requestId: string): { ok: false; error: ActionError } {
   if (error instanceof AppError) {
     return {
       error: {
@@ -39,7 +44,11 @@ function toErrorResult(error: unknown): { ok: false; error: ActionError } {
 
   // Unknown error: log details server-side, return a generic result to the client
   getLogger('app').error('Unhandled error in server action', { error });
-  return { error: { code: 'INTERNAL', messageKey: 'errors.internal' }, ok: false };
+  reportError(error, { requestId });
+  return {
+    error: { code: 'INTERNAL', messageKey: 'errors.internal', reference: requestId },
+    ok: false,
+  };
 }
 
 /**
@@ -51,33 +60,37 @@ export function createAction<S extends z.ZodType, R>(
   handler: (input: z.output<S>) => MaybePromise<R>,
   options: ActionOptions = {},
 ): (raw: unknown) => Promise<ActionResult<Awaited<R>>> {
-  return async (raw: unknown): Promise<ActionResult<Awaited<R>>> => {
-    try {
-      await options.guard?.();
-    } catch (error) {
-      return toErrorResult(error);
-    }
+  return (raw: unknown): Promise<ActionResult<Awaited<R>>> => {
+    runInBackground(flushLogs);
 
-    const parsed = schema.safeParse(raw);
+    return withRequestContext({}, async (requestId) => {
+      try {
+        await options.guard?.();
+      } catch (error) {
+        return toErrorResult(error, requestId);
+      }
 
-    if (!parsed.success) {
-      // 🔍 Zod 4: z.flattenError(error). (Zod 3: parsed.error.flatten())
-      const { fieldErrors } = z.flattenError(parsed.error);
+      const parsed = schema.safeParse(raw);
 
-      return {
-        error: {
-          code: 'VALIDATION_ERROR',
-          fieldErrors: fieldErrors as Record<string, string[]>,
-          messageKey: 'errors.validation',
-        },
-        ok: false,
-      };
-    }
+      if (!parsed.success) {
+        // 🔍 Zod 4: z.flattenError(error). (Zod 3: parsed.error.flatten())
+        const { fieldErrors } = z.flattenError(parsed.error);
 
-    try {
-      return { data: await handler(parsed.data), ok: true };
-    } catch (error) {
-      return toErrorResult(error);
-    }
+        return {
+          error: {
+            code: 'VALIDATION_ERROR',
+            fieldErrors: fieldErrors as Record<string, string[]>,
+            messageKey: 'errors.validation',
+          },
+          ok: false,
+        };
+      }
+
+      try {
+        return { data: await handler(parsed.data), ok: true };
+      } catch (error) {
+        return toErrorResult(error, requestId);
+      }
+    });
   };
 }

@@ -2,13 +2,13 @@
 
 import { useFormatter, useTranslations } from 'next-intl';
 import { useTransition } from 'react';
-import { toast } from 'sonner';
 
 import { revokeOtherSessions, revokeSession } from '@/actions/account';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import type { SessionSummary } from '@/data/sessions';
 import { useRouter } from '@/i18n/navigation';
+import { notify } from '@/libs/notify';
 
 export function SessionsList({ sessions }: { sessions: SessionSummary[] }) {
   const t = useTranslations('account.sessions');
@@ -21,10 +21,10 @@ export function SessionsList({ sessions }: { sessions: SessionSummary[] }) {
     startTransition(async () => {
       const result = await task();
       if (result.ok) {
-        toast.success(t('revoked'));
+        notify.success(t('revoked'));
         router.refresh();
       } else if (result.error) {
-        toast.error(
+        notify.error(
           tErrors.has(result.error.messageKey as never)
             ? tErrors(result.error.messageKey as never)
             : tErrors('errors.internal'),
