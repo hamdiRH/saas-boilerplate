@@ -50,11 +50,12 @@ Prerequisites: **Node.js 22+** and **pnpm 10+** (`corepack enable`). On Windows,
 git clone https://github.com/hamdiRH/saas-boilerplate.git my-app
 cd my-app
 pnpm install
+cp .env.example .env.local
 pnpm setup:env
 pnpm dev
 ```
 
-`pnpm setup:env` creates `.env.local` with a random `BETTER_AUTH_SECRET`. `pnpm dev` starts the embedded database and Next.js at <http://localhost:3000>.
+Copying `.env.example` provides safe local defaults; `pnpm setup:env` adds a random `BETTER_AUTH_SECRET` to `.env.local`. `pnpm dev` starts the embedded database and Next.js at <http://localhost:3000>.
 
 In a second terminal, initialize and seed the local database once:
 
@@ -80,6 +81,7 @@ Sign in at <http://localhost:3000/sign-in> with `demo@example.com` / `Demo-Passw
 | `pnpm db:migrate` / `pnpm db:seed` / `pnpm db:studio` / `pnpm db:reset` | Local database workflow |
 | `pnpm admin:grant` | Grant platform-admin access to a verified user listed in `ADMIN_EMAILS` |
 | `pnpm i18n:check` | Check translations for missing keys and invalid ICU messages |
+| `pnpm docs:env` / `pnpm docs:check-env` | Generate or verify the environment reference |
 | `pnpm release:dry` | Preview release analysis without publishing |
 
 See `package.json` for the complete script list.

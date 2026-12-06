@@ -4,12 +4,14 @@ Update this file at the end of every sprint. It is the first file an agent or a 
 
 ## Sprint 8 — in progress
 
-- **Last completed task:** S8-T03 · **Next task:** S8-T04
+- **Last completed task:** S8-T04 · **Next task:** S8-T05
 - **Release configuration:** Semantic Release 24.2.9 and its plugins are pinned to support the repository's Node 22 runtime; releases use Conventional Commits and `v${version}` tags.
 - **Release workflow:** `.github/workflows/release.yml` waits for successful CI on `main`, `rc`, or `beta` and skips a branch that moved. Configure `RELEASE_TOKEN` and branch-ruleset bypass in GitHub before enabling actual releases.
 - **Release-tag migration:** No Git tags exist in the repository, so there were no milestone tags to rename.
 - **Root documentation:** README and MIT license, contributor guidance, and security policy are present; the existing Code of Conduct links to the official Contributor Covenant.
 - **README screenshots:** `pnpm docs:screenshots` passed 3/3 on the local development server and generated light/dark landing, projects, and account-security images. A clean-clone first-run time remains to be measured.
+- **Guides (S8-T04):** Added getting-started, generated environment, and PostgreSQL migration guides; updated auth feature guidance. The environment checker covers all 59 variables in `src/libs/env.ts`. Quick start copies `.env.example`; `setup:env` now replaces its blank secret placeholder without creating a duplicate key.
+- **Verification (S8-T04):** `pnpm docs:env`, `pnpm docs:check-env`, focused script tests, and `pnpm check` passed (761 unit, 103 browser). A full clean-clone first run was not measured.
 - **Roadmap source:** The Sprint 8 tutorial is present; its companion `docs/roadmap/sprint-08-release-launch.md` is not present in this checkout.
 
 ## Sprint 5 — historical details
