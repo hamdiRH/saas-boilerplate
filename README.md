@@ -94,6 +94,7 @@ Legend: ✅ core · 🔌 optional (works with zero configuration; enable with en
 - ✅ Lefthook + lint-staged, Commitlint + Commitizen, VS Code configuration, `AGENTS.md` for AI coding agents
 - ✅ Zod + React Hook Form with translated errors; a `createAction` wrapper with a typed `ActionResult`
 - ✅ Bundle analyzer, bundle-size budget, generated environment docs
+- ✅ `pnpm routes:warm` starts Next.js dev, requests every discovered App Router page and route handler, and reports compilation errors (stop any other dev server first)
 
 </details>
 
