@@ -4,8 +4,9 @@ Update this file at the end of every sprint. It is the first file an agent or a 
 
 ## Sprint 8 — in progress
 
-- **Last completed task:** S8-T01 · **Next task:** S8-T02
+- **Last completed task:** S8-T02 · **Next task:** S8-T03
 - **Release configuration:** Semantic Release 24.2.9 and its plugins are pinned to support the repository's Node 22 runtime; releases use Conventional Commits and `v${version}` tags.
+- **Release workflow:** `.github/workflows/release.yml` waits for successful CI on `main`, `rc`, or `beta` and skips a branch that moved. Configure `RELEASE_TOKEN` and branch-ruleset bypass in GitHub before enabling actual releases.
 - **Release-tag migration:** No Git tags exist in the repository, so there were no milestone tags to rename.
 - **Roadmap source:** The Sprint 8 tutorial is present; its companion `docs/roadmap/sprint-08-release-launch.md` is not present in this checkout.
 
