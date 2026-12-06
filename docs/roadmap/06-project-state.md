@@ -2,7 +2,14 @@
 
 Update this file at the end of every sprint. It is the first file an agent or a new developer reads.
 
-## Sprint 5 — in progress
+## Sprint 8 — in progress
+
+- **Last completed task:** S8-T01 · **Next task:** S8-T02
+- **Release configuration:** Semantic Release 24.2.9 and its plugins are pinned to support the repository's Node 22 runtime; releases use Conventional Commits and `v${version}` tags.
+- **Release-tag migration:** No Git tags exist in the repository, so there were no milestone tags to rename.
+- **Roadmap source:** The Sprint 8 tutorial is present; its companion `docs/roadmap/sprint-08-release-launch.md` is not present in this checkout.
+
+## Sprint 5 — historical details
 
 - **Last completed task:** S5-T13 · **Next task:** Sprint 5 wrap-up
 - **E2E isolation:** Playwright uses its own PGlite database on port 5434 (`local.e2e.db`) and app on port 3100; `E2E_DEV=1` opts into the development server locally
