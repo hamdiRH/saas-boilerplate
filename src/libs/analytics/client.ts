@@ -1,6 +1,8 @@
 import type { AnalyticsEvents } from '@/libs/analytics/events';
 import { analyticsUrl, posthogUiHost } from '@/libs/analytics/hosts';
 
+const URL_PROPERTIES = ['$current_url', '$referrer', '$initial_current_url', '$initial_referrer'];
+
 type PostHog = typeof import('posthog-js').default;
 
 let posthog: PostHog | undefined;
@@ -34,6 +36,18 @@ export async function activateAnalytics({
       disable_session_recording: true,
       person_profiles: 'identified_only',
       respect_dnt: true,
+      // Reset and verification links carry secrets in the query string: never send them.
+      before_send: (event) => {
+        if (event) {
+          for (const name of URL_PROPERTIES) {
+            const value = event.properties[name];
+            if (typeof value === 'string') {
+              [event.properties[name]] = value.split(/[?#]/u);
+            }
+          }
+        }
+        return event;
+      },
     });
     posthog = loaded;
   }

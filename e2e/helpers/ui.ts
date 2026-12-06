@@ -36,7 +36,16 @@ export async function expectNotFound(page: Page, response: Response | null) {
   const status = response?.status();
   if (status === 200) {
     // Cache Components can stream the not-found UI after the initial 200 response.
-    await expect(page.locator('head meta[name="robots"]')).toHaveAttribute('content', 'noindex');
+    // The segment metadata ("noindex, nofollow") and Next's not-found tag ("noindex") can both be
+    // present once the not-found UI streams in, so assert on every robots tag, not on a single one.
+    await expect
+      .poll(async () => {
+        const contents = await page
+          .locator('head meta[name="robots"]')
+          .evaluateAll((tags) => tags.map((tag) => tag.getAttribute('content') ?? ''));
+        return contents.length > 0 && contents.every((content) => content.includes('noindex'));
+      })
+      .toBe(true);
   } else {
     expect(status).toBe(404);
   }

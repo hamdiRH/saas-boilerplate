@@ -66,7 +66,7 @@ test.describe('passkeys', () => {
     await page.goto('/dashboard/account/security');
     await page.getByRole('button', { name: 'Delete' }).first().click();
     await expect(page.getByText('Passkey removed.')).toBeVisible();
-    await expect(page.getByText("You haven't added a passkey yet.")).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'No passkeys yet' })).toBeVisible();
   });
 });
 

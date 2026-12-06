@@ -47,6 +47,9 @@ async function checkPage(page: Page, path: string, scheme: 'light' | 'dark') {
     (isDark) => document.documentElement.classList.contains('dark') === isDark,
     scheme === 'dark',
   );
+  // While Suspense streams, the resolved layout can sit in a hidden container next to the fallback,
+  // so wait until exactly one main landmark remains before scanning.
+  await expect(page.locator('main#main')).toHaveCount(1);
   await expect(page.locator('main#main')).toBeVisible();
   expect(await blockingViolations(page), path).toEqual([]);
 }

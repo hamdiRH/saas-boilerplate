@@ -10,6 +10,8 @@ describe('isBlockedWhileImpersonating', () => {
       '/delete-user',
       '/two-factor/disable',
       '/passkey/delete-passkey',
+      '/passkey/generate-register-options',
+      '/passkey/verify-registration',
       '/unlink-account',
     ]) {
       expect(isBlockedWhileImpersonating(path)).toBe(true);

@@ -13,8 +13,17 @@ import { buildSignInRedirect, isProtectedPath, splitLocale } from './libs/route-
 const intlMiddleware = createMiddleware(routing);
 
 export default async function proxy(request: NextRequest) {
-  const requestId = resolveRequestId(request.headers.get(REQUEST_ID_HEADER));
   const { pathname, search } = request.nextUrl;
+
+  // The PostHog rewrite is same-origin, so the browser would attach the session cookie to it.
+  if (pathname.startsWith('/ingest/')) {
+    const headers = new Headers(request.headers);
+    headers.delete('cookie');
+    headers.delete('authorization');
+    return NextResponse.next({ request: { headers } });
+  }
+
+  const requestId = resolveRequestId(request.headers.get(REQUEST_ID_HEADER));
   const isAuthApi = pathname === '/api/auth' || pathname.startsWith('/api/auth/');
 
   const verdict = await protectRequest(request, { pathname });
@@ -72,13 +81,9 @@ export default async function proxy(request: NextRequest) {
   const requestWithId = new NextRequest(request, {
     headers: forwardedHeaders,
   });
-  const intlResponse = intlMiddleware(requestWithId);
-  const response = NextResponse.next({
-    request: { headers: forwardedHeaders },
-  });
-  for (const [key, value] of intlResponse.headers) {
-    response.headers.append(key, value);
-  }
+  // Return next-intl's own response: it already forwards the request headers we set above, and
+  // rebuilding it loses redirect statuses and duplicates the x-middleware-request-* headers.
+  const response = intlMiddleware(requestWithId);
   response.headers.set(REQUEST_ID_HEADER, requestId);
   if (cspHeader) {
     response.headers.set(cspHeader.name, cspHeader.value);
@@ -87,5 +92,10 @@ export default async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!api|trpc|ingest|_next|_vercel|.*\\..*).*)', '/api/auth/:path*'],
+  // icon and apple-icon are generated metadata routes outside [locale]: the locale rewrite would 404 them.
+  matcher: [
+    '/((?!api|trpc|ingest|_next|_vercel|icon(?:/|$)|apple-icon(?:/|$)|.*\\..*).*)',
+    '/api/auth/:path*',
+    '/ingest/:path*',
+  ],
 };

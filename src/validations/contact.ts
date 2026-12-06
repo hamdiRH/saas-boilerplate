@@ -16,6 +16,7 @@ export const contactSchema = z.object({
     .string()
     .trim()
     .min(2, { message: 'validation.nameMin' })
+    .max(100, { message: 'validation.nameMax' })
     .refine(noNullBytes, NO_NULL_BYTES_MESSAGE),
 });
 
