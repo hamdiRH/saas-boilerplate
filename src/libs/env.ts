@@ -1,6 +1,8 @@
 import { createEnv } from '@t3-oss/env-nextjs';
 import { z } from 'zod';
 
+import { resolveAppUrl } from './app-url';
+
 export const IS_PRODUCTION = process.env.NODE_ENV === 'production';
 
 const flag = (fallback: 'true' | 'false') =>
@@ -93,7 +95,11 @@ export const Env = createEnv({
     LEGAL_NOINDEX: process.env.LEGAL_NOINDEX,
     SITE_INDEXING: process.env.SITE_INDEXING,
     NEXT_PUBLIC_APP_NAME: process.env.NEXT_PUBLIC_APP_NAME,
-    NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
+    NEXT_PUBLIC_APP_URL: resolveAppUrl({
+      appUrl: process.env.NEXT_PUBLIC_APP_URL,
+      // Exposed by Vercel when "system environment variables" are enabled (previews only need it)
+      vercelUrl: process.env.NEXT_PUBLIC_VERCEL_URL,
+    }),
     NEXT_PUBLIC_SUPPORT_EMAIL: process.env.NEXT_PUBLIC_SUPPORT_EMAIL,
     NEXT_PUBLIC_ACCENT: process.env.NEXT_PUBLIC_ACCENT,
     NEXT_PUBLIC_FORCE_DIR: process.env.NEXT_PUBLIC_FORCE_DIR,

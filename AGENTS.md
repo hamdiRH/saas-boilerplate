@@ -56,6 +56,7 @@ Auth: `src/libs/auth.ts` is server-only; `src/libs/auth-client.ts` is for the br
 - Run `pnpm i18n:check` after changing locale files; keep both languages in the same commit.
 - Mutations: Server Action built with `createAction(schema, handler, { guard })` returning `ActionResult<T>`; throw `AppError` subclasses. Authenticated actions pass `guard: getSessionOrThrow` so the session is checked **before** input validation.
 - Database changes: edit `src/db/schema/*` → `pnpm db:generate` → commit the SQL in `drizzle/`. Never edit generated SQL by hand.
+- Migrations are expand/contract only. A destructive statement needs an approval row in `drizzle/destructive-approved.json` and its own release (`pnpm check:migrations`). Production runs the migration before the new code is live.
 - Internal links: `Link` from `@/i18n/navigation`, never `next/link`.
 - `package.json` scripts and tooling must be **cross-platform** (the team develops on Windows, CI runs Linux): use `cross-env` for env vars; never `rm -rf`, `cp`, `VAR=x cmd`; prefer small Node scripts in `scripts/`. File names are **case-sensitive on Linux**: match the real casing in imports and scripts.
 - Files use LF line endings (`.gitattributes`, `.editorconfig`).

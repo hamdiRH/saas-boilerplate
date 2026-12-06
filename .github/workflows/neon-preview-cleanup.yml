@@ -1,0 +1,27 @@
+name: Preview database cleanup
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  contents: read
+
+jobs:
+  delete-branch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+    steps:
+      - name: Not configured
+        if: ${{ env.NEON_API_KEY == '' }}
+        run: echo "NEON_API_KEY not set — skipping (previews keep their branch until you delete it)."
+      - name: Delete the preview's Neon branch
+        if: ${{ env.NEON_API_KEY != '' && github.event.pull_request.head.repo.full_name == github.repository }}
+        uses: neondatabase/delete-branch-action@v3
+        with:
+          project_id: ${{ vars.NEON_PROJECT_ID }}
+          # The Neon–Vercel integration names branches preview/<git-branch>; confirm in the Neon console
+          branch: preview/${{ github.event.pull_request.head.ref }}
+          api_key: ${{ secrets.NEON_API_KEY }}

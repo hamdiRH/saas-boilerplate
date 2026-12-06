@@ -61,6 +61,7 @@ jobs:
       - run: pnpm check:agents
       - run: pnpm i18n:check
       - run: pnpm db:check
+      - run: pnpm check:migrations
 
   test:
     name: Tests (unit + browser)
