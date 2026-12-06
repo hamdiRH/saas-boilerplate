@@ -10,6 +10,8 @@ paths = [
   '''\.env\.development$''',
   '''^docs/''',
   '''(^|/)tests?/''',
+  '''\.(test|spec)\.[cm]?[jt]sx?$''',
+  '''^storybook-static/''',
   '''^e2e/''',
   '''^\.github/workflows/''',
 ]

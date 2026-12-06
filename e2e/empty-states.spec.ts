@@ -34,10 +34,13 @@ test('a new organization shows a helpful empty state and working project action'
       const page = await context.newPage();
       await page.goto(`/dashboard/${organization.slug}/projects`);
       await expect(page.getByRole('heading', { name: 'No projects yet' })).toBeVisible();
+      // Scoped to #main: while streaming, React keeps a hidden copy of the segment outside it
       await expect(
-        page.getByText(
-          'Projects group the work of your organization. Create the first one to get started.',
-        ),
+        page
+          .locator('#main')
+          .getByText(
+            'Projects group the work of your organization. Create the first one to get started.',
+          ),
       ).toBeVisible();
 
       await page.getByRole('button', { name: 'Create a project', exact: true }).click();

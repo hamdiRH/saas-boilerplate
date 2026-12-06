@@ -89,6 +89,11 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      # Read at build time (robots meta, robots.txt, sitemap). The E2E jobs reuse this
+      # prebuilt artifact, so e2e/env.ts cannot set them at runtime; keep in sync with it.
+      SITE_INDEXING: 'true'
+      LEGAL_NOINDEX: 'true'
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup

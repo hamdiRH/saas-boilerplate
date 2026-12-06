@@ -120,6 +120,8 @@ describe('Env', () => {
   });
 
   it('defaults CSP to report-only and accepts enforce', async () => {
+    // ci.yml sets CSP_MODE=enforce for the whole job: the default must be tested without it
+    vi.stubEnv('CSP_MODE', undefined);
     vi.stubEnv('NEXT_PUBLIC_APP_URL', 'https://example.com');
     vi.stubEnv('NEXT_PUBLIC_APP_NAME', 'My App');
 
