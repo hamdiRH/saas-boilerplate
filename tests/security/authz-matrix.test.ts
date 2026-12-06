@@ -141,7 +141,7 @@ interface Case {
 
 const ORG = 'org-a';
 const PUSH_SUBSCRIPTION = {
-  endpoint: 'https://push.example.com/subscription',
+  endpoint: 'https://fcm.googleapis.com/fcm/send/subscription',
   keys: { auth: 'auth-key', p256dh: 'public-key' },
 };
 

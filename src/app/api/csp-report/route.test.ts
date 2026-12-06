@@ -11,7 +11,13 @@ beforeEach(() => {
 });
 
 const post = (body: string) =>
-  POST(new Request('http://localhost/api/csp-report', { method: 'POST', body }));
+  POST(
+    new Request('http://localhost/api/csp-report', {
+      method: 'POST',
+      body,
+      headers: { 'content-length': String(body.length) },
+    }),
+  );
 
 describe('POST /api/csp-report', () => {
   it('logs a clipped violation and answers 204', async () => {

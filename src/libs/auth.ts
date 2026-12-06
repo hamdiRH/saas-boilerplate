@@ -12,6 +12,7 @@ import {
   createPersonalOrganization,
   deleteSoleMemberOrganizations,
   findBlockingOrganizations,
+  findMembership,
 } from '@/data/org-queries';
 import { db } from '@/db/client';
 import * as schema from '@/db/schema';
@@ -35,8 +36,10 @@ import {
 } from '@/libs/auth-providers';
 import { Env } from '@/libs/env';
 import { isBlockedWhileImpersonating } from '@/libs/impersonation-guard';
+import { assignableRoles } from '@/libs/org-members';
 import { ac, roles } from '@/libs/permissions';
 import { runInBackground } from '@/utils/background';
+import { createOrgSchema } from '@/validations/org';
 
 import { SESSION_FRESH_SECONDS } from './auth-constants';
 import { AUTH_RATE_LIMIT_DEFAULT, AUTH_RATE_LIMIT_RULES } from './auth-rate-limit';
@@ -115,6 +118,29 @@ export function createAuth(database: DbLike) {
         return Promise.resolve();
       },
     },
+    // Dangerous endpoints are reachable only through our Server Actions (auth.api.*), which add the
+    // role, last-owner, MFA and audit rules. disabledPaths blocks the public HTTP route only.
+    disabledPaths: [
+      ...[
+        'set-role',
+        'create-user',
+        'update-user',
+        'set-user-password',
+        'remove-user',
+        'ban-user',
+        'unban-user',
+        'impersonate-user',
+        'revoke-user-session',
+        'revoke-user-sessions',
+        'list-users',
+        'get-user',
+        'list-user-sessions',
+      ].map((name) => `/admin/${name}`),
+      '/organization/delete',
+      '/organization/remove-member',
+      '/organization/update-member-role',
+      '/organization/leave',
+    ],
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
         if (!isBlockedWhileImpersonating(ctx.path)) {
@@ -172,6 +198,27 @@ export function createAuth(database: DbLike) {
           return Promise.resolve();
         },
         cancelPendingInvitationsOnReInvite: true,
+        organizationHooks: {
+          beforeCreateOrganization: ({ organization: input }) => {
+            if (!createOrgSchema.safeParse(input).success) {
+              throw new APIError('BAD_REQUEST', { message: 'Invalid organization' });
+            }
+            return Promise.resolve();
+          },
+          beforeUpdateOrganization: ({ organization: input }) => {
+            if (!createOrgSchema.partial().safeParse(input).success) {
+              throw new APIError('BAD_REQUEST', { message: 'Invalid organization' });
+            }
+            return Promise.resolve();
+          },
+          beforeCreateInvitation: async ({ invitation, inviter, organization: org }) => {
+            const found = await findMembership(database, inviter.id, org.slug);
+            const role = String(invitation.role);
+            if (!found || !assignableRoles(found.member.role).some((allowed) => allowed === role)) {
+              throw new APIError('FORBIDDEN', { message: 'You cannot invite with this role' });
+            }
+          },
+        },
       }),
       magicLink({
         // seconds

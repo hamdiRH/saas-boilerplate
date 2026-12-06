@@ -121,7 +121,7 @@ export const Env = createEnv({
     TWITTER_CLIENT_SECRET: process.env.TWITTER_CLIENT_SECRET,
     APPLE_CLIENT_ID: process.env.APPLE_CLIENT_ID,
     APPLE_CLIENT_SECRET: process.env.APPLE_CLIENT_SECRET,
-    PASSKEY_RP_ID: process.env.PASSEKEY_RP_ID,
+    PASSKEY_RP_ID: process.env.PASSKEY_RP_ID,
     PASSKEY_RP_NAME: process.env.PASSKEY_RP_NAME,
     TOTP_ISSUER: process.env.TOTP_ISSUER,
     AUTH_EMAIL_OTP_ENABLED: process.env.AUTH_EMAIL_OTP_ENABLED,

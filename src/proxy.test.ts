@@ -162,10 +162,37 @@ describe('proxy request IDs', () => {
     );
   });
 
-  it('matches page routes and the auth API only', () => {
-    expect(config.matcher).toEqual([
-      '/((?!api|trpc|ingest|_next|_vercel|.*\\..*).*)',
-      '/api/auth/:path*',
-    ]);
+  it('matches page routes, the auth API and the analytics proxy only', () => {
+    expect(config.matcher).toHaveLength(3);
+    expect(config.matcher.slice(1)).toEqual(['/api/auth/:path*', '/ingest/:path*']);
+  });
+});
+
+describe('proxy routing contract', () => {
+  it("returns next-intl's own response so redirects keep their status", async () => {
+    const redirect = NextResponse.redirect('https://app.test/fr/sign-in', 307);
+    intlMiddleware.mockReturnValue(redirect);
+
+    const response = await proxy(new NextRequest('https://app.test/sign-in'));
+
+    expect(response.status).toBe(307);
+    expect(response.headers.get('location')).toBe('https://app.test/fr/sign-in');
+  });
+
+  it('strips cookies before analytics requests leave for PostHog', async () => {
+    const response = await proxy(
+      new NextRequest('https://app.test/ingest/e/', { headers: { cookie: 'session=secret' } }),
+    );
+
+    expect(response.headers.get('x-middleware-request-cookie')).toBeNull();
+    expect(protectRequest).not.toHaveBeenCalled();
+  });
+
+  it('leaves the generated icon routes outside the locale rewrite', () => {
+    const pattern = new RegExp(`^${config.matcher[0]}$`, 'u');
+    expect(pattern.test('/icon')).toBe(false);
+    expect(pattern.test('/apple-icon')).toBe(false);
+    expect(pattern.test('/pricing')).toBe(true);
+    expect(pattern.test('/iconography')).toBe(true);
   });
 });

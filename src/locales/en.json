@@ -676,6 +676,7 @@
   "validation": {
     "required": "This field is required",
     "nameMin": "Name must be at least 2 characters",
+    "nameMax": "Name must be at most 100 characters",
     "email": "Enter a valid email address",
     "emailRejected": "Please use a valid, permanent email address.",
     "messageMin": "Message must be at least 10 characters",
