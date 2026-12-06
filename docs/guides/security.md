@@ -1,5 +1,9 @@
 # Security
 
+## Response headers
+
+`next.config.ts` applies the baseline headers to all routes through `src/libs/security-headers.ts`: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, a restrictive `Referrer-Policy`, a `Permissions-Policy`, and `Cross-Origin-Opener-Policy: same-origin`. Production responses also receive HSTS (`max-age=63072000; includeSubDomains; preload`); only enable HSTS once every covered subdomain is HTTPS-ready.
+
 ## Content-Security-Policy
 
 `CSP_MODE` supports `off`, `report-only`, and `enforce`. The default is `report-only`.
@@ -30,7 +34,7 @@ Assume any exposed credential is compromised.
 
 | Secret | Where it lives | Rotation |
 | --- | --- | --- |
-| `BETTER_AUTH_SECRET` | environment | Run `pnpm setup:env`, update the deployment, and redeploy; existing sessions are invalidated |
+| `BETTER_AUTH_SECRET` | environment | Generate a new value with `pnpm exec node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"`, store it in the deployment secret manager, and redeploy; existing sessions are invalidated. Avoid printing the value in CI logs. |
 | Database URL/password | environment | Reset the database password, update both database URLs, and redeploy |
 | `RESEND_API_KEY` | environment | Create and deploy a replacement key, then revoke the old key |
 | OAuth client secrets | environment/providers | Regenerate at the provider and redeploy |
@@ -42,4 +46,5 @@ Assume any exposed credential is compromised.
 - `.env*` files are ignored except for documented examples.
 - The pre-commit hook runs Gitleaks when the local binary is installed.
 - CI scans the complete Git history with Gitleaks.
+- CI runs CodeQL analysis for supported code paths.
 - GitHub secret scanning and push protection should be enabled in repository settings.

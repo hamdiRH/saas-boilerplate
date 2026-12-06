@@ -1,7 +1,19 @@
 import { expect, test } from './fixtures';
 import { consentCookie } from './helpers/consent';
 
-const isAnalytics = (url: string) => url.includes('/ingest') || url.includes('posthog.com');
+const isAnalytics = (url: string) => {
+  try {
+    const parsed = new URL(url);
+    const host = parsed.hostname;
+    return (
+      parsed.pathname.startsWith('/ingest') ||
+      host === 'posthog.com' ||
+      host.endsWith('.posthog.com')
+    );
+  } catch {
+    return false;
+  }
+};
 
 test('before consent no analytics request is made', async ({ page, context }) => {
   await context.clearCookies();

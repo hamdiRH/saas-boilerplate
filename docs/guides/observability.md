@@ -16,6 +16,16 @@
 - Log properties and interpolated message values are redacted before delivery. Server Actions schedule `flushLogs()` through the existing `runInBackground()` helper so pending batches can be sent after the response.
 - In serverless deployments a function can be frozen before an in-memory batch is delivered. See **TD-14** in [project state](../roadmap/06-project-state.md); use Better Stack's Vercel integration for production delivery guarantees.
 
+## Health checks and Checkly
+
+`GET /api/health` is uncached and returns the application version plus a database status. It responds `200` with `status: "ok"` when the database check succeeds and `503` otherwise. Use this endpoint for platform liveness/readiness checks; do not treat it as an authentication or authorization check.
+
+The optional Checkly monitors probe `/api/health` and render the public landing and sign-in pages every 10 minutes from `eu-west-1` and `us-east-1`. The `Checkly` workflow deploys them from `main` only when `CHECKLY_API_KEY`, `CHECKLY_ACCOUNT_ID`, and `CHECKLY_BASE_URL` are configured. `pnpm checkly:test` runs checks locally; point `CHECKLY_BASE_URL` at the deployment under test.
+
+## Arcjet
+
+Arcjet is an optional additional layer in `src/proxy.ts` for page, auth, contact, and selected email requests. Set `ARCJET_KEY` to enable it. The default mode is `DRY_RUN` outside production and `LIVE` in production; `ARCJET_MODE` can override the mode for staged rollout. The request limiter uses separate rules for auth, contact, and email operations. Arcjet failures are logged and fail open, so keep Better Auth database-backed rate limiting enabled independently.
+
 ## Following one request
 
 - Responses handled by `src/proxy.ts` carry an `x-request-id` header. The existing matcher excludes API and tRPC paths.

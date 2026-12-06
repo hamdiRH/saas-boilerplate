@@ -2,7 +2,23 @@
 
 Update this file at the end of every sprint. It is the first file an agent or a new developer reads.
 
-## Sprint 5 — in progress
+## Sprint 8 — in progress
+
+- **Last completed task:** S8-T05 · **Next task:** S8-T06
+- **Release configuration:** Semantic Release 24.2.9 and its plugins are pinned to support the repository's Node 22 runtime; releases use Conventional Commits and `v${version}` tags.
+- **Release workflow:** `.github/workflows/release.yml` waits for successful CI on `main`, `rc`, or `beta` and skips a branch that moved. Configure `RELEASE_TOKEN` and branch-ruleset bypass in GitHub before enabling actual releases.
+- **Release-tag migration:** No Git tags exist in the repository, so there were no milestone tags to rename.
+- **Root documentation:** README and MIT license, contributor guidance, and security policy are present; the existing Code of Conduct links to the official Contributor Covenant.
+- **README screenshots:** `pnpm docs:screenshots` passed 3/3 on the local development server and generated light/dark landing, projects, and account-security images. A clean-clone first-run time remains to be measured.
+- **Guides (S8-T04):** Added getting-started, generated environment, and PostgreSQL migration guides; updated auth feature guidance. The environment checker covers all 59 variables in `src/libs/env.ts`. Quick start copies `.env.example`; `setup:env` now replaces its blank secret placeholder without creating a duplicate key.
+- **Verification (S8-T04):** `pnpm docs:env`, `pnpm docs:check-env`, focused script tests, and `pnpm check` passed (761 unit, 103 browser). A full clean-clone first run was not measured.
+- **Guides and docs checks (S8-T05):** Expanded the multi-tenancy, RBAC, testing, observability, security, theming, and release guides; added feature-development, SEO, upgrading, and troubleshooting guides. The root README links every guide. Replaced the stale secondary docs indexes with maintained navigation. `pnpm docs:check` validates the generated environment reference and pnpm commands in checked documentation.
+- **Documentation CI (S8-T05):** Added Lychee link checking, documentation consistency checks, and a timed clean quick-start workflow. A local scan found no broken relative Markdown links in 61 checked files.
+- **Verification (S8-T05):** `pnpm check` passed: 762 unit tests and 103 browser tests, with typecheck, lint, formatting, Knip, environment, i18n, docs, and database checks green. `pnpm docs:check` verified all 59 environment variables and documented commands in 28 files.
+- **External validation outstanding:** The GitHub documentation workflow has not run in this session. The README quick start has not been manually verified on two operating systems; Windows was the only manually available OS.
+- **Roadmap source:** The Sprint 8 tutorial is present; its companion `docs/roadmap/sprint-08-release-launch.md` is not present in this checkout.
+
+## Sprint 5 — historical details
 
 - **Last completed task:** S5-T13 · **Next task:** Sprint 5 wrap-up
 - **E2E isolation:** Playwright uses its own PGlite database on port 5434 (`local.e2e.db`) and app on port 3100; `E2E_DEV=1` opts into the development server locally

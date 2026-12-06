@@ -1,5 +1,7 @@
 # Database
 
+PostgreSQL only (v1.0). Drizzle ORM; the schema lives in `src/db/schema/`, migrations in `drizzle/`.
+
 ## Environments
 
 | Env | Database | Connection |
@@ -15,7 +17,7 @@
 
 ## Local database (PGlite)
 
-`pnpm dev` runs two processes: the embedded Postgres (`pnpm db:server`, port 5433) and Next.js. Data lives in `./local.db` (git-ignored). Reset with `pnpm db:reset`.
+`pnpm dev` runs two processes: the embedded Postgres (`pnpm db:server`, port 5433) and Next.js. Data lives in `./local.db` (git-ignored). Initialize with `pnpm db:migrate`; use `pnpm db:seed` for local demo data. Reset with `pnpm db:reset`.
 
 Run the pieces separately when debugging: `pnpm db:server` in one tab, `pnpm dev:web` in another.
 
@@ -29,4 +31,29 @@ Run the pieces separately when debugging: `pnpm db:server` in one tab, `pnpm dev
 
 Use the [Docker development stack](./docker.md#local-development) to run Next.js with PostgreSQL instead of PGlite.
 
-After adding/removing a Better Auth plugin run `pnpm auth:schema`, copy new tables/columns into `src/db/schema/auth.ts` (use our helpers/indexes), delete `auth.generated.ts`, then `pnpm db:generate` and commit the migration.
+## Migration workflow
+
+```bash
+# Edit src/db/schema/ first.
+pnpm db:generate
+# Review the generated SQL in drizzle/ before applying it.
+pnpm db:migrate
+pnpm db:check
+```
+
+### Expand/contract
+
+Each migration must work with both the currently deployed code and code restored during rollback.
+
+| Change | Safe sequence |
+| --- | --- |
+| Add a column | Add it nullable or with a safe default; deploy code that writes it; backfill; make it required in a later release. |
+| Rename or remove a column | Add the replacement; dual-write; switch reads; deploy; remove the old column in a later release. |
+| Add a `NOT NULL` constraint | Backfill existing rows first; add the constraint in a later migration. |
+| Drop a table | Stop using it and deploy; drop it in a subsequent release. |
+
+Do not combine a destructive schema change with the release that stops using the old schema.
+
+SQLite and MySQL are **not supported in v1.0**. Schema types, the append-only audit trigger, local PGlite tooling, and migrations all target PostgreSQL. Supporting another dialect requires deliberate changes across each of those layers and a separate migration strategy.
+
+After adding or removing a Better Auth plugin, run `pnpm auth:schema`, copy new tables and columns into `src/db/schema/auth.ts` (using the project helpers and indexes), then run `pnpm db:generate` and commit the migration.

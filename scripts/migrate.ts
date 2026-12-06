@@ -7,7 +7,8 @@ import { buildPoolConfig } from '../src/db/pool-config';
 
 const main = async (): Promise<void> => {
   // Migrations need a DIRECT connection in production
-  const url = process.env.DATABASE_URL_UNPOOLED ?? process.env.DATABASE_URL;
+  // `||` not `??`: .env.example ships these empty, and '' must fall back to the local PGlite server
+  const url = process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL || undefined;
   const pool = new Pool(buildPoolConfig(url, Number(process.env.DB_SERVER_PORT ?? 5433)));
   const db = drizzle(pool) as unknown as Parameters<typeof migrate>[0];
   try {
@@ -24,7 +25,9 @@ const run = async (): Promise<void> => {
     await main();
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    console.error('❌ Migration failed:', message);
+    const cause =
+      error instanceof Error && error.cause instanceof Error ? ` (${error.cause.message})` : '';
+    console.error('❌ Migration failed:', message + cause);
     process.exitCode = 1;
   }
 };
