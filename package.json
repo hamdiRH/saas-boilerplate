@@ -7,6 +7,7 @@
     "build": "node scripts/build-sw.mjs && next build",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
+    "docs:screenshots": "cross-env E2E_SCREENSHOTS=1 playwright test e2e/screenshots.spec.ts",
     "spotlight": "spotlight",
     "build:sw": "node scripts/build-sw.mjs",
     "release:dry": "semantic-release --dry-run --no-ci",
