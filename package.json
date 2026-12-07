@@ -54,6 +54,8 @@
     "check:migrations": "tsx scripts/check-migrations.ts",
     "init:template": "tsx scripts/init-template.ts",
     "licenses:check": "tsx scripts/check-licenses.ts",
+    "launch:check": "tsx scripts/launch-check.ts",
+    "launch:issues": "tsx scripts/create-post-launch-issues.ts",
     "audit:prod": "pnpm audit --prod --audit-level=high",
     "db:check": "drizzle-kit check",
     "dev:web": "next dev",
