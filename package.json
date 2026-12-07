@@ -52,6 +52,7 @@
     "versions:record": "node scripts/record-versions.mjs",
     "db:generate": "drizzle-kit generate",
     "check:migrations": "tsx scripts/check-migrations.ts",
+    "init:template": "tsx scripts/init-template.ts",
     "db:check": "drizzle-kit check",
     "dev:web": "next dev",
     "db:server": "tsx scripts/db-server.ts",

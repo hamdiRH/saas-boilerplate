@@ -4,16 +4,67 @@ updates:
     directory: /
     schedule:
       interval: weekly
-    commit-message:
-      prefix: 'chore(deps)'
-    groups:
-      minor-and-patch:
-        update-types: [minor, patch]
+      day: monday
     open-pull-requests-limit: 10
-
+    # chore(deps): … never triggers a release by itself
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      framework:
+        patterns: ['next', 'next-intl', 'react', 'react-dom', '@types/react', '@types/react-dom']
+      auth:
+        patterns: ['better-auth', '@better-auth/*']
+      database:
+        patterns: ['drizzle-orm', 'drizzle-kit', '@electric-sql/pglite*', 'pg', '@types/pg']
+      testing:
+        patterns:
+          - 'vitest'
+          - '@vitest/*'
+          - 'vitest-browser-*'
+          - 'playwright'
+          - '@playwright/*'
+          - '@axe-core/*'
+          - '@testing-library/*'
+          - '@lhci/*'
+      storybook:
+        patterns: ['storybook', '@storybook/*']
+      tooling:
+        patterns:
+          - 'oxlint*'
+          - 'oxfmt*'
+          - 'ultracite'
+          - 'lefthook'
+          - 'knip'
+          - 'typescript'
+          - 'tsx'
+          - '@commitlint/*'
+          - 'commitizen'
+          - 'cz-*'
+          - 'semantic-release'
+          - '@semantic-release/*'
+          - 'conventional-changelog-*'
+      observability:
+        patterns: ['@sentry/*', '@spotlightjs/*', '@logtape/*', 'posthog-*', '@arcjet/*', 'checkly']
+      ui:
+        patterns:
+          - '@radix-ui/*'
+          - 'lucide-react'
+          - 'sonner'
+          - 'tailwindcss'
+          - '@tailwindcss/*'
+          - 'tailwind-merge'
+          - 'class-variance-authority'
+          - 'clsx'
+          - 'culori'
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: monthly
+      interval: weekly
+      day: monday
     commit-message:
-      prefix: 'ci(deps)'
+      prefix: ci
+      include: scope
+    groups:
+      actions:
+        patterns: ['*']
