@@ -85,7 +85,7 @@
   "dependencies": {
     "@arcjet/next": "1.17.0",
     "@base-ui/react": "1.9.0",
-    "@better-auth/passkey": "1.7.28",
+    "@better-auth/passkey": "1.7.29",
     "@fontsource-variable/inter": "5.3.0",
     "@fontsource-variable/plus-jakarta-sans": "5.3.0",
     "@hookform/resolvers": "7.0.8",
@@ -95,7 +95,7 @@
     "@react-email/render": "2.3.1",
     "@sentry/nextjs": "11.23.0",
     "@t3-oss/env-nextjs": "0.13.11",
-    "better-auth": "1.7.28",
+    "better-auth": "1.7.29",
     "class-variance-authority": "0.7.1",
     "cn": "0.5.2",
     "drizzle-orm": "0.45.4",
