@@ -1,22 +1,30 @@
 import bundleAnalyzer from '@next/bundle-analyzer';
+// @strip:sentry:start
 import { withSentryConfig } from '@sentry/nextjs/config';
+// @strip:sentry:end
 import { createJiti } from 'jiti';
 import type { NextConfig } from 'next';
 import createNextIntlPlugin from 'next-intl/plugin';
 
+// @strip:sentry:start
 import { Env } from './src/libs/env';
+// @strip:sentry:end
 import type { buildSecurityHeaders as buildSecurityHeadersType } from './src/libs/security-headers';
 
 const withBundleAnalyzer = bundleAnalyzer({ enabled: process.env.ANALYZE === 'true' });
 
 const jiti = createJiti(import.meta.url);
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
+// @strip:posthog:start
 const posthogHost = process.env.NEXT_PUBLIC_POSTHOG_HOST ?? 'https://eu.i.posthog.com';
 const posthogAssets = posthogHost.replace('.i.posthog.com', '-assets.i.posthog.com');
+// @strip:posthog:end
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  // @strip:posthog:start
   skipTrailingSlashRedirect: true,
+  // @strip:posthog:end
   experimental: {
     agentFeedback: true,
     useOffline: true,
@@ -44,6 +52,7 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  // @strip:posthog:start
   rewrites() {
     return [
       {
@@ -56,6 +65,7 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  // @strip:posthog:end
   output: 'standalone',
   partialPrefetching: true,
   poweredByHeader: false,
@@ -85,6 +95,7 @@ void validateEnvironment();
 
 const config = withBundleAnalyzer(withNextIntl(nextConfig));
 
+// @strip:sentry:start
 export default withSentryConfig(config, {
   org: Env.SENTRY_ORG,
   project: Env.SENTRY_PROJECT,
@@ -93,3 +104,4 @@ export default withSentryConfig(config, {
   widenClientFileUpload: true,
   sourcemaps: { deleteSourcemapsAfterUpload: true },
 });
+// @strip:sentry:end

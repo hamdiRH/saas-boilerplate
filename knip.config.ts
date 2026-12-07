@@ -9,11 +9,17 @@ const config: KnipConfig = {
     'src/templates/emails/**/*.tsx',
     'scripts/**/*.{ts,mjs}',
     'src/sw/{sw,kill}.ts',
+    // @strip:sentry:start
     'src/sentry.server.config.ts',
+    // @strip:sentry:end
     'src/libs/auth-providers.ts',
+    // @strip:checkly:start
     'checkly.config.ts',
     '__checks__/**/*.ts',
+    // @strip:checkly:end
+    // @strip:storybook:start
     '.storybook/stubs/*.ts',
+    // @strip:storybook:end
     // 'e2e/**/*.ts',
     // 'src/**/*.stories.{ts,tsx}',
     // 'src/**/*.test.{ts,tsx}',

@@ -1,0 +1,11 @@
+# The last matching pattern wins. Replace @hamdiRH with a team (@org/maintainers) when you have one.
+*                           @hamdiRH
+/.github/                   @hamdiRH
+/drizzle/                   @hamdiRH
+/src/data/                  @hamdiRH
+/src/actions/               @hamdiRH
+/src/libs/auth*.ts          @hamdiRH
+/src/libs/permissions.ts    @hamdiRH
+/src/proxy.ts               @hamdiRH
+/tests/security/            @hamdiRH
+/scripts/                   @hamdiRH

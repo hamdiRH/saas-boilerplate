@@ -1,0 +1,51 @@
+name: Module removal
+
+on:
+  schedule:
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'scripts/lib/**'
+      - 'scripts/init-template.ts'
+      - 'next.config.ts'
+      - 'src/libs/**'
+
+permissions:
+  contents: read
+
+env:
+  NEXT_PUBLIC_APP_URL: http://localhost:3100
+  NEXT_PUBLIC_APP_NAME: Nexora
+  BETTER_AUTH_SECRET: ci-only-secret-ci-only-secret-0123456789
+  ALLOW_LOCAL_SERVICES: 'true'
+  SITE_INDEXING: 'false'
+  LEGAL_NOINDEX: 'true'
+
+jobs:
+  strip:
+    name: Without ${{ matrix.module }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        module:
+          - sentry
+          - posthog
+          - better-stack
+          - arcjet
+          - checkly
+          - crowdin
+          - storybook
+          - sentry,posthog,better-stack,arcjet,checkly,crowdin,storybook
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - name: Remove the module(s)
+        run: pnpm init:template --yes --name "Strip Test" --slug strip-test --repo https://github.com/acme/strip-test --remove "${{ matrix.module }}"
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm knip
+      - run: pnpm test
+      - run: pnpm build

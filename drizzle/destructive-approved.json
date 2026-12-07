@@ -1,0 +1,3 @@
+{
+  "0001_loose_sir_ram.sql": "Sprint 2: app_meta was a placeholder table never used in production; its code was removed in the same commit (pre-1.0, no deployed data)"
+}

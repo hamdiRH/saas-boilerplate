@@ -48,3 +48,10 @@ Assume any exposed credential is compromised.
 - CI scans the complete Git history with Gitleaks.
 - CI runs CodeQL analysis for supported code paths.
 - GitHub secret scanning and push protection should be enabled in repository settings.
+
+## Security review documents
+
+- [Threat model](../security/threat-model.md): STRIDE per trust boundary, each control mapped to the test that proves it, plus the accepted risks.
+- [OWASP ASVS checklist](../security/asvs-checklist.md): the Level 2 subset to verify by hand on staging before launch.
+- [Dependency exceptions](../security/dependency-exceptions.md) and [licence exceptions](../security/license-exceptions.json): every ignored advisory or non-standard licence, with its reason.
+- `pnpm audit:prod` and `pnpm licenses:check` run in the **Dependency audit** workflow (weekly, and on lockfile changes).

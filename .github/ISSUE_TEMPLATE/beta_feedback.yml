@@ -1,0 +1,31 @@
+name: Beta feedback
+description: Tell us about your first hour with the template
+labels: [beta, triage]
+body:
+  - type: input
+    id: ttfr
+    attributes:
+      label: Time to first run
+      description: 'From `git clone` to a page in your browser (minutes).'
+  - type: input
+    id: ttfd
+    attributes:
+      label: Time to first deploy
+      description: 'To a working production URL (minutes), if you got that far.'
+  - type: textarea
+    id: failed
+    attributes:
+      label: Commands or steps that failed
+      description: Paste the command and the error.
+  - type: textarea
+    id: docs
+    attributes:
+      label: What was unclear in the docs?
+  - type: textarea
+    id: missing
+    attributes:
+      label: What did you expect that isn't there?
+  - type: input
+    id: env
+    attributes:
+      label: OS, Node, pnpm, browser

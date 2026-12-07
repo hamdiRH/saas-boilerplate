@@ -1,0 +1,87 @@
+name: Deploy
+
+on:
+  push:
+    tags: ['v*'] # created by Semantic Release
+  workflow_dispatch: # re-run a failed deploy for an existing tag
+    inputs:
+      tag:
+        description: 'Release tag to deploy (e.g. v1.0.0)'
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+env:
+  VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+  VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+  TAG: ${{ github.event.inputs.tag || github.ref_name }}
+
+jobs:
+  production:
+    name: Build → migrate → smoke test → promote
+    # Pre-releases (v1.0.0-rc.1) are published on GitHub but never deployed to production
+    if: ${{ !contains(github.event.inputs.tag || github.ref_name, '-') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production # required reviewer + the production-only secrets live here
+    outputs:
+      url: ${{ steps.deploy.outputs.url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - uses: ./.github/actions/setup
+
+      - name: Version
+        run: echo "VERSION=${TAG#v}" >> "$GITHUB_ENV"
+
+      - name: Refuse destructive migrations that weren't approved
+        run: pnpm check:migrations
+
+      - name: Pull production settings from Vercel
+        run: pnpm dlx vercel@latest pull --yes --environment=production --token "${{ secrets.VERCEL_TOKEN }}"
+
+      - name: Build (the exact artefact that will be deployed)
+        env:
+          APP_VERSION: ${{ env.VERSION }}
+          SENTRY_RELEASE: ${{ env.VERSION }} # errors and source maps are grouped by release
+        run: pnpm dlx vercel@latest build --prod --token "${{ secrets.VERCEL_TOKEN }}"
+
+      # The database BEFORE the code. If this fails, nothing below runs and production is untouched.
+      - name: Migrate the production database
+        env:
+          DATABASE_URL_UNPOOLED: ${{ secrets.DATABASE_URL_UNPOOLED }}
+        run: pnpm db:migrate
+
+      - name: Deploy (not live yet)
+        id: deploy
+        run: |
+          url=$(pnpm dlx vercel@latest deploy --prebuilt --prod --skip-domain --token "${{ secrets.VERCEL_TOKEN }}")
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "Deployed (not promoted): $url"
+
+      - name: Smoke test the new deployment
+        env:
+          URL: ${{ steps.deploy.outputs.url }}
+          BYPASS: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+        run: |
+          headers=()
+          [ -n "$BYPASS" ] && headers=(-H "x-vercel-protection-bypass: $BYPASS")
+          curl --fail --silent --show-error --retry 12 --retry-delay 5 --retry-connrefused "${headers[@]}" "$URL/api/health" | tee health.json
+          jq -e --arg v "$VERSION" '.status == "ok" and .db == "ok" and .version == $v' health.json
+
+      - name: Promote to production
+        run: pnpm dlx vercel@latest promote "${{ steps.deploy.outputs.url }}" --yes --token "${{ secrets.VERCEL_TOKEN }}"
+
+  # @strip:checkly:start
+  checks:
+    name: Production monitoring checks
+    needs: production
+    uses: ./.github/workflows/checkly.yml
+    secrets: inherit
+  # @strip:checkly:end

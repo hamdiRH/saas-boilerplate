@@ -44,6 +44,8 @@ stages:
             displayName: check:agents
           - script: pnpm db:check
             displayName: db:check
+          - script: pnpm check:migrations
+            displayName: check:migrations
           - script: pnpm test
             displayName: unit tests
 

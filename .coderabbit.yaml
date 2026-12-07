@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# Keys per the current CodeRabbit schema: https://docs.coderabbit.ai/reference/configuration
+language: en-US
+reviews:
+  profile: assertive
+  high_level_summary: true
+  # Advisory: humans decide
+  request_changes_workflow: false
+  auto_review:
+    enabled: true
+    drafts: false
+    # The default branch (main) is always reviewed; our work lands on staging first.
+    # Entries are regular expressions: anchor them.
+    base_branches:
+      - '^staging$'
+  path_filters:
+    - '!**/pnpm-lock.yaml'
+    - '!drizzle/meta/**'
+    - '!e2e/visual/__screenshots__/**'
+    - '!docs/images/**'
+    - '!CHANGELOG.md'
+    - '!.lighthouseci/**'
+  path_instructions:
+    - path: 'src/data/**'
+      instructions: >
+        Security-critical. Every query touching tenant data must be scoped by organization id and go through tenantDb. Authorization must be checked on the server (requireOrgMember / requirePermission), never trusted from the client. Flag any raw db import outside src/data.
+    - path: 'src/actions/**'
+      instructions: >
+        Server Actions are public endpoints. They must use createAction (with withAuth / withOrgPermission where relevant), validate input with Zod, never return secrets, and have a row in tests/security/action-registry.ts.
+    - path: 'src/libs/auth*.ts'
+      instructions: >
+        Authentication configuration. Check session freshness, rate limits, trusted origins and that no secret is logged.
+    - path: 'src/libs/permissions.ts'
+      instructions: >
+        Changing a permission changes the authorization matrix: docs/guides/rbac.md and the matrix test must change in the same PR.
+    - path: 'src/proxy.ts'
+      instructions: >
+        Runs on every request. Keep it fast and side-effect free; protection (Arcjet, CSP) must fail open or closed deliberately. Never rebuild the next-intl response: it carries redirect status and RSC headers.
+    - path: 'src/libs/env.ts'
+      instructions: >
+        The only place that may read process.env. A new variable also needs .env.example and scripts/env-metadata.ts (pnpm docs:env).
+    - path: 'drizzle/**'
+      instructions: >
+        Migrations run before the new code is live. Only expand/contract-safe changes: additive, nullable or defaulted columns. Flag DROP, RENAME, SET NOT NULL and type changes. See docs/guides/database.md and drizzle/destructive-approved.json.
+    - path: 'src/locales/**'
+      instructions: >
+        Both languages must change together; ICU placeholders must be identical; apostrophes before { must be ’ or doubled.
+    - path: '**/*.tsx'
+      instructions: >
+        Accessibility (labels, keyboard, contrast tokens), logical CSS properties only (ms-/pe-/text-start), no hard-coded brand name or colours.
+    - path: '.github/workflows/**'
+      instructions: >
+        Least-privilege permissions, no secrets in logs, pin third-party actions to a major version, no untrusted input in run: steps.
+chat:
+  auto_reply: true
+knowledge_base:
+  code_guidelines:
+    enabled: true
+    filePatterns: ['AGENTS.md', 'docs/guides/*.md']
