@@ -127,7 +127,7 @@
     "@faker-js/faker": "10.6.0",
     "@lhci/cli": "0.16.1",
     "@lingual/i18n-check": "0.9.5",
-    "@next/bundle-analyzer": "16.4.6",
+    "@next/bundle-analyzer": "16.5.0",
     "@next/env": "16.4.6",
     "@playwright/test": "1.65.1",
     "@semantic-release/changelog": "6.0.3",
