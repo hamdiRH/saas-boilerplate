@@ -16,7 +16,7 @@ jobs:
       CHECKLY_ACCOUNT_ID: ${{ secrets.CHECKLY_ACCOUNT_ID }}
       CHECKLY_BASE_URL: ${{ vars.CHECKLY_BASE_URL }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       - name: Deploy checks
         if: ${{ env.CHECKLY_API_KEY != '' && env.CHECKLY_ACCOUNT_ID != '' && env.CHECKLY_BASE_URL != '' }}
