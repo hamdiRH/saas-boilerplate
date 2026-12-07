@@ -169,7 +169,7 @@
     "oxlint": "1.94.0",
     "oxlint-tsgolint": "7.0.2008",
     "playwright": "1.65.1",
-    "react-email": "6.11.16",
+    "react-email": "6.11.19",
     "semantic-release": "24.2.9",
     "storybook": "11.0.0",
     "tailwindcss": "4.3.5",
