@@ -1,0 +1,32 @@
+name: Load smoke test
+
+on:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: 'Staging URL (NOT production)'
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  k6:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      BASE_URL: ${{ inputs.base_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: grafana/setup-k6-action@v1
+      - name: Refuse to hit production
+        run: |
+          case "$BASE_URL" in
+            *staging*|*preview*|*.vercel.app*) ;;
+            *) echo "Refusing: the URL must look like a staging/preview environment"; exit 1 ;;
+          esac
+      - run: k6 run loadtest/smoke.js
+        env:
+          LOAD_EMAIL: ${{ secrets.LOAD_EMAIL }}
+          LOAD_PASSWORD: ${{ secrets.LOAD_PASSWORD }}
+          LOAD_ORG_SLUG: demo

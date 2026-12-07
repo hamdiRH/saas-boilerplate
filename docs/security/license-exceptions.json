@@ -1,0 +1,7 @@
+{
+  "@fontsource-variable/inter": "SIL OFL-1.1 font files served as static assets; the licence allows use and redistribution with the font unmodified and the licence text kept",
+  "@fontsource-variable/plus-jakarta-sans": "SIL OFL-1.1 font files served as static assets; same terms as above",
+  "geist": "SIL Open Font License font files (Vercel); same terms as above",
+  "@img/sharp-libvips-linux-x64": "LGPL-3.0-or-later prebuilt libvips used by next/image; dynamically linked, unmodified, no obligation beyond attribution. One line per platform package if more are reported",
+  "sentry": "FSL-1.1-Apache-2.0 (Sentry toolkit, pulled in by @sentry/bundler-plugins); build-time tooling that only uploads source maps, not a competing product, converts to Apache-2.0 after two years. Disappears with: pnpm init:template --remove sentry"
+}

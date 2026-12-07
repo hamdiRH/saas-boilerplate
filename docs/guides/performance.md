@@ -59,3 +59,48 @@ The React Compiler experiment used one local Windows build per mode. Build timin
 | **Decision** | — | **Not adopted**; the config switch and package were removed. |
 
 The clean build-output E2E check passed after restoring the standard Sentry source-map cleanup.
+
+## Load smoke test (staging)
+
+A smoke test, not a benchmark: does the app keep its promises under realistic parallel use on production-like infrastructure? Run it against **staging** (Vercel + Neon), never production and never PGlite (it serves a single connection).
+
+Targets: dashboard p95 **< 500 ms** at **50 virtual users**, marketing p95 < 300 ms, sign-in page p95 < 500 ms, failed requests **< 1 %**.
+
+Prepare staging first:
+
+- seeded demo data (run `pnpm db:seed` once through the Neon `staging` branch's direct URL);
+- `AUTH_RATE_LIMIT=off` or a high limit while the test runs;
+- `ARCJET_MODE=DRY_RUN` (or no key): k6's user agent looks like a bot, which is Arcjet working, not a bug.
+
+Run it with [k6](https://grafana.com/docs/k6/latest/set-up/install-k6/) (`brew install k6`, `winget install k6 --source winget`, or the `grafana/k6` Docker image):
+
+```bash
+k6 run -e BASE_URL=https://staging.your-domain.example -e LOAD_EMAIL=demo@example.com \
+       -e LOAD_PASSWORD='Demo-Password-123' -e LOAD_ORG_SLUG=demo loadtest/smoke.js
+```
+
+or trigger the manual **Load smoke test** workflow (secrets `LOAD_EMAIL` and `LOAD_PASSWORD`; it refuses any URL that does not look like staging or a preview). The script signs in once and reuses the session, so it measures page performance, not password hashing. Restore the staging settings afterwards.
+
+How to read a failing run:
+
+| Finding | Usual cause | Fix |
+| --- | --- | --- |
+| High p95 on every dashboard page | too many sequential queries per request | cache within a request (`React.cache`), fetch in parallel (`Promise.all`), select fewer columns |
+| One page is slow | missing index or N+1 | `select relname, seq_scan, idx_scan from pg_stat_user_tables order by seq_scan desc;` then an additive migration |
+| Errors rising with VUs: `too many connections` | per-instance pool too large for the pooler | use the pooled `DATABASE_URL`; keep the per-instance pool small |
+| Cold-start spikes | serverless cold starts | Vercel function region equal to the Neon region; smaller bundle |
+| 429/403 | Arcjet or rate limits seeing k6 as a bot | `ARCJET_MODE=DRY_RUN` on staging |
+
+### Results
+
+Not measured yet: this section is filled in after the first staging run. Date: \_\_\_\_ · Environment: Vercel (region) + Neon (region, plan).
+
+| Scenario     | VUs | p95 | Errors | Target          |
+| ------------ | --- | --- | ------ | --------------- |
+| dashboard    | 50  |     |        | < 500 ms, < 1 % |
+| marketing    | 25  |     |        | < 300 ms        |
+| sign-in page | 10  |     |        | < 500 ms        |
+
+Connection and pooling findings (pooled URL, per-instance pool size, peak connections observed, plan limits): \_\_\_\_
+
+Fixes applied: \_\_\_\_ · Left as debt (each with a `TD-` entry and its measurement): \_\_\_\_
