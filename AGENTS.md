@@ -24,6 +24,13 @@ SaaS boilerplate — Next.js 16 (App Router), React 19, TypeScript (strict), Tai
 - `pnpm auth:schema` — regenerate the Better Auth schema reference after plugin changes
 - `pnpm email:dev` — preview email templates
 - `pnpm pin` — pin dependency versions exactly
+- `pnpm release:dry` — preview what Semantic Release would publish
+- `pnpm init:template` — one-time project setup; `--remove sentry,posthog,...` strips optional modules
+- `pnpm docs:check` — documented commands, env table and links exist
+- `pnpm check:migrations` — blocks unapproved destructive SQL
+- `pnpm licenses:check` / `pnpm audit:prod` — production licence allow-list / high+critical vulnerabilities
+- `pnpm launch:check [url]` — machine-checkable part of the launch checklist
+- `pnpm docs:screenshots` — regenerate documentation screenshots
 
 ## Structure
 
@@ -57,6 +64,10 @@ Auth: `src/libs/auth.ts` is server-only; `src/libs/auth-client.ts` is for the br
 - Mutations: Server Action built with `createAction(schema, handler, { guard })` returning `ActionResult<T>`; throw `AppError` subclasses. Authenticated actions pass `guard: getSessionOrThrow` so the session is checked **before** input validation.
 - Database changes: edit `src/db/schema/*` → `pnpm db:generate` → commit the SQL in `drizzle/`. Never edit generated SQL by hand.
 - Migrations are expand/contract only. A destructive statement needs an approval row in `drizzle/destructive-approved.json` and its own release (`pnpm check:migrations`). Production runs the migration before the new code is live.
+- Commit messages decide releases (`feat` minor, `fix`/`perf`/`revert` patch, `!` or `BREAKING CHANGE` major). Never tag by hand.
+- Production deploys only through `.github/workflows/deploy.yml` (approval, migrate, smoke test, promote). Never deploy from a laptop.
+- New integration: behind one adapter that no-ops without config; register it in `scripts/lib/modules.ts` (files, stubs, dependencies) so `pnpm init:template --remove` can strip it.
+- Documented commands must exist (`pnpm docs:check`).
 - Internal links: `Link` from `@/i18n/navigation`, never `next/link`.
 - `package.json` scripts and tooling must be **cross-platform** (the team develops on Windows, CI runs Linux): use `cross-env` for env vars; never `rm -rf`, `cp`, `VAR=x cmd`; prefer small Node scripts in `scripts/`. File names are **case-sensitive on Linux**: match the real casing in imports and scripts.
 - Files use LF line endings (`.gitattributes`, `.editorconfig`).
