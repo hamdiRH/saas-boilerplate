@@ -46,6 +46,17 @@ jobs:
       - uses: ./.github/actions/setup
         if: steps.fresh.outputs.skip != 'true'
 
+      - name: Require RELEASE_TOKEN
+        if: steps.fresh.outputs.skip != 'true'
+        shell: bash
+        env:
+          RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+        run: |
+          if [ -z "$RELEASE_TOKEN" ]; then
+            echo "::error title=RELEASE_TOKEN missing::Add a repository secret named RELEASE_TOKEN (PAT or GitHub App token whose owner can bypass the main ruleset). See docs/guides/releasing.md."
+            exit 1
+          fi
+
       - name: Release
         if: steps.fresh.outputs.skip != 'true'
         env:
