@@ -67,6 +67,7 @@ gh api repos/{owner}/{repo}/rulesets --method POST --input .github/rulesets/main
 
 Settings that cannot live in the repository:
 
+0. Create the **`RELEASE_TOKEN`** secret: a fine-grained PAT (or GitHub App token) with Contents, Issues and Pull requests write, owned by someone in the ruleset bypass list, then run `gh secret set RELEASE_TOKEN`. Without it the Release workflow stops at the `Require RELEASE_TOKEN` step.
 1. Install the **CodeRabbit** GitHub App on the repository.
 2. Settings → General → Pull Requests → **Allow auto-merge**.
 3. Add the `CI OK` required check by hand if the ruleset API is not available to your token.
