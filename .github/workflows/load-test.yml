@@ -17,7 +17,7 @@ jobs:
     env:
       BASE_URL: ${{ inputs.base_url }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: grafana/setup-k6-action@v1
       - name: Refuse to hit production
         run: |
