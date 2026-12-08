@@ -40,7 +40,7 @@ jobs:
           - storybook
           - sentry,posthog,better-stack,arcjet,checkly,crowdin,storybook
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       - name: Remove the module(s)
         run: pnpm init:template --yes --name "Strip Test" --slug strip-test --repo https://github.com/acme/strip-test --remove "${{ matrix.module }}"

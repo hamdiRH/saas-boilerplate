@@ -20,7 +20,7 @@ jobs:
       CROWDIN_PROJECT_ID: ${{ secrets.CROWDIN_PROJECT_ID }}
       CROWDIN_PERSONAL_TOKEN: ${{ secrets.CROWDIN_PERSONAL_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Not configured
         if: ${{ env.CROWDIN_PERSONAL_TOKEN == '' }}
@@ -28,7 +28,7 @@ jobs:
 
       - name: Upload sources
         if: ${{ env.CROWDIN_PERSONAL_TOKEN != '' && github.event_name == 'push' }}
-        uses: crowdin/github-action@v2
+        uses: crowdin/github-action@v3
         with:
           upload_sources: true
           upload_translations: false
@@ -38,7 +38,7 @@ jobs:
 
       - name: Download translations and open a PR
         if: ${{ env.CROWDIN_PERSONAL_TOKEN != '' && github.event_name != 'push' }}
-        uses: crowdin/github-action@v2
+        uses: crowdin/github-action@v3
         with:
           upload_sources: false
           download_translations: true
