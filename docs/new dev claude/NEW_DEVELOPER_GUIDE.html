@@ -899,7 +899,7 @@ const RELATED={F01:[1,8],F02:[2,6],F03:[2,4],F13:[11],F18:[6,12],F19:[5],F21:[0]
 $('#symTbl').innerHTML='<tr><th>Symptom</th><th>Check</th></tr>'+SYMPTOMS.map(s=>`<tr><td><b>${s[0]}</b></td><td>${s[1]}</td></tr>`).join('');
 $('#glossTbl').innerHTML=GLOSSARY.map(g=>`<tr><td><b>${g[0]}</b></td><td>${g[1]}</td></tr>`).join('');
 $('#hTopic').innerHTML='<option value="">General / not sure</option><optgroup label="Built features">'+FEATURES.map(f=>`<option value="${f.id}">${f.id} · ${f.t}</option>`).join('')+'</optgroup>'+ROADMAP.map(r=>`<optgroup label="Sprint ${r.s} tickets">${r.tickets.map(k=>`<option value="${k.id}">${k.id} · ${k.t}</option>`).join('')}</optgroup>`).join('');
-const plain=s=>strip(s).replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>');
+const plain=s=>strip(s).replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');
 function helpText(){
  const h=state.help||{},id=h.topic||'';const k=ALL.find(x=>x.id===id);const f=FEATURES.find(x=>x.id===(k?k.f:id));const L=[`HELP REQUEST · Nexora SaaS boilerplate`,`Base: ${SNAPSHOT.branch} (guide snapshot ${SNAPSHOT.commit}) · my commit: <paste git log -1 --oneline>`,`Project state: built up to ${LAST_DONE}; next ${nextTicket?nextTicket.id:'—'}`,''];
  if(k){const x=TX[k.id]||{};L.push(`Ticket: ${k.id} ${k.t} [${LABEL[k.st]||k.st}]`,`Tutorial: ${tutorial(k.sprint)}`);if(k.adds)L.push(`Intent: ${k.adds}`,`Done when: ${k.check}`);if(k.have)L.push(`Already in repo: ${k.have}`);if(x.files&&x.files.length)L.push(`Tutorial files: ${x.files.join(', ')}`)}
