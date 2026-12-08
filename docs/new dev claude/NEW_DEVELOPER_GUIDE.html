@@ -806,7 +806,7 @@ const KEY='nexora-guide-v1';
 const store={get(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{return{}}},set(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch{}}};
 const state=Object.assign({checks:{},results:{},slide:0},store.get());
 const save=()=>store.set(state);
-const strip=s=>s.replace(/<[^>]+>/g,'');
+const strip=s=>s.replace(/[<>]/g,'');
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const LABEL={done:'done',partial:'partial',optional:'optional',bug:'known issue',planned:'planned',progress:'in progress',pass:'passed'};
 const badge=s=>`<span class="badge ${s}">${LABEL[s]||s}</span>`;
