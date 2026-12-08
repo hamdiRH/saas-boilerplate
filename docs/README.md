@@ -12,7 +12,7 @@ Start with [getting started](guides/getting-started.md), [environment variables]
 | Architecture | [Multi-tenancy](guides/multi-tenancy.md) · [RBAC](guides/rbac.md) · [i18n](guides/i18n.md) · [Theming](guides/theming.md) · [SEO](guides/seo.md) |
 | Quality | [Testing](guides/testing.md) · [Visual testing](guides/visual-testing.md) · [Accessibility](guides/accessibility.md) · [Performance](guides/performance.md) |
 | Operations | [Observability](guides/observability.md) · [Security](guides/security.md) · [Releasing](guides/releasing.md) · [Docker](guides/docker.md) · [Troubleshooting](guides/troubleshooting.md) · [Upgrading](guides/upgrading.md) |
-| Repository tooling | [AI agents](guides/ai-agents.md) · [Knip](guides/knip.md) · [Azure DevOps](guides/azure-devops.md) |
+| Repository tooling | [AI agents](guides/ai-agents.md) · [Knip](guides/knip.md) |
 
 ## Architecture and delivery
 

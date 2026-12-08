@@ -108,7 +108,7 @@ e2e/  tests/  .storybook/  docs/  scripts/  loadtest/
 | --- | --- | --- |
 | [Getting started](docs/guides/getting-started.md) · [Environment](docs/guides/environment.md) | [Adding a feature](docs/guides/adding-a-feature.md) · [Authentication](docs/guides/auth.md) · [Social auth](docs/guides/social-auth.md) | [Testing](docs/guides/testing.md) · [Visual testing](docs/guides/visual-testing.md) · [Observability](docs/guides/observability.md) |
 | [Database](docs/guides/database.md) · [Docker](docs/guides/docker.md) | [Auth security](docs/guides/auth-security.md) · [Multi-tenancy](docs/guides/multi-tenancy.md) · [RBAC](docs/guides/rbac.md) | [Security](docs/guides/security.md) · [Performance](docs/guides/performance.md) · [SEO](docs/guides/seo.md) |
-| [Troubleshooting](docs/guides/troubleshooting.md) · [Upgrading](docs/guides/upgrading.md) | [i18n](docs/guides/i18n.md) · [Theming](docs/guides/theming.md) · [Accessibility](docs/guides/accessibility.md) | [Releasing](docs/guides/releasing.md) · [AI agents](docs/guides/ai-agents.md) · [Knip](docs/guides/knip.md) · [Azure DevOps](docs/guides/azure-devops.md) |
+| [Troubleshooting](docs/guides/troubleshooting.md) · [Upgrading](docs/guides/upgrading.md) | [i18n](docs/guides/i18n.md) · [Theming](docs/guides/theming.md) · [Accessibility](docs/guides/accessibility.md) | [Releasing](docs/guides/releasing.md) · [AI agents](docs/guides/ai-agents.md) · [Knip](docs/guides/knip.md) |
 
 For repository conventions and architecture boundaries, read [`AGENTS.md`](AGENTS.md).
 

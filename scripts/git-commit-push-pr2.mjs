@@ -2065,7 +2065,7 @@ const syncAzureBoard = async () => {
     if (!moved) {
       await setWorkItemState(workItem.id, target);
       boardNotes.push(
-        `Azure did not move AB#${workItem.id} to ${target} within 90s, so the script set it directly. Check the GitHub connection: node scripts/azure-boards-sync-check.mjs`,
+        `Azure did not move AB#${workItem.id} to ${target} within 90s, so the script set it directly. Check the Azure Boards GitHub connection.`,
       );
     }
   } else {
