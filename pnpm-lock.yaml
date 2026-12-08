@@ -308,8 +308,8 @@ importers:
         specifier: 16.5.0
         version: 16.5.0
       '@next/env':
-        specifier: 16.4.6
-        version: 16.4.6
+        specifier: 16.5.0
+        version: 16.5.0
       '@playwright/test':
         specifier: 1.65.1
         version: 1.65.1
@@ -1811,6 +1811,9 @@ packages:
 
   '@next/env@16.4.6':
     resolution: {integrity: sha512-SunBjJ6t+oBtecS3dTjdVuMhUogP5wD/vrGL5EVuQYM1iS4O5ilL51HkiJ3sPjMzRHiCChvr4dbaSJbR7F3lxA==}
+
+  '@next/env@16.5.0':
+    resolution: {integrity: sha512-OjJ76ZNpTqioAHu8DI2MEx5J0hmHwaRHq/rN7KHb0HkjNiryFwvcQ+6hg3WrrFaIBrA7CyyeYm0Sbsy2FQw5uA==}
 
   '@next/swc-darwin-arm64@16.4.6':
     resolution: {integrity: sha512-kJ4VVZkley17xKaJx72QN2IBqjrj7zenCQZaUF0l9ShS/1Mt2kW4+Z5KGG6vgr3L/J562xTOizVyM1iA/u5nlg==}
@@ -10158,6 +10161,8 @@ snapshots:
 
   '@next/env@16.4.6': {}
 
+  '@next/env@16.5.0': {}
+
   '@next/swc-darwin-arm64@16.4.6':
     optional: true
 
@@ -16512,7 +16517,7 @@ snapshots:
 
   vite-plugin-storybook-nextjs@11.0.0(next@16.4.6(@babel/core@7.29.17(supports-color@8.1.1))(@opentelemetry/api@1.9.1)(@playwright/test@1.65.1)(@types/node@22.20.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(rollup@4.69.3)(storybook@11.0.0(@types/react@19.3.0)(prettier@3.10.2)(react@19.3.1))(supports-color@8.1.1)(typescript@7.0.2)(vite@8.3.7(@types/node@22.20.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)):
     dependencies:
-      '@next/env': 16.4.6
+      '@next/env': 16.5.0
       '@rollup/pluginutils': 5.5.1(rollup@4.69.3)
       magic-string: 0.30.21
       module-alias: 2.3.5
