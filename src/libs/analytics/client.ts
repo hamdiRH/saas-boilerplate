@@ -42,7 +42,7 @@ export async function activateAnalytics({
           for (const name of URL_PROPERTIES) {
             const value = event.properties[name];
             if (typeof value === 'string') {
-              [event.properties[name]] = value.split(/[?#]/u);
+              event.properties[name] = value.replace(/[?#].*$/u, '');
             }
           }
         }
