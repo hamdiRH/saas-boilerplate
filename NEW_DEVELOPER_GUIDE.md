@@ -94,7 +94,6 @@ The status below reflects code and tests in this checkout, not just the tutorial
 | 0 - Foundation and tooling | Strict TypeScript, env validation, UI baseline, lint/format, hooks, commit conventions, Vitest unit/browser projects, bundle analyzer, CI and repository hygiene | `package.json`, `tsconfig.json`, `src/libs/env.ts`, `vitest.config.mts`, `oxlint.config.ts`, `lefthook.yml`, `.github/workflows/` | **Done.** Node and pnpm versions are pinned by `.nvmrc` and `packageManager`. |
 | 1 - Data layer and app shell | Drizzle/PGlite database, migrations and seed, test DB, route groups, theme, shadcn components, next-intl, forms, errors, logging, Server Action wrapper, smoke tests | `src/db/`, `drizzle/`, `src/app/`, `src/i18n/`, `src/locales/`, `src/components/`, `src/validations/`, `src/libs/app-error.ts`, `src/libs/logger.ts`, `src/utils/action.ts` | **Done.** PostgreSQL semantics; local PGlite and in-memory PGlite tests. |
 | 2 - Authentication core | Better Auth email/password, verification, reset, session guards, profile/security pages, account and session operations, email transports and auth rate limits | `src/libs/auth.ts`, `src/data/session.ts`, `src/actions/account.ts`, `src/app/[locale]/(auth)/`, `src/app/[locale]/(app)/dashboard/account/`, `src/libs/email/`, `src/templates/emails/` | **Done.** Requires `BETTER_AUTH_SECRET`; local email uses console capture. |
-| 2.3 - Azure DevOps | Setup/backlog/sync scripts and Azure DevOps documentation | `scripts/azure-devops-setup.mjs`, `scripts/azure-devops-backlog.mjs`, `scripts/azure-boards-sync-check.mjs`, `scripts/azure-devops-backlog.json`, `docs/guides/azure-devops.md` | **Needs Verification.** Azure resources, PAT permissions and any hosted pipelines are external and cannot be established from this clone. |
 | 2.6 - PWA | Manifest, service worker, offline fallback, install/status UI, cache policy and optional web push | `src/app/manifest.ts`, `src/sw/`, `src/libs/pwa/`, `src/components/pwa/`, `src/actions/push.ts`, `src/services/push.ts`, `e2e/pwa.spec.ts` | Core PWA is present. Web push is off by default and needs VAPID keys. Advanced offline work (S2.6-T08) is explicitly deferred. |
 | 3 - Advanced authentication | Magic links, provider registry, Google/GitHub OAuth support, config-ready Facebook/X/Apple, account linking, passkeys, TOTP/backup codes, optional email OTP and security UI | `src/libs/auth.ts`, `src/libs/auth-providers.ts`, `src/libs/auth-magic-link.ts`, `src/libs/auth-passkey.ts`, `src/app/[locale]/(auth)/`, `src/app/[locale]/(app)/dashboard/account/security/`, `e2e/auth-advanced.spec.ts` | Feature code is present. Live OAuth requires credentials. Facebook/X/Apple are not E2E-tested. Check the known `PASSKEY_RP_ID` mapping issue below. |
 | 4 - Tenancy, RBAC and admin | Personal workspaces, organization creation/switching, invitations, owner/admin/member permissions, tenant-scoped projects, settings, platform admin, impersonation and append-only audit log | `src/db/schema/org.ts`, `src/db/schema/project.ts`, `src/db/schema/audit.ts`, `src/data/`, `src/libs/permissions.ts`, `src/libs/org-members.ts`, `src/actions/`, `src/app/[locale]/(app)/dashboard/`, `src/app/[locale]/(admin)/` | **Done** per `docs/roadmap/06-project-state.md`. Isolation is application-level via `tenantDb`; database RLS is deferred as TD-02. |
@@ -576,16 +575,6 @@ Only the Better Auth catch-all route handler is currently present under `src/app
 
 **Locations/tests:** `vitest.config.mts`, `scripts/coverage-summary.mjs`, `tests/coverage-summary.test.ts`, `codecov.yml`, `README.md`.
 
-### 19. Azure DevOps tooling (external infrastructure)
-
-This is developer/repository tooling, not an application runtime feature.
-
-**Steps:** inspect `docs/guides/azure-devops.md` first. The interactive setup script is `pnpm azure:setup`; backlog and sync helpers are `pnpm azure:backlog` and `pnpm azure:sync`. The setup uses Azure CLI and an Azure DevOps PAT; it can create/update remote work items and resources.
-
-**Expected:** scripts are present in the repository. Do not run setup against a shared organization without authorization. The current clone does not contain Azure pipeline YAML or prove which external boards, variable groups or pipelines exist.
-
-**Status:** external provisioning and pipeline behavior are **Needs Verification**. The roadmap index and Azure guide disagree about completion; see below.
-
 ## Testing commands
 
 | Command | What it verifies |
@@ -627,7 +616,6 @@ Items marked **Needs Verification** require checking the relevant external servi
 | PWA guide | `src/libs/env.ts` references `docs/guides/pwa.md`, but that guide file is absent. | Add/restore the PWA setup guide; use Sprint 2.6 tutorial and source/tests in the meantime. |
 | Visual baselines | Visual config and updater exist, but this checkout contains no baseline PNGs; the first official workflow run is pending. | Make the workflow available on the default branch, run it with authorization, review Linux images, then re-run comparisons. **Needs Verification.** |
 | Codecov | `codecov.yml` and README badge exist; the current CI workflow has no upload action. The `CODECOV_TOKEN` secret and Codecov repo enablement cannot be checked from source. | T08 owns the CI upload step. Account/repository/secret status is **Needs Verification**. |
-| Azure DevOps | Helper scripts/docs exist, but remote boards, variables and pipelines are external; the docs disagree on status. | Confirm with the Azure project owner before running setup or claiming pipeline coverage. **Needs Verification.** |
 | Social providers | Google/GitHub are documented as manually tested; Facebook, X and Apple are configuration-ready and not E2E-tested. | Configure test OAuth apps and verify callbacks/account linking; do not use production secrets locally. |
 | Email OTP | `AUTH_EMAIL_OTP_ENABLED` defaults to false. | Enable only in a test environment and verify delivery/expiry before depending on it. |
 | Tenant RLS | Tenant access is scoped in application code through `tenantDb`; PostgreSQL RLS was evaluated and deferred as TD-02. | Do not assume database-level RLS is enabled. |

@@ -12,7 +12,8 @@ updates:
       include: scope
     groups:
       framework:
-        patterns: ['next', 'next-intl', 'react', 'react-dom', '@types/react', '@types/react-dom']
+        patterns:
+          ['next', '@next/*', 'next-intl', 'react', 'react-dom', '@types/react', '@types/react-dom']
       auth:
         patterns: ['better-auth', '@better-auth/*']
       database:

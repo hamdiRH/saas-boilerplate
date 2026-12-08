@@ -1,7 +1,10 @@
 export default {
   extends: ['@commitlint/config-conventional'],
   // GitHub-generated commits that cannot follow the convention (Copilot Autofix from CodeQL)
-  ignores: [(message) => message.startsWith('Potential fix for pull request finding')],
+  ignores: [
+    (message) => message.startsWith('Potential fix for pull request finding'),
+    (message) => message.includes('Signed-off-by: dependabot[bot]'),
+  ],
   rules: {
     'scope-enum': [
       1,

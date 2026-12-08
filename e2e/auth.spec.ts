@@ -4,8 +4,12 @@ import { expect, test } from './fixtures';
 import { firstLink, waitForEmail } from './helpers/inbox';
 import { createUser, PASSWORD, randomIp, uniqueEmail } from './helpers/users';
 
+async function settle(page: Page) {
+  await page.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => null);
+}
+
 async function signInViaUi(page: Page, email: string, password: string) {
-  await page.waitForLoadState('networkidle');
+  await settle(page);
   const form = page.locator('form').filter({
     has: page.getByRole('button', { name: 'Sign in' }),
   });
