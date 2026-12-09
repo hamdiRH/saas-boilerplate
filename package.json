@@ -67,6 +67,7 @@
     "routes:warm": "node scripts/warm-routes.mjs",
     "admin:grant": "tsx scripts/grant-admin.ts",
     "db:seed": "tsx --conditions=react-server scripts/seed.ts",
+    "db:seed:full": "tsx --conditions=react-server scripts/seed-full.ts",
     "e2e": "playwright test",
     "e2e:rtl": "cross-env E2E_RTL=1 playwright test e2e/rtl.spec.ts",
     "e2e:ui": "playwright test --ui",

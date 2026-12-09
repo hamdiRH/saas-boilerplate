@@ -26,7 +26,7 @@ interface SeedOptions {
   hashPassword: (password: string) => Promise<string>;
 }
 
-async function ensureUser(
+export async function ensureUser(
   database: DbLike,
   hash: string,
   person: { email: string; name: string; role?: string },
@@ -67,7 +67,7 @@ async function ensureUser(
   return id;
 }
 
-async function ensureOrg(database: DbLike, slug: string, name: string, ownerId: string) {
+export async function ensureOrg(database: DbLike, slug: string, name: string, ownerId: string) {
   const [existing] = await database.select().from(organization).where(eq(organization.slug, slug));
   return existing ?? createOrganizationWithOwner(database, { name, slug, ownerId });
 }
