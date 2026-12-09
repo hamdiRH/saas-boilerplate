@@ -4,8 +4,8 @@ description: pnpm + Node (cached) + frozen install
 runs:
   using: composite
   steps:
-    - uses: pnpm/action-setup@v4 # version comes from "packageManager" in package.json
-    - uses: actions/setup-node@v4
+    - uses: pnpm/action-setup@v6
+    - uses: actions/setup-node@v7
       with:
         node-version-file: .nvmrc
         cache: pnpm

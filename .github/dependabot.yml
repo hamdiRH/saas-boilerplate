@@ -62,7 +62,9 @@ updates:
           - 'clsx'
           - 'culori'
   - package-ecosystem: github-actions
-    directory: /
+    directories:
+      - /
+      - /.github/actions/setup
     schedule:
       interval: weekly
       day: monday
