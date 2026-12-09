@@ -43,3 +43,7 @@ overrides:
   minimatch@>=10.0.0 <11.0.8: 11.0.10
   commitizen@<6.0.0: 6.0.0
   rimraf@<4.0.0: 6.1.4
+packageExtensions:
+  '@semantic-release/release-notes-generator':
+    dependencies:
+      conventional-changelog-conventionalcommits: 9.3.1
