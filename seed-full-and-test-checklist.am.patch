@@ -1,0 +1,854 @@
+From b4db6e50c013705daf3d063046f78dda16ce2404 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 9 Dec 2026 10:25:23 +0100
+Subject: [PATCH] feat(db): add pnpm db:seed:full test data and a manual test
+ checklist
+
+- seedFull adds 50+ users (banned, unverified, multi-org, unicode), six organizations, every
+  invitation state, 25 paginated projects, sessions, push devices and audit entries
+- local database only, idempotent, base seed untouched so existing tests keep their counts
+- docs/guides/manual-test-checklist.md walks through the whole app with these accounts
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01XJ8H4QaMEHBtvpcxmHH7TW
+---
+ docs/README.md                       |   2 +-
+ docs/guides/database.md              |   2 +-
+ docs/guides/manual-test-checklist.md | 232 ++++++++++++++++
+ package.json                         |   1 +
+ scripts/seed-full.ts                 |  42 +++
+ src/db/seed-full.test.ts             |  64 +++++
+ src/db/seed-full.ts                  | 401 +++++++++++++++++++++++++++
+ src/db/seed.ts                       |   4 +-
+ 8 files changed, 744 insertions(+), 4 deletions(-)
+ create mode 100644 docs/guides/manual-test-checklist.md
+ create mode 100644 scripts/seed-full.ts
+ create mode 100644 src/db/seed-full.test.ts
+ create mode 100644 src/db/seed-full.ts
+
+diff --git a/docs/README.md b/docs/README.md
+index e3bf777..be72004 100644
+--- a/docs/README.md
++++ b/docs/README.md
+@@ -10,7 +10,7 @@ Start with [getting started](guides/getting-started.md), [environment variables]
+ | --- | --- |
+ | Build | [Adding a feature](guides/adding-a-feature.md) · [Authentication](guides/auth.md) · [Social auth](guides/social-auth.md) · [Auth security](guides/auth-security.md) |
+ | Architecture | [Multi-tenancy](guides/multi-tenancy.md) · [RBAC](guides/rbac.md) · [i18n](guides/i18n.md) · [Theming](guides/theming.md) · [SEO](guides/seo.md) |
+-| Quality | [Testing](guides/testing.md) · [Visual testing](guides/visual-testing.md) · [Accessibility](guides/accessibility.md) · [Performance](guides/performance.md) |
++| Quality | [Testing](guides/testing.md) · [Manual test checklist](guides/manual-test-checklist.md) · [Visual testing](guides/visual-testing.md) · [Accessibility](guides/accessibility.md) · [Performance](guides/performance.md) |
+ | Operations | [Observability](guides/observability.md) · [Security](guides/security.md) · [Releasing](guides/releasing.md) · [Docker](guides/docker.md) · [Troubleshooting](guides/troubleshooting.md) · [Upgrading](guides/upgrading.md) |
+ | Repository tooling | [AI agents](guides/ai-agents.md) · [Knip](guides/knip.md) |
+ 
+diff --git a/docs/guides/database.md b/docs/guides/database.md
+index bc460fd..7d1841a 100644
+--- a/docs/guides/database.md
++++ b/docs/guides/database.md
+@@ -17,7 +17,7 @@ PostgreSQL only (v1.0). Drizzle ORM; the schema lives in `src/db/schema/`, migra
+ 
+ ## Local database (PGlite)
+ 
+-`pnpm dev` runs two processes: the embedded Postgres (`pnpm db:server`, port 5433) and Next.js. Data lives in `./local.db` (git-ignored). Initialize with `pnpm db:migrate`; use `pnpm db:seed` for local demo data. Reset with `pnpm db:reset`.
++`pnpm dev` runs two processes: the embedded Postgres (`pnpm db:server`, port 5433) and Next.js. Data lives in `./local.db` (git-ignored). Initialize with `pnpm db:migrate`; use `pnpm db:seed` for local demo data. `pnpm db:seed:full` adds the complete test data set (extra users, roles, organizations, invitations, sessions, audit entries); see the [manual test checklist](./manual-test-checklist.md). Reset with `pnpm db:reset`.
+ 
+ Run the pieces separately when debugging: `pnpm db:server` in one tab, `pnpm dev:web` in another.
+ 
+diff --git a/docs/guides/manual-test-checklist.md b/docs/guides/manual-test-checklist.md
+new file mode 100644
+index 0000000..3b878fc
+--- /dev/null
++++ b/docs/guides/manual-test-checklist.md
+@@ -0,0 +1,232 @@
++# Manual test checklist
++
++A complete walk through the app for a human tester. Automated tests (`pnpm test`, `pnpm e2e`) cover much of this; this list is for the things that need eyes, a real browser and real devices.
++
++## Before you start
++
++1. `pnpm db:reset` is optional; `pnpm db:migrate` is enough on a fresh database.
++2. `pnpm db:seed:full` loads every account and edge case below. It refuses to run on a non-local database. It is safe to run again.
++3. `pnpm dev`, then open <http://localhost:3000>.
++4. Emails are printed in the terminal when `EMAIL_TRANSPORT=console`. Copy verification, reset and magic links from there.
++5. Sign-in is rate limited. If you see "Too many requests", wait a minute or delete the rows of the `rate_limit` table.
++
++Every seeded account uses the password `Demo-Password-123`.
++
++| Account | What it is for |
++| --- | --- |
++| `admin@example.com` | Platform admin: `/admin`, ban, role change, impersonation |
++| `demo@example.com` | Owner of **Demo workspace** (25 projects, invitations, 3 sessions, 3 push devices) and **Twin Owners Ltd** |
++| `teammate@example.com` | Plain member of Demo workspace and Acme Corp, second owner of Twin Owners Ltd |
++| `manager@example.com` | Organization admin of Demo workspace and Acme Corp, owner of Empty Co |
++| `multi@example.com` | Owner of Acme Corp, member of Demo, admin of Other Co, member of Globex (organization switcher) |
++| `other@example.com` | Owner of Other Co and Globex (tenant isolation) |
++| `noorg@example.com` | No organization, with one pending invitation to Acme Corp |
++| `unverified@example.com` | Email not verified |
++| `banned@example.com` | Permanently banned |
++| `tempban@example.com` | Banned until tomorrow |
++| `expiredban@example.com` | Ban already expired, can sign in |
++| `unicode@example.com` | Name with accents, Chinese characters and an emoji |
++| `user01@example.com` to `user45@example.com` | Bulk users for admin pagination and search |
++
++Organizations: `demo`, `other-co`, `acme-corp`, `empty-co`, `twin-owners`, `globex`.
++
++Tick a box only when you saw the expected result. Note the browser and device next to any failure.
++
++## 1. Marketing site
++
++- [ ] Home `/` loads, no console errors, images and fonts load
++- [ ] Pricing, About, Contact, Terms, Privacy and Cookies pages load from the header and footer links
++- [ ] Contact form: empty submit shows field errors; valid submit shows success; the message goes through the email transport (terminal log with `EMAIL_TRANSPORT=console`)
++- [ ] Contact form rejects an invalid email and an overlong message
++- [ ] Unknown URL such as `/does-not-exist` shows the 404 page with a way back home
++- [ ] `/sitemap.xml`, `/robots.txt` and `/api/health` respond
++- [ ] Sharing a page shows the Open Graph and Twitter image
++
++## 2. Language, theme and layout
++
++- [ ] Language switcher changes English to French and back, and the choice survives a reload
++- [ ] French pages have no missing or raw translation keys (look for text such as `auth.signIn.title`)
++- [ ] Dates and numbers follow the language
++- [ ] Theme switch: light, dark, system. The choice survives a reload and there is no flash of the wrong theme
++- [ ] Layout is usable at 360, 768 and 1280 px wide, with no horizontal scroll
++- [ ] Keyboard only: Tab reaches every control in a sensible order, focus is always visible, Escape closes dialogs
++- [ ] Zoom to 200%: nothing is cut off
++
++## 3. Cookie consent and analytics
++
++- [ ] On first visit the banner appears. Nothing non-essential loads before a choice (Network tab: no PostHog calls)
++- [ ] Reject all keeps analytics off after reload
++- [ ] Accept all turns analytics on
++- [ ] "Cookie settings" in the footer reopens the dialog and lets you change the choice
++- [ ] The banner does not return after a choice
++
++## 4. Sign up
++
++- [ ] Weak password shows the strength meter and is rejected
++- [ ] Mismatched or empty fields show errors in the right language
++- [ ] A valid sign up asks you to check your email (link in the terminal)
++- [ ] Signing in before verifying is refused with "Email not verified"
++- [ ] The verification link verifies the account and lands you in the app
++- [ ] A personal workspace is created automatically on first sign in
++- [ ] Sign up with an email that already exists does not reveal that the account exists
++- [ ] Resend verification email works and is rate limited
++
++## 5. Sign in and sign out
++
++- [ ] `demo@example.com` signs in and lands on the dashboard
++- [ ] Wrong password shows a generic error
++- [ ] `unverified@example.com` is refused and offered a resend link
++- [ ] `banned@example.com` and `tempban@example.com` are refused with the ban message
++- [ ] `expiredban@example.com` signs in normally
++- [ ] `unicode@example.com` shows the full name correctly in the header, profile and members list
++- [ ] Six quick wrong attempts trigger the rate limit message
++- [ ] Sign out returns to the public site and `/dashboard` redirects to sign in
++- [ ] After signing in from a deep link such as `/dashboard/demo/projects`, you return to that page
++- [ ] Magic link sign in works (link in the terminal) if enabled
++- [ ] Social buttons appear only for configured providers and complete the round trip
++- [ ] Passkey sign in works on a device with a platform authenticator
++
++## 6. Forgot and reset password
++
++- [ ] Forgot password with a known and an unknown email shows the same message
++- [ ] The reset link opens the reset form; an expired or reused link shows a clear error
++- [ ] After reset the old password fails and the new one works
++- [ ] Other sessions are signed out after a reset
++
++## 7. Dashboard and organizations
++
++- [ ] `demo@example.com` lands on Demo workspace with the correct name and role
++- [ ] Organization switcher lists the right organizations for `multi@example.com` (4) and switching changes the URL and data
++- [ ] `noorg@example.com` sees the empty onboarding and can create an organization
++- [ ] The pending invitation for `noorg@example.com` can be accepted (`/accept-invitation`) and the organization then appears
++- [ ] Create organization: name and slug validation, reserved slugs such as `admin` are rejected, duplicate slug is rejected
++- [ ] `empty-co` (sign in as `manager@example.com`) shows the empty state with a create project call to action
++- [ ] Opening `/dashboard/other-co` as `demo@example.com` shows a 404, not the data (repeat for `globex`, `empty-co`)
++
++## 8. Projects
++
++Use `demo@example.com` on `demo`.
++
++- [ ] List shows 10 per page and 3 pages, pagination links work and the page number stays in the URL
++- [ ] Search finds a project by name and shows a no results message when nothing matches
++- [ ] Archived projects are labelled and the very long name does not break the layout
++- [ ] The project named `<script>alert("xss")</script>` is shown as text and no alert appears
++- [ ] The emoji and CJK project name renders correctly
++- [ ] Create project: empty name rejected, valid project appears at the top
++- [ ] Edit name and description, archive and restore
++- [ ] Delete asks for confirmation and removes the project
++- [ ] As `teammate@example.com` (member): can create and edit, cannot delete
++- [ ] Project URLs from another organization return 404 (try a Globex project id while signed in as `demo@example.com`)
++
++## 9. Members and invitations
++
++Use `demo@example.com` on `demo`, then `manager@example.com` and `teammate@example.com`.
++
++- [ ] Members table shows owner, admin (`manager`), members and their roles
++- [ ] Pending invitations show `invitee.pending`, `invitee.admin`; the expired one is marked or hidden; rejected and canceled ones are not pending
++- [ ] Invite a new email as member: appears as pending, email appears in the terminal
++- [ ] Inviting an email that is already a member or already invited shows an error
++- [ ] Cancel and resend an invitation
++- [ ] Accept an invitation in a fresh browser profile via the emailed link, including with a different signed in account (expect a clear error)
++- [ ] Change a member's role between member and admin
++- [ ] Remove a member and check they lose access immediately
++- [ ] Admin (`manager`) cannot change or remove the owner or other admins
++- [ ] Owners cannot be assigned through invitations or role change
++- [ ] The last owner cannot leave or be demoted
++- [ ] Member (`teammate`) sees the members list without management controls
++
++## 10. Organization settings
++
++- [ ] Rename the organization; the header and switcher update
++- [ ] Admin (`manager`) can edit settings but does not see delete
++- [ ] Member does not see edit controls and the direct URL is refused for write actions
++- [ ] Transfer ownership on `twin-owners` as `demo@example.com`: confirmation required, new owner is shown, audit entry is written
++- [ ] Delete organization asks you to type the name, removes it and its projects, and redirects to a remaining organization
++
++## 11. Account
++
++Use `demo@example.com`.
++
++- [ ] Profile: change the name and see it everywhere
++- [ ] Change email sends a confirmation and keeps the old email until confirmed
++- [ ] Change password: wrong current password rejected, success signs out other sessions if offered
++- [ ] Security score reflects the enabled protections
++- [ ] Sessions list shows the 3 seeded sessions plus the current one, marks the current one, and revoking another session removes it
++- [ ] Two factor: set up with an authenticator app, confirm with a code, then sign out and sign in with a code
++- [ ] Backup codes are shown once, can be regenerated, and one signs you in once
++- [ ] Wrong two factor code is refused and repeated failures lock the attempt
++- [ ] Add and remove a passkey
++- [ ] Connected accounts list and unlink work (social providers if configured)
++- [ ] Re-authentication notice appears before sensitive changes when the session is old
++- [ ] Delete account asks for confirmation and password, signs out and the account can no longer sign in
++
++## 12. Notifications and PWA
++
++- [ ] Notifications page lists the 3 seeded push devices; removing one works
++- [ ] Enable push in the browser: permission prompt, device appears, test notification arrives
++- [ ] Disable push removes the device
++- [ ] PWA page shows install status; the install prompt appears on a supported browser and the installed app opens standalone
++- [ ] Go offline (DevTools): the offline banner appears and a cached page still loads
++- [ ] Back online: banner disappears
++- [ ] After deploying a new build, the update toast appears and reloading applies it
++
++## 13. Platform admin
++
++Use `admin@example.com`.
++
++- [ ] `/admin` loads for the admin and is refused (404 or redirect) for `demo@example.com`
++- [ ] Users list: 20 per page, about 3 pages, search by name and by email works
++- [ ] Banned and unverified users are labelled
++- [ ] User detail shows the user's sessions and status
++- [ ] Ban with a reason, then unban; the banned user is refused at sign in and signed out immediately
++- [ ] Temporary ban shows its expiry
++- [ ] Change a user's platform role and back
++- [ ] Revoke all sessions of `demo@example.com`; that user is signed out on the next request
++- [ ] Impersonate `demo@example.com`: banner is visible on every page, you see their data, "Stop impersonating" returns you to admin
++- [ ] An admin cannot ban themselves or another platform admin, and cannot impersonate themselves
++- [ ] Each of these actions is written to the audit log (the seed also includes 9 sample entries)
++
++## 14. Security checks
++
++- [ ] Signed out, every `/dashboard/...` and `/admin/...` URL redirects to sign in
++- [ ] A member cannot call owner or admin actions by editing the request (try deleting a project as `teammate@example.com`)
++- [ ] Response headers contain CSP, `X-Content-Type-Options`, frame protection and HSTS in production mode
++- [ ] No CSP violations in the console while using each page above
++- [ ] Cookies are `HttpOnly` and `SameSite`, and `Secure` in production
++- [ ] Error pages never show stack traces or secrets
++
++## 15. Errors and resilience
++
++- [ ] Stop the database while the app runs: pages show the friendly error view and `/api/health` reports a problem; after restart everything recovers
++- [ ] Submit a form twice quickly: only one record is created
++- [ ] Slow network (DevTools Slow 3G): loading skeletons appear and nothing is clickable twice
++- [ ] Browser back and forward behave normally after creating and deleting items
++
++## 16. Cross browser and device
++
++Repeat sections 4, 5, 7, 8 and 12 on:
++
++- [ ] Latest Chrome or Edge on desktop
++- [ ] Latest Firefox on desktop
++- [ ] Safari on macOS or iOS
++- [ ] Android Chrome (also install the PWA)
++
++## Resetting between rounds
++
++```bash
++pnpm db:reset
++pnpm db:seed:full
++```
++
++`pnpm db:reset` already runs the small `pnpm db:seed`; running `pnpm db:seed:full` afterwards adds the rest. Both are safe to repeat.
++
++## Sign off
++
++| Area                             | Tester | Date | Result |
++| -------------------------------- | ------ | ---- | ------ |
++| Public site and i18n             |        |      |        |
++| Auth                             |        |      |        |
++| Organizations, members, projects |        |      |        |
++| Account, security and PWA        |        |      |        |
++| Platform admin                   |        |      |        |
++| Cross browser                    |        |      |        |
+diff --git a/package.json b/package.json
+index fa8d8a6..462322b 100644
+--- a/package.json
++++ b/package.json
+@@ -67,6 +67,7 @@
+     "routes:warm": "node scripts/warm-routes.mjs",
+     "admin:grant": "tsx scripts/grant-admin.ts",
+     "db:seed": "tsx --conditions=react-server scripts/seed.ts",
++    "db:seed:full": "tsx --conditions=react-server scripts/seed-full.ts",
+     "e2e": "playwright test",
+     "e2e:rtl": "cross-env E2E_RTL=1 playwright test e2e/rtl.spec.ts",
+     "e2e:ui": "playwright test --ui",
+diff --git a/scripts/seed-full.ts b/scripts/seed-full.ts
+new file mode 100644
+index 0000000..8ee8717
+--- /dev/null
++++ b/scripts/seed-full.ts
+@@ -0,0 +1,42 @@
++import './_env';
++import { hashPassword } from 'better-auth/crypto';
++
++import { Env } from '../src/libs/env';
++
++const main = async (): Promise<void> => {
++  const { DEMO_PASSWORD, isSeedAllowed } = await import('../src/db/seed');
++  const { FULL_SEED_ACCOUNTS, seedFull } = await import('../src/db/seed-full');
++
++  // 🔒 The demo user has a public password: never seed anything that is not a local database.
++  if (
++    !isSeedAllowed({
++      databaseUrl: Env.DATABASE_URL,
++      nodeEnv: Env.NODE_ENV,
++      port: Env.DB_SERVER_PORT,
++    })
++  ) {
++    console.error('❌ Refusing to seed: db:seed:full only runs against a LOCAL database.');
++    process.exit(1);
++  }
++
++  const { db } = await import('../src/db/client');
++
++  await seedFull(db, { hashPassword });
++  console.info(`Full test data seeded. Every account uses the password: ${DEMO_PASSWORD}`);
++  for (const account of FULL_SEED_ACCOUNTS) {
++    console.info(`  ${account.email.padEnd(26)} ${account.note}`);
++  }
++  process.exit(0);
++};
++
++const run = async (): Promise<void> => {
++  try {
++    await main();
++  } catch (error) {
++    const message = error instanceof Error ? error.message : String(error);
++    console.error('❌ Seed failed:', message);
++    process.exitCode = 1;
++  }
++};
++
++void run();
+diff --git a/src/db/seed-full.test.ts b/src/db/seed-full.test.ts
+new file mode 100644
+index 0000000..e1ca720
+--- /dev/null
++++ b/src/db/seed-full.test.ts
+@@ -0,0 +1,64 @@
++import { count, eq } from 'drizzle-orm';
++import { afterAll, beforeAll, expect, it } from 'vitest';
++
++import { auditLog, invitation, member, organization, project, session, user } from '@/db/schema';
++
++import type { TestDb } from '../../tests/utils/test-db';
++import { createTestDb } from '../../tests/utils/test-db';
++import { FULL_SEED_ACCOUNTS, seedFull } from './seed-full';
++
++let db: TestDb;
++let destroy: () => Promise<void>;
++
++const hashPassword = (password: string): Promise<string> =>
++  Promise.resolve(`hashed:${password.length}`);
++
++beforeAll(async () => {
++  ({ db, destroy } = await createTestDb());
++}, 30_000);
++afterAll(() => destroy());
++
++it('is idempotent and covers every account, role and edge case', async () => {
++  await seedFull(db, { hashPassword });
++  const first = {
++    audit: await db.select({ value: count() }).from(auditLog),
++    invitations: await db.select({ value: count() }).from(invitation),
++    members: await db.select({ value: count() }).from(member),
++    orgs: await db.select({ value: count() }).from(organization),
++    projects: await db.select({ value: count() }).from(project),
++    sessions: await db.select({ value: count() }).from(session),
++    users: await db.select({ value: count() }).from(user),
++  };
++  await seedFull(db, { hashPassword });
++  const second = {
++    audit: await db.select({ value: count() }).from(auditLog),
++    invitations: await db.select({ value: count() }).from(invitation),
++    members: await db.select({ value: count() }).from(member),
++    orgs: await db.select({ value: count() }).from(organization),
++    projects: await db.select({ value: count() }).from(project),
++    sessions: await db.select({ value: count() }).from(session),
++    users: await db.select({ value: count() }).from(user),
++  };
++  expect(second).toEqual(first);
++
++  const rows = await db.select({ email: user.email }).from(user);
++  const emails = new Set(rows.map((row) => row.email));
++  for (const account of FULL_SEED_ACCOUNTS) {
++    expect(emails.has(account.email), account.email).toBe(true);
++  }
++  expect(first.users[0]?.value).toBeGreaterThan(50);
++  expect(first.orgs[0]?.value).toBe(6);
++
++  const [demoOrg] = await db.select().from(organization).where(eq(organization.slug, 'demo'));
++  const demoProjects = await db
++    .select()
++    .from(project)
++    .where(eq(project.organizationId, demoOrg?.id ?? ''));
++  expect(demoProjects.length).toBeGreaterThan(20);
++  expect(demoProjects.some((row) => row.status === 'archived')).toBe(true);
++
++  const [unverified] = await db.select().from(user).where(eq(user.email, 'unverified@example.com'));
++  expect(unverified?.emailVerified).toBe(false);
++  const [banned] = await db.select().from(user).where(eq(user.email, 'banned@example.com'));
++  expect(banned?.banned).toBe(true);
++});
+diff --git a/src/db/seed-full.ts b/src/db/seed-full.ts
+new file mode 100644
+index 0000000..9f5ec2e
+--- /dev/null
++++ b/src/db/seed-full.ts
+@@ -0,0 +1,401 @@
++import { randomUUID } from 'node:crypto';
++
++import { and, eq } from 'drizzle-orm';
++
++import { auditLog, invitation, member, project, pushSubscription, session, user } from './schema';
++import { DEMO_PASSWORD, ensureOrg, ensureUser, seed } from './seed';
++import type { DbLike } from './types';
++
++const DAY = 86_400_000;
++const daysFromNow = (days: number) => new Date(Date.now() + days * DAY);
++
++export const FULL_SEED_ACCOUNTS = [
++  { email: 'admin@example.com', note: 'Platform admin (role admin): /admin, ban, impersonate' },
++  { email: 'demo@example.com', note: 'Owner of Demo workspace (3 pages of projects)' },
++  { email: 'teammate@example.com', note: 'Plain member of Demo workspace' },
++  { email: 'other@example.com', note: 'Owner of Other Co (tenant isolation)' },
++  { email: 'manager@example.com', note: 'Org admin of Demo workspace and Acme Corp' },
++  { email: 'multi@example.com', note: 'Member of 4 organizations (org switcher)' },
++  { email: 'noorg@example.com', note: 'No organization at all (empty onboarding)' },
++  { email: 'unverified@example.com', note: 'Email NOT verified' },
++  { email: 'banned@example.com', note: 'Permanently banned' },
++  { email: 'tempban@example.com', note: 'Banned until tomorrow' },
++  { email: 'expiredban@example.com', note: 'Ban already expired' },
++  { email: 'unicode@example.com', note: 'Name with accents, CJK and emoji' },
++] as const;
++
++const BULK_USERS = 45;
++
++type Org = Awaited<ReturnType<typeof ensureOrg>>;
++
++async function setUserFlags(
++  database: DbLike,
++  id: string,
++  flags: Partial<typeof user.$inferInsert>,
++) {
++  await database.update(user).set(flags).where(eq(user.id, id));
++}
++
++async function ensureMember(database: DbLike, org: Org, userId: string, role: string) {
++  await database
++    .insert(member)
++    .values({ id: randomUUID(), organizationId: org.id, userId, role })
++    .onConflictDoNothing();
++}
++
++async function ensureProjects(
++  database: DbLike,
++  org: Org,
++  createdBy: string,
++  items: { name: string; description?: string; status?: 'active' | 'archived'; ageDays?: number }[],
++) {
++  const existing = await database
++    .select({ name: project.name })
++    .from(project)
++    .where(eq(project.organizationId, org.id));
++  const known = new Set(existing.map((row) => row.name));
++  const fresh = items.filter((item) => !known.has(item.name));
++  if (fresh.length === 0) {
++    return;
++  }
++  await database.insert(project).values(
++    fresh.map((item) => {
++      const createdAt = new Date(Date.now() - (item.ageDays ?? 1) * DAY);
++      return {
++        createdAt,
++        createdBy,
++        description: item.description ?? null,
++        id: randomUUID(),
++        name: item.name,
++        organizationId: org.id,
++        status: item.status ?? 'active',
++        updatedAt: createdAt,
++      };
++    }),
++  );
++}
++
++async function ensureInvitation(
++  database: DbLike,
++  org: Org,
++  inviterId: string,
++  input: { email: string; role: string; status: string; expiresAt: Date },
++) {
++  const [existing] = await database
++    .select({ id: invitation.id })
++    .from(invitation)
++    .where(and(eq(invitation.organizationId, org.id), eq(invitation.email, input.email)));
++  if (!existing) {
++    await database
++      .insert(invitation)
++      .values({ id: randomUUID(), inviterId, organizationId: org.id, ...input });
++  }
++}
++
++const BULK_PROJECT_NAMES = Array.from(
++  { length: 22 },
++  (_, index) => `Pagination project ${String(index + 1).padStart(2, '0')}`,
++);
++
++/**
++ * Everything `seed()` creates plus data for every screen and edge case of the app.
++ * Idempotent, like `seed()`. Only run it against a LOCAL database.
++ */
++export async function seedFull(
++  database: DbLike,
++  options: { hashPassword: (password: string) => Promise<string> },
++) {
++  await seed(database, options);
++  const hash = await options.hashPassword(DEMO_PASSWORD);
++  const person = (email: string, name: string, role?: string) =>
++    ensureUser(database, hash, { email, name, role });
++
++  const idOf = async (email: string) => {
++    const [row] = await database.select({ id: user.id }).from(user).where(eq(user.email, email));
++    if (!row) {
++      throw new Error(`Base seed did not create ${email}`);
++    }
++    return row.id;
++  };
++  const adminId = await idOf('admin@example.com');
++  const demoId = await idOf('demo@example.com');
++  const otherId = await idOf('other@example.com');
++  const teammateId = await idOf('teammate@example.com');
++
++  const managerId = await person('manager@example.com', 'Morgan Manager');
++  const multiId = await person('multi@example.com', 'Maya Multi-Org');
++  await person('noorg@example.com', 'Nora NoOrg');
++  const unverifiedId = await person('unverified@example.com', 'Uma Unverified');
++  const bannedId = await person('banned@example.com', 'Bruno Banned');
++  const tempBanId = await person('tempban@example.com', 'Tessa TempBan');
++  const expiredBanId = await person('expiredban@example.com', 'Eli ExpiredBan');
++  await person('unicode@example.com', 'Zoë Müller-Åström 李雷 🚀');
++
++  await setUserFlags(database, unverifiedId, { emailVerified: false });
++  await setUserFlags(database, bannedId, {
++    banned: true,
++    banReason: 'Spam signups',
++    banExpires: null,
++  });
++  await setUserFlags(database, tempBanId, {
++    banned: true,
++    banReason: 'Abuse report under review',
++    banExpires: daysFromNow(1),
++  });
++  await setUserFlags(database, expiredBanId, {
++    banned: true,
++    banReason: 'Old warning',
++    banExpires: daysFromNow(-3),
++  });
++
++  const bulkIds = await Promise.all(
++    Array.from({ length: BULK_USERS }, (_, index) => {
++      const n = String(index + 1).padStart(2, '0');
++      return person(`user${n}@example.com`, `Load Tester ${n}`);
++    }),
++  );
++  await Promise.all(
++    bulkIds.map((id, index) =>
++      setUserFlags(database, id, {
++        createdAt: new Date(Date.now() - (index + 3) * DAY),
++        emailVerified: index % 7 !== 0,
++      }),
++    ),
++  );
++
++  const demoOrg = await ensureOrg(database, 'demo', 'Demo workspace', demoId);
++  const otherOrg = await ensureOrg(database, 'other-co', 'Other Co', otherId);
++  const acme = await ensureOrg(database, 'acme-corp', 'Acme Corp', multiId);
++  await ensureOrg(database, 'empty-co', 'Empty Co (no projects)', managerId);
++  const duo = await ensureOrg(database, 'twin-owners', 'Twin Owners Ltd', demoId);
++  const globex = await ensureOrg(database, 'globex', 'Globex', otherId);
++
++  await ensureMember(database, demoOrg, managerId, 'admin');
++  await ensureMember(database, acme, managerId, 'admin');
++  await ensureMember(database, acme, demoId, 'member');
++  await ensureMember(database, acme, teammateId, 'member');
++  await ensureMember(database, duo, teammateId, 'owner');
++  await ensureMember(database, globex, multiId, 'member');
++  await ensureMember(database, otherOrg, multiId, 'admin');
++  await ensureMember(database, demoOrg, multiId, 'member');
++  await Promise.all(
++    bulkIds
++      .slice(0, 12)
++      .map((id, index) => ensureMember(database, acme, id, index % 4 === 0 ? 'admin' : 'member')),
++  );
++
++  await ensureProjects(database, demoOrg, demoId, [
++    ...BULK_PROJECT_NAMES.map((name, index) => ({
++      ageDays: index + 2,
++      description: index % 3 === 0 ? `Description for ${name}` : undefined,
++      name,
++      status: index % 5 === 0 ? ('archived' as const) : ('active' as const),
++    })),
++    {
++      name: 'A very long project name that keeps going to check that the layout truncates or wraps it properly in lists and headers',
++      ageDays: 30,
++    },
++    {
++      name: '<script>alert("xss")</script>',
++      description: '<img src=x onerror=alert(1)>',
++      ageDays: 31,
++    },
++    { name: 'Émojis 🎉 and ünïcödé 日本語', description: 'Unicode description ✅', ageDays: 32 },
++    {
++      name: 'Archived legacy site',
++      description: 'Kept for reference',
++      status: 'archived',
++      ageDays: 90,
++    },
++  ]);
++  await ensureProjects(database, acme, multiId, [
++    { name: 'Acme rocket', description: 'Roadrunner problem', ageDays: 5 },
++    { name: 'Acme anvil', status: 'archived', ageDays: 40 },
++    { name: 'Acme magnet', ageDays: 9 },
++  ]);
++  await ensureProjects(database, duo, demoId, [{ name: 'Joint venture', ageDays: 2 }]);
++  await ensureProjects(database, globex, otherId, [{ name: 'Globex secret plan', ageDays: 3 }]);
++
++  await ensureInvitation(database, demoOrg, demoId, {
++    email: 'invitee.pending@example.com',
++    expiresAt: daysFromNow(6),
++    role: 'member',
++    status: 'pending',
++  });
++  await ensureInvitation(database, demoOrg, demoId, {
++    email: 'invitee.admin@example.com',
++    expiresAt: daysFromNow(2),
++    role: 'admin',
++    status: 'pending',
++  });
++  await ensureInvitation(database, demoOrg, demoId, {
++    email: 'invitee.expired@example.com',
++    expiresAt: daysFromNow(-2),
++    role: 'member',
++    status: 'pending',
++  });
++  await ensureInvitation(database, demoOrg, demoId, {
++    email: 'invitee.rejected@example.com',
++    expiresAt: daysFromNow(5),
++    role: 'member',
++    status: 'rejected',
++  });
++  await ensureInvitation(database, demoOrg, demoId, {
++    email: 'invitee.canceled@example.com',
++    expiresAt: daysFromNow(5),
++    role: 'member',
++    status: 'canceled',
++  });
++  await ensureInvitation(database, acme, multiId, {
++    email: 'noorg@example.com',
++    expiresAt: daysFromNow(7),
++    role: 'member',
++    status: 'pending',
++  });
++
++  await database
++    .insert(session)
++    .values(
++      [
++        {
++          key: 'demo-chrome',
++          owner: demoId,
++          agent: 'Mozilla/5.0 (Windows NT 10.0) Chrome/130.0',
++          ip: '203.0.113.10',
++          age: 1,
++        },
++        {
++          key: 'demo-iphone',
++          owner: demoId,
++          agent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0) Safari/604.1',
++          ip: '198.51.100.7',
++          age: 3,
++        },
++        {
++          key: 'demo-firefox',
++          owner: demoId,
++          agent: 'Mozilla/5.0 (X11; Linux) Gecko/20100101 Firefox/131.0',
++          ip: '192.0.2.44',
++          age: 6,
++        },
++        {
++          key: 'admin-chrome',
++          owner: adminId,
++          agent: 'Mozilla/5.0 (Macintosh) Chrome/130.0',
++          ip: '203.0.113.99',
++          age: 1,
++        },
++      ].map((item) => ({
++        createdAt: new Date(Date.now() - item.age * DAY),
++        expiresAt: daysFromNow(7 - item.age),
++        id: `seed-session-${item.key}`,
++        ipAddress: item.ip,
++        token: `seed-session-token-${item.key}`,
++        updatedAt: new Date(),
++        userAgent: item.agent,
++        userId: item.owner,
++      })),
++    )
++    .onConflictDoNothing();
++
++  await database
++    .insert(pushSubscription)
++    .values(
++      [
++        {
++          id: 'seed-push-1',
++          endpoint: 'https://push.example.test/seed/demo-laptop',
++          agent: 'Chrome on Windows',
++          expires: null,
++        },
++        {
++          id: 'seed-push-2',
++          endpoint: 'https://push.example.test/seed/demo-phone',
++          agent: 'Safari on iPhone',
++          expires: null,
++        },
++        {
++          id: 'seed-push-3',
++          endpoint: 'https://push.example.test/seed/demo-expired',
++          agent: 'Old Android',
++          expires: daysFromNow(-10),
++        },
++      ].map((item) => ({
++        auth: 'seed-auth-secret',
++        endpoint: item.endpoint,
++        expiresAt: item.expires,
++        id: item.id,
++        p256dh: 'seed-p256dh-key',
++        userAgent: item.agent,
++        userId: demoId,
++      })),
++    )
++    .onConflictDoNothing();
++
++  const audit = [
++    {
++      action: 'user.ban',
++      actor: adminId,
++      target: bannedId,
++      meta: { reason: 'Spam signups' },
++      age: 9,
++    },
++    {
++      action: 'user.ban',
++      actor: adminId,
++      target: tempBanId,
++      meta: { reason: 'Abuse report under review', expiresInDays: 1 },
++      age: 1,
++    },
++    { action: 'user.unban', actor: adminId, target: expiredBanId, meta: {}, age: 4 },
++    {
++      action: 'user.role_change',
++      actor: adminId,
++      target: managerId,
++      meta: { from: 'user', to: 'admin' },
++      age: 6,
++    },
++    { action: 'user.sessions_revoke', actor: adminId, target: demoId, meta: { count: 2 }, age: 2 },
++    { action: 'impersonation.start', actor: adminId, target: demoId, meta: {}, age: 1 },
++    {
++      action: 'impersonation.stop',
++      actor: adminId,
++      target: demoId,
++      meta: { durationMinutes: 4 },
++      age: 1,
++    },
++    {
++      action: 'org.ownership_transfer',
++      actor: demoId,
++      target: duo.id,
++      meta: { to: 'teammate@example.com' },
++      age: 12,
++      org: duo.id,
++    },
++    {
++      action: 'org.delete',
++      actor: otherId,
++      target: 'deleted-org-id',
++      meta: { slug: 'old-co' },
++      age: 20,
++      org: 'deleted-org-id',
++    },
++  ];
++  await database
++    .insert(auditLog)
++    .values(
++      audit.map((item, index) => ({
++        action: item.action,
++        actorUserId: item.actor,
++        createdAt: new Date(Date.now() - item.age * DAY),
++        id: `seed-audit-${String(index + 1).padStart(2, '0')}`,
++        impersonatorId: item.action.startsWith('impersonation') ? item.actor : null,
++        ip: '203.0.113.5',
++        metadata: item.meta,
++        organizationId: item.org ?? null,
++        targetId: item.target,
++        targetType: item.action.startsWith('org') ? 'organization' : 'user',
++      })),
++    )
++    .onConflictDoNothing();
++}
+diff --git a/src/db/seed.ts b/src/db/seed.ts
+index c6c27df..87899a4 100644
+--- a/src/db/seed.ts
++++ b/src/db/seed.ts
+@@ -26,7 +26,7 @@ interface SeedOptions {
+   hashPassword: (password: string) => Promise<string>;
+ }
+ 
+-async function ensureUser(
++export async function ensureUser(
+   database: DbLike,
+   hash: string,
+   person: { email: string; name: string; role?: string },
+@@ -67,7 +67,7 @@ async function ensureUser(
+   return id;
+ }
+ 
+-async function ensureOrg(database: DbLike, slug: string, name: string, ownerId: string) {
++export async function ensureOrg(database: DbLike, slug: string, name: string, ownerId: string) {
+   const [existing] = await database.select().from(organization).where(eq(organization.slug, slug));
+   return existing ?? createOrganizationWithOwner(database, { name, slug, ownerId });
+ }
+-- 
+2.43.0
+
