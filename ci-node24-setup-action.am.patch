@@ -1,0 +1,50 @@
+From e3a19d0b1436593bae72108c65c09de423ecddee Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 9 Dec 2026 10:16:59 +0100
+Subject: [PATCH] ci: move the shared setup action to Node 24 capable pnpm and
+ setup-node
+
+The composite action still used pnpm/action-setup@v4 and actions/setup-node@v4,
+which raised the Node.js 20 deprecation warning on Release. Dependabot now
+watches the composite action too.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01XJ8H4QaMEHBtvpcxmHH7TW
+---
+ .github/actions/setup/action.yml | 4 ++--
+ .github/dependabot.yml           | 4 +++-
+ 2 files changed, 5 insertions(+), 3 deletions(-)
+
+diff --git a/.github/actions/setup/action.yml b/.github/actions/setup/action.yml
+index e5d8416..4436dc2 100644
+--- a/.github/actions/setup/action.yml
++++ b/.github/actions/setup/action.yml
+@@ -4,8 +4,8 @@ description: pnpm + Node (cached) + frozen install
+ runs:
+   using: composite
+   steps:
+-    - uses: pnpm/action-setup@v4 # version comes from "packageManager" in package.json
+-    - uses: actions/setup-node@v4
++    - uses: pnpm/action-setup@v6
++    - uses: actions/setup-node@v7
+       with:
+         node-version-file: .nvmrc
+         cache: pnpm
+diff --git a/.github/dependabot.yml b/.github/dependabot.yml
+index bf7e5d7..76aacb9 100644
+--- a/.github/dependabot.yml
++++ b/.github/dependabot.yml
+@@ -62,7 +62,9 @@ updates:
+           - 'clsx'
+           - 'culori'
+   - package-ecosystem: github-actions
+-    directory: /
++    directories:
++      - /
++      - /.github/actions/setup
+     schedule:
+       interval: weekly
+       day: monday
+-- 
+2.43.0
+

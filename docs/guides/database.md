@@ -17,7 +17,7 @@ PostgreSQL only (v1.0). Drizzle ORM; the schema lives in `src/db/schema/`, migra
 
 ## Local database (PGlite)
 
-`pnpm dev` runs two processes: the embedded Postgres (`pnpm db:server`, port 5433) and Next.js. Data lives in `./local.db` (git-ignored). Initialize with `pnpm db:migrate`; use `pnpm db:seed` for local demo data. Reset with `pnpm db:reset`.
+`pnpm dev` runs two processes: the embedded Postgres (`pnpm db:server`, port 5433) and Next.js. Data lives in `./local.db` (git-ignored). Initialize with `pnpm db:migrate`; use `pnpm db:seed` for local demo data. `pnpm db:seed:full` adds the complete test data set (extra users, roles, organizations, invitations, sessions, audit entries); see the [manual test checklist](./manual-test-checklist.md). Reset with `pnpm db:reset`.
 
 Run the pieces separately when debugging: `pnpm db:server` in one tab, `pnpm dev:web` in another.
 

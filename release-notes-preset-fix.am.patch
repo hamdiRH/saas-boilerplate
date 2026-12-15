@@ -1,0 +1,75 @@
+From 12188d34fe5cbc5e61393d59176c0798c7ea5cfb Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 9 Dec 2026 09:44:33 +0100
+Subject: [PATCH] fix(deps): give the release notes generator a compatible
+ changelog preset
+
+semantic-release 25 loads conventional-changelog-writer 8, which cannot render
+conventional-changelog-conventionalcommits 10. pnpm hoisted version 10 next to the
+generator, so Release failed at generateNotes. Pin 9.3.1 for the generator only.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01XJ8H4QaMEHBtvpcxmHH7TW
+---
+ pnpm-lock.yaml      | 11 +++++++++++
+ pnpm-workspace.yaml |  4 ++++
+ 2 files changed, 15 insertions(+)
+
+diff --git a/pnpm-lock.yaml b/pnpm-lock.yaml
+index 2b80dd0..8e6dd16 100644
+--- a/pnpm-lock.yaml
++++ b/pnpm-lock.yaml
+@@ -170,6 +170,8 @@ overrides:
+   commitizen@<6.0.0: 6.0.0
+   rimraf@<4.0.0: 6.1.4
+ 
++packageExtensionsChecksum: sha256-y31/KitUQSLQ7Ml2a/78QqbCjEyFQ1nRICbm5PWUzSw=
++
+ patchedDependencies:
+   next-themes@0.4.6: 983c334c944dfaa33add5c77deaeb2c555ad196455d97b6216f4d23f70806dff
+ 
+@@ -5331,6 +5333,10 @@ packages:
+     resolution: {integrity: sha512-jS1LRFSbRoAr6JbhhRy1JYfNNUj5LM3+v49hRE03CgccsiYqgdVj/RTmrw4J1rylrqijHwdOlJWiJa61JHOgHg==}
+     engines: {node: '>=22'}
+ 
++  conventional-changelog-conventionalcommits@9.3.1:
++    resolution: {integrity: sha512-dTYtpIacRpcZgrvBYvBfArMmK2xvIpv2TaxM0/ZI5CBtNUzvF2x0t15HsbRABWprS6UPmvj+PzHVjSx4qAVKyw==}
++    engines: {node: '>=18'}
++
+   conventional-changelog-writer@8.4.0:
+     resolution: {integrity: sha512-HHBFkk1EECxxmCi4CTu091iuDpQv5/OavuCUAuZmrkWpmYfyD816nom1CvtfXJ/uYfAAjavgHvXHX291tSLK8g==}
+     engines: {node: '>=18'}
+@@ -11609,6 +11615,7 @@ snapshots:
+   '@semantic-release/release-notes-generator@14.1.1(semantic-release@25.0.9(supports-color@8.1.1)(typescript@7.0.2))(supports-color@8.1.1)':
+     dependencies:
+       conventional-changelog-angular: 8.3.1
++      conventional-changelog-conventionalcommits: 9.3.1
+       conventional-changelog-writer: 8.4.0
+       conventional-commits-filter: 5.0.0
+       conventional-commits-parser: 6.4.0
+@@ -13058,6 +13065,10 @@ snapshots:
+     dependencies:
+       '@conventional-changelog/template': 1.4.1
+ 
++  conventional-changelog-conventionalcommits@9.3.1:
++    dependencies:
++      compare-func: 2.0.0
++
+   conventional-changelog-writer@8.4.0:
+     dependencies:
+       '@simple-libs/stream-utils': 1.2.0
+diff --git a/pnpm-workspace.yaml b/pnpm-workspace.yaml
+index f138ed0..e8a5ec0 100644
+--- a/pnpm-workspace.yaml
++++ b/pnpm-workspace.yaml
+@@ -43,3 +43,7 @@ overrides:
+   minimatch@>=10.0.0 <11.0.8: 11.0.10
+   commitizen@<6.0.0: 6.0.0
+   rimraf@<4.0.0: 6.1.4
++packageExtensions:
++  '@semantic-release/release-notes-generator':
++    dependencies:
++      conventional-changelog-conventionalcommits: 9.3.1
+-- 
+2.43.0
+
