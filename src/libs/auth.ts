@@ -36,6 +36,7 @@ import {
 } from '@/libs/auth-providers';
 import { Env } from '@/libs/env';
 import { isBlockedWhileImpersonating } from '@/libs/impersonation-guard';
+import { takeInvitationSend, trackInvitationSend } from '@/libs/invitation-send-tracker';
 import { assignableRoles } from '@/libs/org-members';
 import { ac, roles } from '@/libs/permissions';
 import { runInBackground } from '@/utils/background';
@@ -185,7 +186,8 @@ export function createAuth(database: DbLike) {
             `/accept-invitation/${encodeURIComponent(data.id)}`,
             Env.NEXT_PUBLIC_APP_URL,
           ).toString();
-          runInBackground(() =>
+          return trackInvitationSend(
+            data.id,
             sendInvitationEmail({
               to: data.email,
               inviter: data.inviter.user.name || data.inviter.user.email,
@@ -195,7 +197,6 @@ export function createAuth(database: DbLike) {
               request,
             }),
           );
-          return Promise.resolve();
         },
         cancelPendingInvitationsOnReInvite: true,
         organizationHooks: {
@@ -210,6 +211,20 @@ export function createAuth(database: DbLike) {
               throw new APIError('BAD_REQUEST', { message: 'Invalid organization' });
             }
             return Promise.resolve();
+          },
+          afterCreateInvitation: async ({ invitation }) => {
+            const send = takeInvitationSend(invitation.id);
+            if (!send) {
+              return;
+            }
+            try {
+              await send;
+            } catch {
+              throw new APIError('BAD_GATEWAY', {
+                code: 'INVITATION_EMAIL_FAILED',
+                message: 'The invitation was created but the email could not be sent.',
+              });
+            }
           },
           beforeCreateInvitation: async ({ invitation, inviter, organization: org }) => {
             const found = await findMembership(database, inviter.id, org.slug);

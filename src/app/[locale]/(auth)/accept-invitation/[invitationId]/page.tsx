@@ -45,7 +45,7 @@ async function AcceptInvitationContent({ params }: AcceptInvitationPageProps) {
           {t('signIn')}
         </Link>
         <Link
-          href="/sign-up"
+          href={`/sign-up?callbackUrl=${encodeURIComponent(callbackUrl)}` as Route}
           prefetch={false}
           className={buttonVariants({ variant: 'outline', className: 'w-full' })}
         >

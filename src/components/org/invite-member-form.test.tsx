@@ -75,3 +75,24 @@ test('renders invitation controls in French', async () => {
 
   await expect.element(screen.getByRole('button', { name: "Envoyer l'invitation" })).toBeVisible();
 });
+
+test('reports a failed invitation email and refreshes the pending list', async () => {
+  inviteMember.mockResolvedValue({
+    data: null,
+    error: { code: 'INVITATION_EMAIL_FAILED', status: 502 },
+  });
+  const screen = await renderWithIntl(
+    <InviteMemberForm organizationId="org-123" roles={['admin', 'member']} />,
+  );
+  await screen.getByLabelText('Email address').fill('new@example.com');
+  await screen.getByRole('button', { name: 'Send invitation' }).click();
+
+  await expect
+    .element(
+      screen.getByText(
+        'The invitation was created, but the email could not be sent. Try inviting again, or contact support.',
+      ),
+    )
+    .toBeVisible();
+  expect(refresh).toHaveBeenCalledOnce();
+});

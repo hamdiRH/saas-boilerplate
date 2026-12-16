@@ -52,6 +52,9 @@ export function InviteMemberForm({
       });
       if (error) {
         setFormError(authErrorKey(error));
+        if (error.code === 'INVITATION_EMAIL_FAILED') {
+          router.refresh();
+        }
         return;
       }
     } catch {

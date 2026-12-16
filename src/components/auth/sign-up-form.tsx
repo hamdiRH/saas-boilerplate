@@ -18,7 +18,7 @@ import { authErrorKey } from '@/libs/auth-error-keys';
 import { signUpSchema } from '@/validations/auth';
 import type { SignUpInput } from '@/validations/auth';
 
-export function SignUpForm() {
+export function SignUpForm({ nextUrl }: { nextUrl?: string }) {
   const t = useTranslations('auth.signUp');
   const locale = useLocale();
   const [formError, setFormError] = useState<string | null>(null);
@@ -30,7 +30,10 @@ export function SignUpForm() {
   });
 
   // After clicking the email link the user lands on our own /verify-email page
-  const callbackURL = getPathname({ href: '/verify-email', locale });
+  const verifyPath = getPathname({ href: '/verify-email', locale });
+  const callbackURL = nextUrl
+    ? `${verifyPath}?callbackUrl=${encodeURIComponent(nextUrl)}`
+    : verifyPath;
 
   async function onSubmit(values: SignUpInput) {
     setFormError(null);

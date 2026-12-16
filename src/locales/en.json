@@ -659,6 +659,7 @@
       "soleOwner": "You are the only owner of an organization that has other members. Transfer ownership first.",
       "lastOwner": "An organization must keep at least one owner.",
       "alreadyMember": "This person is already a member.",
+      "inviteEmailFailed": "The invitation was created, but the email could not be sent. Try inviting again, or contact support.",
       "alreadyInvited": "This person already has a pending invitation.",
       "limit": "You have reached the maximum number of organizations.",
       "notAllowed": "You are not allowed to manage this member."

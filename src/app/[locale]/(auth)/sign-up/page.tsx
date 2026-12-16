@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Route } from 'next';
 import { hasLocale } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
@@ -10,9 +10,11 @@ import { requireGuest } from '@/data/session';
 import { Link } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
 import { siteMetadata } from '@/libs/site-metadata';
+import { sanitizeCallbackUrl } from '@/utils/safe-redirect';
 
 interface SignUpPageProps {
   params: Promise<{ locale: string }>;
+  searchParams: Promise<{ callbackUrl?: string }>;
 }
 
 export async function generateMetadata({ params }: SignUpPageProps): Promise<Metadata> {
@@ -20,13 +22,15 @@ export async function generateMetadata({ params }: SignUpPageProps): Promise<Met
   return siteMetadata({ locale, key: 'signUp', path: '/sign-up', noindex: true });
 }
 
-async function SignUpContent({ params }: SignUpPageProps) {
+async function SignUpContent({ params, searchParams }: SignUpPageProps) {
   const { locale } = await params;
+  const { callbackUrl } = await searchParams;
   if (!hasLocale(routing.locales, locale)) {
     notFound();
   }
   await requireGuest();
   const t = await getTranslations('auth.signUp');
+  const nextUrl = sanitizeCallbackUrl(callbackUrl, '') || undefined;
 
   return (
     <>
@@ -34,10 +38,15 @@ async function SignUpContent({ params }: SignUpPageProps) {
         <h1 className="text-2xl font-semibold tracking-tight">{t('title')}</h1>
         <p className="text-muted-foreground text-sm">{t('description')}</p>
       </header>
-      <SignUpForm />
+      <SignUpForm nextUrl={nextUrl} />
       <p className="text-muted-foreground text-center text-sm">
         {t('haveAccount')}{' '}
-        <Link href="/sign-in" className="text-foreground underline">
+        <Link
+          href={
+            (nextUrl ? `/sign-in?callbackUrl=${encodeURIComponent(nextUrl)}` : '/sign-in') as Route
+          }
+          className="text-foreground underline"
+        >
           {t('signInLink')}
         </Link>
       </p>
@@ -77,10 +86,10 @@ function SignUpFallback() {
   );
 }
 
-export default function SignUpPage({ params }: SignUpPageProps) {
+export default function SignUpPage({ params, searchParams }: SignUpPageProps) {
   return (
     <Suspense fallback={<SignUpFallback />}>
-      <SignUpContent params={params} />
+      <SignUpContent params={params} searchParams={searchParams} />
     </Suspense>
   );
 }

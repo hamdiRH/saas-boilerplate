@@ -664,6 +664,7 @@
       "soleOwner": "Vous êtes l'unique propriétaire d'une organisation qui compte d'autres membres. Transférez d'abord la propriété.",
       "lastOwner": "Une organisation doit conserver au moins un propriétaire.",
       "alreadyMember": "Cette personne est déjà membre.",
+      "inviteEmailFailed": "L'invitation a été créée, mais l'e-mail n'a pas pu être envoyé. Réessayez de l'inviter, ou contactez le support.",
       "alreadyInvited": "Cette personne a déjà une invitation en attente.",
       "limit": "Vous avez atteint le nombre maximal d'organisations.",
       "notAllowed": "Vous n'avez pas le droit de gérer ce membre."

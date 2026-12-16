@@ -35,6 +35,9 @@ it('maps organization errors and falls back for unmapped forbidden errors', () =
   expect(authErrorKey({ code: 'USER_IS_ALREADY_INVITED_TO_THIS_ORGANIZATION', status: 400 })).toBe(
     'org.errors.alreadyInvited',
   );
+  expect(authErrorKey({ code: 'INVITATION_EMAIL_FAILED', status: 502 })).toBe(
+    'org.errors.inviteEmailFailed',
+  );
   expect(authErrorKey({ code: 'INVITATION_NOT_FOUND', status: 404 })).toBe('org.accept.invalid');
   expect(
     authErrorKey({
