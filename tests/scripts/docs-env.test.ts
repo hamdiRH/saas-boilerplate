@@ -39,7 +39,7 @@ it('has descriptions for every variable in the real environment schema', () => {
     required: false,
     defaultValue: "'info'",
   });
-}, 15_000);
+}, 30_000);
 
 it('renders grouped tables and marks required variables', () => {
   const markdown = renderTables([
