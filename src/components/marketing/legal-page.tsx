@@ -46,11 +46,11 @@ export function LegalPage({ doc }: { doc: LegalDoc }) {
 
   return (
     <article className="mx-auto max-w-3xl space-y-8 px-4 py-16">
-      <p role="note" className="bg-muted rounded-md border p-4 text-sm">
+      <p role="note" className="surface rounded-xl p-4 text-sm">
         {t('notice')}
       </p>
       <header>
-        <h1 className="text-4xl font-semibold tracking-tight">{title}</h1>
+        <h1 className="text-title font-bold md:text-4xl">{title}</h1>
         <p className="text-muted-foreground mt-2 text-sm">{t('updated')}</p>
       </header>
       {sections.map(({ title: sectionTitle, body }, index) => (

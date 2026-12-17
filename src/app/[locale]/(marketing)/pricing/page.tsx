@@ -39,51 +39,53 @@ export default function PricingPage({ params }: { params: Promise<{ locale: stri
   const nav = useTranslations('nav');
 
   return (
-    <section className="mx-auto max-w-6xl px-4 py-20">
-      <JsonLd
-        data={breadcrumbJsonLd([
-          { name: nav('home'), url: pageUrl(brand.url, locale, '/') },
-          { name: nav('pricing'), url: pageUrl(brand.url, locale, '/pricing') },
-        ])}
-      />
-      <header className="mx-auto max-w-2xl text-center">
-        <h1 className="text-4xl font-semibold tracking-tight">{t('title')}</h1>
-        <p className="text-muted-foreground mt-3">{t('subtitle')}</p>
-      </header>
+    <section className="hero-glow">
+      <div className="mx-auto max-w-6xl px-4 py-20">
+        <JsonLd
+          data={breadcrumbJsonLd([
+            { name: nav('home'), url: pageUrl(brand.url, locale, '/') },
+            { name: nav('pricing'), url: pageUrl(brand.url, locale, '/pricing') },
+          ])}
+        />
+        <header className="mx-auto max-w-2xl text-center">
+          <h1 className="text-display text-gradient-brand font-bold">{t('title')}</h1>
+          <p className="text-muted-foreground mt-3">{t('subtitle')}</p>
+        </header>
 
-      <ul className="mt-12 grid gap-6 md:grid-cols-3">
-        {TIERS.map(({ key, href, featured }) => (
-          <li
-            key={key}
-            className={`flex flex-col rounded-lg border p-6 ${featured ? 'border-primary shadow-md' : ''}`}
-          >
-            <h2 className="text-lg font-medium">{t(`tiers.${key}.name`)}</h2>
-            <p className="mt-4 text-3xl font-semibold">
-              {t(`tiers.${key}.price`)}
-              <span className="text-muted-foreground ms-1 text-sm font-normal">
-                {t(`tiers.${key}.period`)}
-              </span>
-            </p>
-            <p className="text-muted-foreground mt-2 text-sm">{t(`tiers.${key}.description`)}</p>
-            <ul className="mt-6 flex-1 space-y-2 text-sm">
-              {(['f1', 'f2', 'f3'] as const).map((feature) => (
-                <li key={feature} className="flex items-center gap-2">
-                  <Check className="text-primary size-4 shrink-0" aria-hidden />
-                  {t(`tiers.${key}.${feature}`)}
-                </li>
-              ))}
-            </ul>
-            <Link
-              href={href}
-              prefetch={href !== '/contact'}
-              className={`${buttonVariants({ variant: featured ? 'default' : 'outline' })} mt-8`}
+        <ul className="mt-12 grid gap-6 md:grid-cols-3">
+          {TIERS.map(({ key, href, featured }) => (
+            <li
+              key={key}
+              className={`surface flex flex-col rounded-xl p-6 ${featured ? 'ring-primary/60 shadow-glow ring-2' : ''}`}
             >
-              {t(`tiers.${key}.cta`)}
-            </Link>
-          </li>
-        ))}
-      </ul>
-      <p className="text-muted-foreground mt-8 text-center text-sm">{t('note')}</p>
+              <h2 className="font-heading text-lg font-semibold">{t(`tiers.${key}.name`)}</h2>
+              <p className="font-heading mt-4 text-4xl font-bold">
+                {t(`tiers.${key}.price`)}
+                <span className="text-muted-foreground ms-1 text-sm font-normal">
+                  {t(`tiers.${key}.period`)}
+                </span>
+              </p>
+              <p className="text-muted-foreground mt-2 text-sm">{t(`tiers.${key}.description`)}</p>
+              <ul className="mt-6 flex-1 space-y-2 text-sm">
+                {(['f1', 'f2', 'f3'] as const).map((feature) => (
+                  <li key={feature} className="flex items-center gap-2">
+                    <Check className="text-success size-4 shrink-0" aria-hidden />
+                    {t(`tiers.${key}.${feature}`)}
+                  </li>
+                ))}
+              </ul>
+              <Link
+                href={href}
+                prefetch={href !== '/contact'}
+                className={`${buttonVariants({ variant: featured ? 'default' : 'outline' })} mt-8`}
+              >
+                {t(`tiers.${key}.cta`)}
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <p className="text-muted-foreground mt-8 text-center text-sm">{t('note')}</p>
+      </div>
     </section>
   );
 }

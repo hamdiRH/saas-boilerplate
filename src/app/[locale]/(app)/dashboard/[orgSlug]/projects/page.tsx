@@ -1,12 +1,14 @@
-import { FolderPlus, SearchX } from 'lucide-react';
+import { FolderKanban, FolderPlus, Search, SearchX } from 'lucide-react';
 import type { Route } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 
 import { EmptyState } from '@/components/layout/empty-state';
+import { IconTile } from '@/components/layout/icon-tile';
 import { PageHeader } from '@/components/layout/page-header';
 import { CreateProjectDialog } from '@/components/org/create-project-dialog';
 import { Can } from '@/components/org/org-provider';
+import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { requirePagePermission } from '@/data/authz';
@@ -69,8 +71,10 @@ export default async function ProjectsPage({
   );
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
+    <div className="mx-auto max-w-6xl space-y-6">
       <PageHeader
+        icon={FolderKanban}
+        tone="info"
         title={t('title')}
         description={t('description')}
         actions={
@@ -82,12 +86,19 @@ export default async function ProjectsPage({
 
       <search aria-label={t('title')}>
         <form className="flex gap-2">
-          <Input
-            name="q"
-            defaultValue={q}
-            placeholder={t('searchPlaceholder')}
-            aria-label={t('searchPlaceholder')}
-          />
+          <div className="relative flex-1">
+            <Search
+              className="text-muted-foreground pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2"
+              aria-hidden
+            />
+            <Input
+              name="q"
+              defaultValue={q}
+              placeholder={t('searchPlaceholder')}
+              aria-label={t('searchPlaceholder')}
+              variant="search"
+            />
+          </div>
           <Button type="submit" variant="outline">
             {t('searchPlaceholder')}
           </Button>
@@ -97,10 +108,11 @@ export default async function ProjectsPage({
       {items.length === 0 ? (
         emptyState
       ) : (
-        <ul className="divide-y rounded-md border">
+        <ul className="surface divide-border divide-y rounded-xl">
           {items.map((item) => (
-            <li key={item.id} className="flex items-center justify-between gap-4 p-3">
-              <div className="min-w-0">
+            <li key={item.id} className="flex items-center gap-4 p-4">
+              <IconTile icon={FolderKanban} tone="info" />
+              <div className="min-w-0 flex-1">
                 <Link
                   href={`/dashboard/${orgSlug}/projects/${item.id}` as Route}
                   className="font-medium hover:underline"
@@ -111,9 +123,9 @@ export default async function ProjectsPage({
                   <p className="text-muted-foreground truncate text-sm">{item.description}</p>
                 ) : null}
               </div>
-              <span className="text-muted-foreground text-xs uppercase">
+              <Badge variant={item.status === 'active' ? 'success' : 'secondary'}>
                 {item.status === 'active' ? t('statusActive') : t('statusArchived')}
-              </span>
+              </Badge>
             </li>
           ))}
         </ul>

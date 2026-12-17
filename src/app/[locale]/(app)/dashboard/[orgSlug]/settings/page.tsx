@@ -1,3 +1,4 @@
+import { Settings } from 'lucide-react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 
 import { PageHeader } from '@/components/layout/page-header';
@@ -20,8 +21,8 @@ export default async function OrgSettingsPage({
   const t = await getTranslations('org.settings');
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
-      <PageHeader title={t('title')} />
+    <div className="mx-auto max-w-3xl space-y-6">
+      <PageHeader icon={Settings} tone="teal" title={t('title')} />
       <Card>
         <CardHeader>
           <CardTitle>{t('general')}</CardTitle>

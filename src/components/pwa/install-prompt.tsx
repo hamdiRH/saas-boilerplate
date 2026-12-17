@@ -58,7 +58,7 @@ export function InstallPrompt() {
   return (
     <aside
       aria-label={t('title')}
-      className="bg-card text-card-foreground fixed inset-x-4 bottom-4 z-50 mx-auto max-w-md rounded-lg border p-4 shadow-lg"
+      className="surface fixed inset-x-4 bottom-4 z-50 mx-auto max-w-md rounded-xl p-4 shadow-2xl"
     >
       <p className="font-medium">{t('title')}</p>
       <p className="text-muted-foreground mt-1 text-sm">

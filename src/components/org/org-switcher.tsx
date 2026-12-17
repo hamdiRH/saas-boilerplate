@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronsUpDown } from 'lucide-react';
+import { Building2, ChevronsUpDown } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useParams } from 'next/navigation';
 
@@ -44,7 +44,8 @@ export function OrgSwitcher({ organizations }: Props) {
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
-          <Button variant="outline" size="sm" className="max-w-52 justify-between">
+          <Button variant="outline" className="max-w-56 justify-between">
+            <Building2 className="text-brand size-4 shrink-0" aria-hidden />
             <span className="truncate">{current?.name ?? t('label')}</span>
             {current ? <span className="sr-only"> {t('label')}</span> : null}
             <ChevronsUpDown className="size-4 shrink-0 opacity-50" aria-hidden />

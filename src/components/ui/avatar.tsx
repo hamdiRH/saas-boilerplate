@@ -34,12 +34,19 @@ function AvatarImage({ className, ...props }: AvatarPrimitive.Image.Props) {
   );
 }
 
-function AvatarFallback({ className, ...props }: AvatarPrimitive.Fallback.Props) {
+function AvatarFallback({
+  className,
+  variant = 'default',
+  ...props
+}: AvatarPrimitive.Fallback.Props & { variant?: 'brand' | 'default' }) {
   return (
     <AvatarPrimitive.Fallback
       data-slot="avatar-fallback"
       className={cn(
-        'bg-muted text-muted-foreground flex size-full items-center justify-center rounded-full text-sm group-data-[size=sm]/avatar:text-xs',
+        'flex size-full items-center justify-center rounded-full text-sm group-data-[size=sm]/avatar:text-xs',
+        variant === 'brand'
+          ? 'bg-gradient-brand text-primary-foreground font-semibold'
+          : 'bg-muted text-muted-foreground',
         className,
       )}
       {...props}

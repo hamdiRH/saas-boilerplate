@@ -26,7 +26,7 @@ export function ListSkeleton({ label, rows = 5 }: { label: string; rows?: number
     <Busy label={label}>
       <PageHeaderSkeleton />
       <Skeleton className="h-10 w-full max-w-sm" aria-hidden="true" />
-      <div className="divide-y rounded-lg border" aria-hidden="true">
+      <div className="divide-border surface divide-y rounded-xl" aria-hidden="true">
         {Array.from({ length: rows }, (_, index) => (
           <div key={index} className="flex items-center justify-between p-4">
             <div className="space-y-2">

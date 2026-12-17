@@ -37,7 +37,7 @@ export function SessionsList({ sessions }: { sessions: SessionSummary[] }) {
 
   return (
     <div className="space-y-4">
-      <ul className="divide-y rounded-md border">
+      <ul className="divide-border divide-y rounded-xl border">
         {sessions.map((item) => (
           <li key={item.id} className="flex items-center justify-between gap-4 p-3">
             <div className="min-w-0">

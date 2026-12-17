@@ -10,7 +10,7 @@ export function FaqSection() {
   return (
     <section className="mx-auto max-w-3xl px-4 py-20">
       <h2 className="text-center text-3xl font-semibold tracking-tight">{t('title')}</h2>
-      <div className="mt-10 divide-y rounded-lg border">
+      <div className="surface divide-border mt-10 divide-y rounded-xl">
         {FAQ_KEYS.map((key) => (
           <details key={key} className="group p-4">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium">

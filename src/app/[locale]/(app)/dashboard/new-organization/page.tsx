@@ -24,7 +24,7 @@ export default async function NewOrganizationPage({
   return (
     <div className="mx-auto max-w-md space-y-6">
       {invitations.length > 0 ? (
-        <section className="space-y-2 rounded-md border p-4">
+        <section className="surface space-y-2 rounded-xl p-5">
           <h2 className="font-medium">{tOnboarding('invitationsTitle')}</h2>
           <ul className="space-y-2">
             {invitations.map((item) => {
@@ -54,7 +54,7 @@ export default async function NewOrganizationPage({
         </section>
       ) : null}
       <header className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight">{t('title')}</h1>
+        <h1 className="text-title font-semibold">{t('title')}</h1>
         <p className="text-muted-foreground text-sm">{t('description')}</p>
       </header>
       <CreateOrganizationForm />

@@ -51,8 +51,8 @@ export function UserMenu({ isAdmin = false, user }: Props) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger>
-        <Avatar className="size-8">
-          <AvatarFallback>{initials(user.name) || '?'}</AvatarFallback>
+        <Avatar className="size-9">
+          <AvatarFallback variant="brand">{initials(user.name) || '?'}</AvatarFallback>
         </Avatar>
         <span className="sr-only"> {t('menuLabel')}</span>
       </DropdownMenuTrigger>

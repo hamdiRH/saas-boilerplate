@@ -293,6 +293,13 @@
     }
   },
   "auth": {
+    "layout": {
+      "tagline": "Work smarter. Achieve more.",
+      "subtitle": "One secure workspace for your projects, your team and your growth.",
+      "fast": "Access your workspace instantly",
+      "secure": "Your data is always secure",
+      "teams": "Built for teams like yours"
+    },
     "signIn": {
       "title": "Welcome back",
       "description": "Sign in to your account",
@@ -557,7 +564,32 @@
       "invitationLine": "{inviter} invited you to {org} as {role}",
       "view": "View"
     },
-    "overview": { "welcome": "Welcome to {org}", "role": "Your role: {role}" },
+    "overview": {
+      "welcome": "Welcome to {org}",
+      "role": "Your role: {role}",
+      "stats": {
+        "members": "Members",
+        "projects": "Projects",
+        "pending": "Pending invitations",
+        "role": "Your role"
+      },
+      "team": {
+        "title": "Team members",
+        "viewAll": "View all",
+        "you": "You"
+      },
+      "recent": {
+        "title": "Recent projects",
+        "viewAll": "View all",
+        "empty": "No projects yet."
+      },
+      "actions": {
+        "title": "Quick actions",
+        "invite": "Invite members",
+        "projects": "Open projects",
+        "settings": "Workspace settings"
+      }
+    },
     "invitations": {
       "title": "Invitations",
       "description": "Invite teammates by email.",
@@ -591,6 +623,7 @@
       "activeFailed": "You joined, but your active organization could not be updated."
     },
     "members": {
+      "admins": "Admins",
       "title": "Members",
       "description": "People with access to this organization.",
       "name": "Name",

@@ -54,7 +54,7 @@ export function ConnectedAccounts({ providers, linkedAccounts, accountCount }: P
   }
 
   return (
-    <ul className="divide-y rounded-md border">
+    <ul className="divide-border divide-y rounded-xl border">
       {providers.map((provider) => {
         const linkedAccount = linkedAccounts.find((account) => account.providerId === provider.id);
         return (

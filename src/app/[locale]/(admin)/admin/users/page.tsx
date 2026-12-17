@@ -1,10 +1,11 @@
-import { UserSearch } from 'lucide-react';
+import { Search, ShieldCheck, UserSearch, Users } from 'lucide-react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { z } from 'zod';
 
 import { EmptyState } from '@/components/layout/empty-state';
 import { PageHeader } from '@/components/layout/page-header';
+import { StatCard } from '@/components/layout/stat-card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -57,17 +58,28 @@ async function AdminUsersContent({ params, searchParams }: AdminUsersPageProps) 
 
   return (
     <div className="space-y-6">
-      <PageHeader title={t('title')} description={t('description')} />
+      <PageHeader icon={ShieldCheck} title={t('title')} description={t('description')} />
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <StatCard icon={Users} label={t('title')} value={total} />
+      </div>
 
       <search>
         <form className="flex gap-2">
-          <Input
-            name="q"
-            defaultValue={query}
-            maxLength={200}
-            placeholder={t('searchPlaceholder')}
-            aria-label={t('searchPlaceholder')}
-          />
+          <div className="relative flex-1">
+            <Search
+              className="text-muted-foreground pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2"
+              aria-hidden
+            />
+            <Input
+              name="q"
+              defaultValue={query}
+              maxLength={200}
+              placeholder={t('searchPlaceholder')}
+              aria-label={t('searchPlaceholder')}
+              variant="search"
+            />
+          </div>
           <Button type="submit" variant="outline">
             {t('search')}
           </Button>
@@ -77,9 +89,9 @@ async function AdminUsersContent({ params, searchParams }: AdminUsersPageProps) 
       {items.length === 0 ? (
         <EmptyState icon={UserSearch} title={tEmpty('title')} description={tEmpty('description')} />
       ) : (
-        <div className="overflow-x-auto rounded-md border">
+        <div className="surface overflow-x-auto rounded-xl">
           <table className="w-full text-sm">
-            <thead className="bg-muted/50">
+            <thead className="bg-muted/40 text-muted-foreground text-xs tracking-wide uppercase">
               <tr>
                 <th className="p-3 text-start font-medium">{t('name')}</th>
                 <th className="p-3 text-start font-medium">{t('role')}</th>
@@ -94,9 +106,13 @@ async function AdminUsersContent({ params, searchParams }: AdminUsersPageProps) 
                     <p className="font-medium">{row.name || row.email}</p>
                     <p className="text-muted-foreground text-xs">{row.email}</p>
                   </td>
-                  <td className="p-3">{row.role === 'admin' ? t('roleAdmin') : t('roleUser')}</td>
                   <td className="p-3">
-                    <Badge variant={row.banned ? 'destructive' : 'secondary'}>
+                    <Badge variant={row.role === 'admin' ? 'default' : 'secondary'}>
+                      {row.role === 'admin' ? t('roleAdmin') : t('roleUser')}
+                    </Badge>
+                  </td>
+                  <td className="p-3">
+                    <Badge variant={row.banned ? 'destructive' : 'success'}>
                       {row.banned ? t('banned') : t('active')}
                     </Badge>
                   </td>

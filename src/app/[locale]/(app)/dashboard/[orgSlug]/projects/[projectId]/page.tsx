@@ -1,3 +1,4 @@
+import { FolderKanban } from 'lucide-react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 
@@ -24,8 +25,10 @@ export default async function ProjectPage({
   const t = await getTranslations('org.projects');
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
+    <div className="mx-auto max-w-3xl space-y-6">
       <PageHeader
+        icon={FolderKanban}
+        tone="info"
         title={row.name}
         description={t('edit')}
         actions={

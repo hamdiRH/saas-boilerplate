@@ -21,7 +21,7 @@ export function ReauthNotice({
   }
 
   return (
-    <div role="alert" className="border-destructive/40 space-y-2 rounded-md border p-3 text-sm">
+    <div role="alert" className="border-destructive/40 space-y-2 rounded-xl border p-4 text-sm">
       <p className="font-medium">{t('title')}</p>
       <p className="text-muted-foreground">{t('description')}</p>
       <Button size="sm" variant="outline" onClick={signInAgain}>

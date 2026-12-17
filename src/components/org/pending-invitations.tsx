@@ -66,7 +66,7 @@ export function PendingInvitations({ invitations, organizationId, canManage }: P
   }
 
   return (
-    <ul className="divide-y rounded-md border">
+    <ul className="surface divide-border divide-y rounded-xl">
       {invitations.map((item) => {
         const role =
           item.role === 'owner' || item.role === 'admin' || item.role === 'member'
@@ -77,7 +77,7 @@ export function PendingInvitations({ invitations, organizationId, canManage }: P
             <div className="min-w-0">
               <p className="flex items-center gap-2 truncate text-sm font-medium">
                 {item.email}
-                <Badge variant="secondary">{tRoles(role)}</Badge>
+                <Badge variant={role === 'member' ? 'secondary' : 'default'}>{tRoles(role)}</Badge>
               </p>
               <p className="text-muted-foreground text-xs">
                 {item.expired

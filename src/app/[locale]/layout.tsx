@@ -104,7 +104,7 @@ export default async function RootLayout({
               <AnalyticsProvider>
                 <ThemeProvider
                   attribute="class"
-                  defaultTheme="system"
+                  defaultTheme="dark"
                   enableSystem
                   disableTransitionOnChange
                 >

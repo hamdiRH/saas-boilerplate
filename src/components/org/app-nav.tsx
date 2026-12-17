@@ -1,5 +1,6 @@
 'use client';
 
+import { FolderKanban, LayoutDashboard, Settings, UserRound, Users } from 'lucide-react';
 import type { Route } from 'next';
 import { useTranslations } from 'next-intl';
 import { useParams } from 'next/navigation';
@@ -13,14 +14,21 @@ export function useAppLinks() {
 
   const orgLinks = orgSlug
     ? [
-        { href: `/dashboard/${orgSlug}`, label: t('org.nav.overview') },
-        { href: `/dashboard/${orgSlug}/projects`, label: t('org.nav.projects') },
-        { href: `/dashboard/${orgSlug}/members`, label: t('org.nav.members') },
-        { href: `/dashboard/${orgSlug}/settings`, label: t('org.nav.settings') },
+        { href: `/dashboard/${orgSlug}`, icon: LayoutDashboard, label: t('org.nav.overview') },
+        {
+          href: `/dashboard/${orgSlug}/projects`,
+          icon: FolderKanban,
+          label: t('org.nav.projects'),
+        },
+        { href: `/dashboard/${orgSlug}/members`, icon: Users, label: t('org.nav.members') },
+        { href: `/dashboard/${orgSlug}/settings`, icon: Settings, label: t('org.nav.settings') },
       ]
     : [];
 
-  return [...orgLinks, { href: '/dashboard/account/profile', label: t('nav.account') }] as const;
+  return [
+    ...orgLinks,
+    { href: '/dashboard/account/profile', icon: UserRound, label: t('nav.account') },
+  ] as const;
 }
 
 export function AppNav() {
@@ -29,18 +37,19 @@ export function AppNav() {
 
   return (
     <nav className="flex flex-col gap-1 text-sm">
-      {links.map((link) => (
+      {links.map(({ icon: Icon, ...link }) => (
         <Link
           key={link.href}
           href={link.href as Route}
           aria-current={pathname === link.href ? 'page' : undefined}
           className={cn(
-            'rounded px-2 py-1.5',
+            'flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium ring-1 ring-transparent transition-colors',
             pathname === link.href
-              ? 'bg-muted font-medium'
-              : 'text-muted-foreground hover:text-foreground',
+              ? 'bg-sidebar-accent text-sidebar-accent-foreground ring-primary/40'
+              : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground',
           )}
         >
+          <Icon className="size-[1.125rem] shrink-0" aria-hidden />
           {link.label}
         </Link>
       ))}

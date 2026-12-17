@@ -19,8 +19,8 @@ const SiteHeader = () => {
     { href: '/contact', label: t('nav.contact') },
   ];
   return (
-    <header className="border-b">
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
+    <header className="bg-background/80 sticky top-0 z-40 border-b backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
         <Link href="/" className="inline-flex">
           <Logo />
         </Link>
@@ -30,7 +30,7 @@ const SiteHeader = () => {
             <Link
               key={link.href}
               href={link.href as Route}
-              className="text-muted-foreground hover:text-foreground"
+              className="text-muted-foreground hover:text-foreground font-medium transition-colors"
             >
               {link.label}
             </Link>

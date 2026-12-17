@@ -1,9 +1,11 @@
 'use client';
 
+import { Crown, ShieldCheck, UserRound } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useTransition } from 'react';
 
 import { leaveOrganization, removeMember, updateMemberRole } from '@/actions/organization';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -37,6 +39,45 @@ function displayRole(role: string): 'owner' | 'admin' | 'member' {
     return 'admin';
   }
   return 'member';
+}
+
+const ROLE_BADGE = {
+  admin: { icon: ShieldCheck, variant: 'info' },
+  member: { icon: UserRound, variant: 'secondary' },
+  owner: { icon: Crown, variant: 'default' },
+} as const;
+
+function initials(name: string) {
+  return name
+    .split(/\s+/u)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join('');
+}
+
+function MemberIdentity({
+  email,
+  name,
+  youLabel,
+}: {
+  email: string;
+  name: string;
+  youLabel?: string;
+}) {
+  return (
+    <div className="flex items-center gap-3">
+      <Avatar className="size-9" aria-hidden="true">
+        <AvatarFallback variant="brand">{initials(name || email) || '?'}</AvatarFallback>
+      </Avatar>
+      <div className="min-w-0">
+        <p className="font-medium">
+          {name || email} {youLabel ? <Badge variant="secondary">{youLabel}</Badge> : null}
+        </p>
+        <p className="text-muted-foreground text-xs">{email}</p>
+      </div>
+    </div>
+  );
 }
 
 export function MembersTable({
@@ -76,9 +117,9 @@ export function MembersTable({
   }
 
   return (
-    <div className="overflow-x-auto rounded-md border">
+    <div className="surface overflow-x-auto rounded-xl">
       <table className="w-full text-sm">
-        <thead className="bg-muted/50 text-start">
+        <thead className="bg-muted/40 text-muted-foreground text-xs tracking-wide uppercase">
           <tr>
             <th className="p-3 text-start font-medium">{t('name')}</th>
             <th className="p-3 text-start font-medium">{t('role')}</th>
@@ -92,15 +133,16 @@ export function MembersTable({
             const manageable = !isMe && canManageTarget(actorRole, row.role);
             const role = displayRole(row.role);
             const ownerRole = hasRole(row.role, 'owner');
+            const RoleIcon = ROLE_BADGE[role].icon;
 
             return (
               <tr key={row.memberId}>
                 <td className="p-3">
-                  <p className="font-medium">
-                    {row.name || row.email}{' '}
-                    {isMe ? <Badge variant="secondary">{t('you')}</Badge> : null}
-                  </p>
-                  <p className="text-muted-foreground text-xs">{row.email}</p>
+                  <MemberIdentity
+                    name={row.name}
+                    email={row.email}
+                    youLabel={isMe ? t('you') : undefined}
+                  />
                 </td>
                 <td className="p-3">
                   {canChangeRoles && manageable && !ownerRole ? (
@@ -132,7 +174,10 @@ export function MembersTable({
                       </SelectContent>
                     </Select>
                   ) : (
-                    <Badge variant="outline">{tRoles(role)}</Badge>
+                    <Badge variant={ROLE_BADGE[role].variant}>
+                      <RoleIcon data-icon="inline-start" />
+                      {tRoles(role)}
+                    </Badge>
                   )}
                 </td>
                 <td className="text-muted-foreground p-3">

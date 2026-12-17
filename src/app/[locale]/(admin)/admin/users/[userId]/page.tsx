@@ -1,3 +1,4 @@
+import { UserRound } from 'lucide-react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
@@ -34,10 +35,10 @@ async function AdminUserContent({ params }: AdminUserPageProps) {
         {t('user.back')}
       </Button>
 
-      <PageHeader title={target.name || target.email} description={target.email} />
+      <PageHeader icon={UserRound} title={target.name || target.email} description={target.email} />
 
       <div className="flex gap-2">
-        <Badge variant="secondary">
+        <Badge variant={target.role === 'admin' ? 'default' : 'secondary'}>
           {target.role === 'admin' ? t('user.roleAdmin') : t('user.roleUser')}
         </Badge>
         {target.banned ? <Badge variant="destructive">{t('users.banned')}</Badge> : null}
@@ -53,11 +54,13 @@ async function AdminUserContent({ params }: AdminUserPageProps) {
       />
 
       <section className="space-y-2">
-        <h2 className="font-medium">{t('user.sessions', { count: sessions.length })}</h2>
+        <h2 className="font-heading font-medium">
+          {t('user.sessions', { count: sessions.length })}
+        </h2>
         {sessions.length === 0 ? (
           <p className="text-muted-foreground text-sm">{t('user.noSessions')}</p>
         ) : (
-          <ul className="divide-y rounded-md border text-sm">
+          <ul className="surface divide-border divide-y rounded-xl text-sm">
             {sessions.map((item) => (
               <li key={item.id} className="p-3">
                 {describeUserAgent(item.userAgent)} · {item.ipAddress ?? '—'}

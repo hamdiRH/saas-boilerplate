@@ -38,9 +38,7 @@ export default function AboutPage({ params }: { params: Promise<{ locale: string
         ])}
       />
       <header>
-        <h1 className="text-4xl font-semibold tracking-tight">
-          {t('title', { appName: brand.name })}
-        </h1>
+        <h1 className="text-title font-bold md:text-4xl">{t('title', { appName: brand.name })}</h1>
         <p className="text-muted-foreground mt-4 text-lg">{t('intro', { appName: brand.name })}</p>
       </header>
       <section>

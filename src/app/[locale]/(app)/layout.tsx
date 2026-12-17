@@ -31,13 +31,13 @@ async function AuthenticatedAppLayout({ children }: { children: ReactNode }) {
       {session.session.impersonatedBy ? null : <AnalyticsIdentity userId={session.user.id} />}
       <ImpersonationBanner />
       <div className="flex min-h-screen">
-        <aside className="hidden w-60 shrink-0 border-e p-4 md:block">
-          <Logo className="mb-6" />
+        <aside className="bg-sidebar border-sidebar-border hidden w-64 shrink-0 border-e p-4 md:block">
+          <Logo className="mb-8 px-2" />
           <AppNav />
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="flex h-14 items-center gap-2 border-b px-4">
+          <header className="bg-background/80 sticky top-0 z-30 flex h-16 items-center gap-2 border-b px-4 backdrop-blur-md sm:px-6">
             <MobileNav />
             <OrgSwitcher
               organizations={organizations.map(({ id, name, slug }) => ({ id, name, slug }))}
@@ -50,7 +50,7 @@ async function AuthenticatedAppLayout({ children }: { children: ReactNode }) {
               />
             </div>
           </header>
-          <main id="main" tabIndex={-1} className="flex-1 p-6">
+          <main id="main" tabIndex={-1} className="flex-1 p-4 sm:p-6">
             {children}
           </main>
         </div>

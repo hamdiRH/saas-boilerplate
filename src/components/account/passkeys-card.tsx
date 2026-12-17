@@ -103,7 +103,7 @@ export function PasskeysCard({ passkeys }: { passkeys: PasskeySummary[] }) {
       {passkeys.length === 0 ? (
         <EmptyState icon={KeyRound} title={tEmpty('title')} description={tEmpty('description')} />
       ) : (
-        <ul className="divide-y rounded-md border">
+        <ul className="divide-border divide-y rounded-xl border">
           {passkeys.map((item) => (
             <li key={item.id} className="flex items-center justify-between gap-3 p-3">
               {editing?.id === item.id ? (

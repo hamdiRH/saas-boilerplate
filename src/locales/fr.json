@@ -298,6 +298,13 @@
     }
   },
   "auth": {
+    "layout": {
+      "tagline": "Travaillez mieux. Accomplissez plus.",
+      "subtitle": "Un espace sécurisé pour vos projets, votre équipe et votre croissance.",
+      "fast": "Accédez instantanément à votre espace",
+      "secure": "Vos données sont toujours protégées",
+      "teams": "Conçu pour des équipes comme la vôtre"
+    },
     "signIn": {
       "title": "Content de vous revoir",
       "description": "Connectez-vous à votre compte",
@@ -562,7 +569,32 @@
       "invitationLine": "{inviter} vous invite à rejoindre {org} en tant que {role}",
       "view": "Voir"
     },
-    "overview": { "welcome": "Bienvenue dans {org}", "role": "Votre rôle : {role}" },
+    "overview": {
+      "welcome": "Bienvenue dans {org}",
+      "role": "Votre rôle : {role}",
+      "stats": {
+        "members": "Membres",
+        "projects": "Projets",
+        "pending": "Invitations en attente",
+        "role": "Votre rôle"
+      },
+      "team": {
+        "title": "Membres de l'équipe",
+        "viewAll": "Tout voir",
+        "you": "Vous"
+      },
+      "recent": {
+        "title": "Projets récents",
+        "viewAll": "Tout voir",
+        "empty": "Aucun projet pour le moment."
+      },
+      "actions": {
+        "title": "Actions rapides",
+        "invite": "Inviter des membres",
+        "projects": "Ouvrir les projets",
+        "settings": "Paramètres de l'espace"
+      }
+    },
     "invitations": {
       "title": "Invitations",
       "description": "Invitez vos collègues par e-mail.",
@@ -596,6 +628,7 @@
       "activeFailed": "Vous avez rejoint l'organisation, mais elle n'a pas pu être activée."
     },
     "members": {
+      "admins": "Administrateurs",
       "title": "Membres",
       "description": "Les personnes ayant accès à cette organisation.",
       "name": "Nom",

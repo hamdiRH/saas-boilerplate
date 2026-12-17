@@ -9,7 +9,7 @@ const CURRENT_YEAR = new Date().getFullYear();
 const SiteFooter = () => {
   const t = useTranslations();
   return (
-    <footer className="border-t">
+    <footer className="bg-sidebar border-t">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-6 text-sm">
         <span data-visual-mask className="text-muted-foreground">
           © {CURRENT_YEAR} {brand.name}. {t('footer.rights')}

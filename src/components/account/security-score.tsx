@@ -26,7 +26,7 @@ export function SecurityScore(props: Props) {
         {items.map((item) => (
           <li key={item.key} className="flex items-center gap-2">
             {item.done ? (
-              <Check className="text-primary size-4" aria-hidden />
+              <Check className="text-success size-4" aria-hidden />
             ) : (
               <X className="text-muted-foreground size-4" aria-hidden />
             )}

@@ -1,6 +1,8 @@
 import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 
+import { IconTile } from '@/components/layout/icon-tile';
+
 export function EmptyState({
   icon: Icon,
   title,
@@ -13,9 +15,9 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center rounded-lg border border-dashed p-10 text-center">
-      <Icon className="text-muted-foreground mb-4 size-10" aria-hidden />
-      <h2 className="font-medium">{title}</h2>
+    <div className="bg-card/40 flex flex-col items-center rounded-xl border border-dashed p-10 text-center">
+      <IconTile icon={Icon} size="lg" className="mb-4" />
+      <h2 className="font-heading font-semibold">{title}</h2>
       {description ? (
         <p className="text-muted-foreground mt-1 max-w-sm text-sm">{description}</p>
       ) : null}
