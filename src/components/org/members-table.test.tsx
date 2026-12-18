@@ -110,3 +110,21 @@ test('removes a manageable member and refreshes the directory', async () => {
   await vi.waitFor(() => expect(toastSuccess).toHaveBeenCalledOnce());
   expect(refresh).toHaveBeenCalledOnce();
 });
+
+test('filters the directory by search text and by role', async () => {
+  const screen = await renderWithIntl(
+    <MembersTable actorRole="owner" currentMemberId="owner-id" members={members} orgSlug="acme" />,
+  );
+
+  await screen.getByRole('textbox', { name: 'Search members' }).fill('admin@');
+  expect(screen.getByRole('row').elements()).toHaveLength(2);
+  await expect.element(screen.getByText('Admin User')).toBeVisible();
+
+  await screen.getByRole('textbox', { name: 'Search members' }).fill('');
+  await screen.getByRole('button', { name: 'Member', exact: true }).click();
+  expect(screen.getByRole('row').elements()).toHaveLength(2);
+  await expect.element(screen.getByText('Member User')).toBeVisible();
+
+  await screen.getByRole('textbox', { name: 'Search members' }).fill('nobody');
+  await expect.element(screen.getByText('No members match your filters.')).toBeVisible();
+});

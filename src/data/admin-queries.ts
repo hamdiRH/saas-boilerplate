@@ -1,4 +1,5 @@
-import { count, desc, eq, or, sql } from 'drizzle-orm';
+import { and, count, desc, eq, or, sql } from 'drizzle-orm';
+import type { SQL } from 'drizzle-orm';
 
 import { session, user } from '@/db/schema';
 import type { DbLike } from '@/db/types';
@@ -7,15 +8,44 @@ const escapeLike = (value: string) => value.replaceAll(/[!%_]/gu, (character) =>
 
 export async function searchUsers(
   database: DbLike,
-  { search, page = 1, pageSize = 20 }: { search?: string; page?: number; pageSize?: number } = {},
+  {
+    search,
+    page = 1,
+    pageSize = 20,
+    role,
+    banned,
+  }: {
+    search?: string;
+    page?: number;
+    pageSize?: number;
+    role?: 'admin' | 'user';
+    banned?: boolean;
+  } = {},
 ) {
   const pattern = search ? `%${escapeLike(search)}%` : undefined;
-  const where = pattern
+  const textMatch = pattern
     ? or(
         sql`${user.email} ILIKE ${pattern} ESCAPE '!'`,
         sql`${user.name} ILIKE ${pattern} ESCAPE '!'`,
       )
     : undefined;
+  const conditions: SQL[] = [];
+  if (textMatch) {
+    conditions.push(textMatch);
+  }
+  if (role === 'admin') {
+    conditions.push(eq(user.role, 'admin'));
+  }
+  if (role === 'user') {
+    conditions.push(sql`${user.role} is distinct from 'admin'`);
+  }
+  if (banned === true) {
+    conditions.push(eq(user.banned, true));
+  }
+  if (banned === false) {
+    conditions.push(sql`${user.banned} is not true`);
+  }
+  const where = conditions.length > 0 ? and(...conditions) : undefined;
   const safePage = Number.isFinite(page) ? Math.max(1, Math.floor(page)) : 1;
   const safePageSize = Number.isFinite(pageSize)
     ? Math.max(1, Math.min(100, Math.floor(pageSize)))

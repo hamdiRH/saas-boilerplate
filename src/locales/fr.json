@@ -93,7 +93,11 @@
     "dark": "Sombre",
     "system": "Système"
   },
-  "locale": { "label": "Langue", "en": "English", "fr": "Français" },
+  "locale": {
+    "label": "Langue",
+    "en": "English",
+    "fr": "Français"
+  },
   "footer": {
     "rights": "Tous droits réservés.",
     "cookieSettings": "Paramètres des cookies",
@@ -278,7 +282,10 @@
         "title": "Vos droits",
         "body": "Vous pouvez accéder à vos données, les corriger, les exporter ou les supprimer, et retirer votre consentement à tout moment depuis les paramètres des cookies."
       },
-      "s5": { "title": "Contact", "body": "Une question sur vos données ? Écrivez à {email}." }
+      "s5": {
+        "title": "Contact",
+        "body": "Une question sur vos données ? Écrivez à {email}."
+      }
     },
     "cookies": {
       "title": "Politique de cookies",
@@ -429,7 +436,10 @@
     }
   },
   "account": {
-    "nav": { "profile": "Profil", "security": "Sécurité" },
+    "nav": {
+      "profile": "Profil",
+      "security": "Sécurité"
+    },
     "profile": {
       "title": "Profil",
       "description": "Mettez à jour vos informations personnelles.",
@@ -506,7 +516,14 @@
       "noResults": "Aucun utilisateur trouvé.",
       "page": "Page {page} sur {pages}",
       "previous": "Précédent",
-      "next": "Suivant"
+      "next": "Suivant",
+      "filterRole": "Filtrer par rôle",
+      "filterStatus": "Filtrer par statut",
+      "filterAll": "Tous",
+      "filterAdmins": "Administrateurs",
+      "filterUsersOnly": "Utilisateurs",
+      "filterActive": "Actifs",
+      "filterBanned": "Bannis"
     },
     "user": {
       "back": "Retour aux utilisateurs",
@@ -536,6 +553,65 @@
       "text": "Vous usurpez l'identité de {name} ({email}).",
       "stop": "Arrêter l'usurpation",
       "stopFailed": "Impossible d'arrêter l'usurpation. Veuillez réessayer."
+    },
+    "nav": {
+      "label": "Sections de l'administration",
+      "overview": "Vue d'ensemble",
+      "users": "Utilisateurs"
+    },
+    "overview": {
+      "title": "Vue d'ensemble de la plateforme",
+      "description": "Comptes, organisations et activité de sécurité sur toute la plateforme.",
+      "stats": {
+        "users": "Utilisateurs",
+        "organizations": "Organisations",
+        "sessions": "Sessions actives",
+        "twoFactor": "Avec double authentification"
+      },
+      "growth": {
+        "title": "Croissance de la plateforme",
+        "description": "Total des utilisateurs sur les 30 derniers jours",
+        "caption": "Total des utilisateurs par jour sur les 30 derniers jours",
+        "users": "Total des utilisateurs"
+      },
+      "signups": {
+        "title": "Nouvelles inscriptions",
+        "description": "Comptes créés chaque jour",
+        "caption": "Nouveaux comptes par jour sur les 30 derniers jours",
+        "series": "Nouveaux comptes"
+      },
+      "verification": {
+        "title": "Vérification des e-mails",
+        "description": "Combien de comptes ont confirmé leur adresse",
+        "caption": "Utilisateurs par statut de vérification",
+        "center": "utilisateurs",
+        "verified": "Vérifiés",
+        "unverified": "Non vérifiés",
+        "empty": "Aucun utilisateur pour l'instant."
+      },
+      "methods": {
+        "title": "Méthodes de connexion",
+        "description": "Méthodes de connexion liées sur tous les comptes",
+        "empty": "Aucun compte lié pour l'instant.",
+        "credential": "E-mail et mot de passe"
+      },
+      "topOrgs": {
+        "title": "Plus grandes organisations",
+        "description": "Par nombre de membres",
+        "empty": "Aucune organisation pour l'instant."
+      },
+      "actions": {
+        "title": "Actions d'administration",
+        "description": "Événements d'audit des 30 derniers jours",
+        "empty": "Aucun événement d'audit sur les 30 derniers jours."
+      },
+      "recent": {
+        "title": "Événements d'audit récents",
+        "description": "Les dernières actions enregistrées",
+        "empty": "Aucun événement d'audit pour l'instant.",
+        "by": "{actor}"
+      },
+      "viewUsers": "Gérer les utilisateurs"
     }
   },
   "org": {
@@ -545,7 +621,11 @@
       "members": "Membres",
       "settings": "Paramètres"
     },
-    "roles": { "owner": "Propriétaire", "admin": "Administrateur", "member": "Membre" },
+    "roles": {
+      "owner": "Propriétaire",
+      "admin": "Administrateur",
+      "member": "Membre"
+    },
     "switcher": {
       "label": "Changer d'organisation",
       "create": "Créer une organisation",
@@ -645,7 +725,11 @@
       "transferTitle": "Transférer la propriété",
       "transferDescription": "Le membre choisi devient propriétaire et vous devenez administrateur. Une connexion récente est requise.",
       "transferSelect": "Nouveau propriétaire",
-      "transferred": "Propriété transférée."
+      "transferred": "Propriété transférée.",
+      "search": "Rechercher un membre",
+      "filterLabel": "Filtrer par rôle",
+      "filterAll": "Tous",
+      "noMatches": "Aucun membre ne correspond à vos filtres."
     },
     "settings": {
       "title": "Paramètres de l'organisation",
@@ -691,7 +775,15 @@
       "page": "Page {page} sur {pages}",
       "previous": "Précédent",
       "next": "Suivant",
-      "updatedAt": "Mis à jour"
+      "updatedAt": "Mis à jour",
+      "filterLabel": "Filtrer par statut",
+      "filterAll": "Tous",
+      "filterActive": "Actifs",
+      "filterArchived": "Archivés",
+      "viewLabel": "Affichage",
+      "viewList": "Liste",
+      "viewGrid": "Grille",
+      "createdOn": "Créé le {date}"
     },
     "errors": {
       "soleOwner": "Vous êtes l'unique propriétaire d'une organisation qui compte d'autres membres. Transférez d'abord la propriété.",
@@ -701,6 +793,69 @@
       "alreadyInvited": "Cette personne a déjà une invitation en attente.",
       "limit": "Vous avez atteint le nombre maximal d'organisations.",
       "notAllowed": "Vous n'avez pas le droit de gérer ce membre."
+    },
+    "charts": {
+      "range": "30 derniers jours",
+      "gained": "+{count} en 30 jours",
+      "unchanged": "Aucun changement en 30 jours",
+      "memberGrowth": {
+        "title": "Croissance de l'équipe",
+        "description": "Total des membres et des projets sur les 30 derniers jours",
+        "caption": "Membres et projets par jour sur les 30 derniers jours",
+        "members": "Membres",
+        "projects": "Projets"
+      },
+      "joins": {
+        "title": "Nouveaux membres",
+        "description": "Les personnes arrivées chaque jour",
+        "caption": "Nouveaux membres par jour sur les 30 derniers jours",
+        "series": "Nouveaux membres"
+      },
+      "projectActivity": {
+        "title": "Activité des projets",
+        "description": "Projets créés chaque jour",
+        "caption": "Nouveaux projets par jour sur les 30 derniers jours",
+        "series": "Nouveaux projets"
+      },
+      "roles": {
+        "title": "Répartition des rôles",
+        "description": "Qui peut faire quoi dans cette organisation",
+        "caption": "Membres par rôle",
+        "center": "membres",
+        "empty": "Aucun membre pour l'instant."
+      },
+      "projectStatus": {
+        "title": "Statut des projets",
+        "description": "Projets actifs et archivés",
+        "caption": "Projets par statut",
+        "center": "projets",
+        "empty": "Aucun projet pour l'instant."
+      },
+      "invitations": {
+        "title": "Invitations",
+        "description": "Toutes les invitations envoyées",
+        "caption": "Invitations par statut",
+        "center": "invitations",
+        "empty": "Aucune invitation envoyée.",
+        "pending": "En attente",
+        "accepted": "Acceptées",
+        "canceled": "Annulées",
+        "rejected": "Refusées"
+      }
+    },
+    "activity": {
+      "title": "Activité récente",
+      "description": "Membres, projets et invitations au fil de l'eau",
+      "empty": "Rien ne s'est encore passé.",
+      "memberJoined": "{name} a rejoint l'équipe",
+      "memberJoinedRole": "Rôle : {role}",
+      "projectCreated": "Le projet {name} a été créé",
+      "projectCreatedBy": "{actor} a créé {name}",
+      "invitationSent": "Invitation envoyée à {email}",
+      "invitationSentBy": "{actor} a invité {email}",
+      "invitationStatus": "Statut : {status}",
+      "auditBy": "{actor} : {action}",
+      "auditAnon": "{action}"
     }
   },
   "contact": {
@@ -924,6 +1079,18 @@
       "regenerated": "Nouveaux codes de secours générés. Les anciens ne fonctionnent plus.",
       "cancel": "Annuler",
       "needsPassword": "L'authentification à deux facteurs nécessite un mot de passe. Créez-en un d'abord avec « Mot de passe oublié » sur la page de connexion."
+    }
+  },
+  "audit": {
+    "actions": {
+      "impersonationStart": "Début d'usurpation d'un utilisateur",
+      "impersonationStop": "Fin d'usurpation d'un utilisateur",
+      "userBan": "Utilisateur banni",
+      "userUnban": "Utilisateur débanni",
+      "userRoleChange": "Rôle d'un utilisateur modifié",
+      "userSessionsRevoke": "Sessions d'un utilisateur révoquées",
+      "orgDelete": "Organisation supprimée",
+      "orgOwnershipTransfer": "Propriété de l'organisation transférée"
     }
   }
 }

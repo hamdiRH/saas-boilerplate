@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { z } from 'zod';
 
 import { EmptyState } from '@/components/layout/empty-state';
+import { FilterTabs } from '@/components/layout/filter-tabs';
 import { PageHeader } from '@/components/layout/page-header';
 import { StatCard } from '@/components/layout/stat-card';
 import { Badge } from '@/components/ui/badge';
@@ -16,6 +17,8 @@ import { Link } from '@/i18n/navigation';
 const PAGE_SIZE = 20;
 const searchParamsSchema = z.object({
   q: z.string().trim().max(200).optional(),
+  role: z.enum(['admin', 'user']).optional(),
+  status: z.enum(['active', 'banned']).optional(),
   page: z
     .string()
     .regex(/^\d{1,5}$/u)
@@ -24,7 +27,7 @@ const searchParamsSchema = z.object({
 
 interface AdminUsersPageProps {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ q?: string; page?: string }>;
+  searchParams: Promise<{ q?: string; page?: string; role?: string; status?: string }>;
 }
 
 async function AdminUsersContent({ params, searchParams }: AdminUsersPageProps) {
@@ -36,11 +39,13 @@ async function AdminUsersContent({ params, searchParams }: AdminUsersPageProps) 
   if (!parsedSearchParams.success) {
     notFound();
   }
-  const { q: rawQuery, page: rawPage } = parsedSearchParams.data;
+  const { q: rawQuery, page: rawPage, role, status } = parsedSearchParams.data;
   const query = rawQuery || undefined;
   const page = Math.max(1, Number(rawPage ?? '1'));
   const { items, total } = await adminSearchUsers({
     search: query,
+    role,
+    banned: status === undefined ? undefined : status === 'banned',
     page,
     pageSize: PAGE_SIZE,
   });
@@ -50,11 +55,21 @@ async function AdminUsersContent({ params, searchParams }: AdminUsersPageProps) 
     getTranslations('empty.users'),
   ]);
 
-  const href = (target: number) =>
-    `/admin/users?${new URLSearchParams({
+  const href = (next: {
+    page?: number;
+    role?: 'admin' | 'user' | null;
+    status?: 'active' | 'banned' | null;
+  }) => {
+    const nextRole = next.role === undefined ? role : next.role;
+    const nextStatus = next.status === undefined ? status : next.status;
+    const search = new URLSearchParams({
       ...(query ? { q: query } : {}),
-      page: String(target),
-    })}`;
+      ...(nextRole ? { role: nextRole } : {}),
+      ...(nextStatus ? { status: nextStatus } : {}),
+      ...(next.page && next.page > 1 ? { page: String(next.page) } : {}),
+    }).toString();
+    return `/admin/users${search ? `?${search}` : ''}`;
+  };
 
   return (
     <div className="space-y-6">
@@ -64,8 +79,49 @@ async function AdminUsersContent({ params, searchParams }: AdminUsersPageProps) 
         <StatCard icon={Users} label={t('title')} value={total} />
       </div>
 
+      <div className="flex flex-wrap gap-3">
+        <FilterTabs
+          label={t('filterRole')}
+          items={[
+            { active: !role, href: href({ role: null }), key: 'all', label: t('filterAll') },
+            {
+              active: role === 'admin',
+              href: href({ role: 'admin' }),
+              key: 'admin',
+              label: t('filterAdmins'),
+            },
+            {
+              active: role === 'user',
+              href: href({ role: 'user' }),
+              key: 'user',
+              label: t('filterUsersOnly'),
+            },
+          ]}
+        />
+        <FilterTabs
+          label={t('filterStatus')}
+          items={[
+            { active: !status, href: href({ status: null }), key: 'all', label: t('filterAll') },
+            {
+              active: status === 'active',
+              href: href({ status: 'active' }),
+              key: 'active',
+              label: t('filterActive'),
+            },
+            {
+              active: status === 'banned',
+              href: href({ status: 'banned' }),
+              key: 'banned',
+              label: t('filterBanned'),
+            },
+          ]}
+        />
+      </div>
+
       <search>
         <form className="flex gap-2">
+          {role ? <input type="hidden" name="role" value={role} /> : null}
+          {status ? <input type="hidden" name="status" value={status} /> : null}
           <div className="relative flex-1">
             <Search
               className="text-muted-foreground pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2"
@@ -119,6 +175,7 @@ async function AdminUsersContent({ params, searchParams }: AdminUsersPageProps) 
                   <td className="p-3 text-end">
                     <Button
                       render={<Link href={`/admin/users/${row.id}`} />}
+                      nativeButton={false}
                       size="sm"
                       variant="outline"
                     >
@@ -136,12 +193,22 @@ async function AdminUsersContent({ params, searchParams }: AdminUsersPageProps) 
         <span>{t('page', { page, pages })}</span>
         <div className="flex gap-2">
           {page > 1 ? (
-            <Button render={<Link href={href(page - 1)} />} size="sm" variant="outline">
+            <Button
+              render={<Link href={href({ page: page - 1 })} />}
+              nativeButton={false}
+              size="sm"
+              variant="outline"
+            >
               {t('previous')}
             </Button>
           ) : null}
           {page < pages ? (
-            <Button render={<Link href={href(page + 1)} />} size="sm" variant="outline">
+            <Button
+              render={<Link href={href({ page: page + 1 })} />}
+              nativeButton={false}
+              size="sm"
+              variant="outline"
+            >
               {t('next')}
             </Button>
           ) : null}

@@ -34,6 +34,25 @@ it('searches by email or name and escapes LIKE wildcards', async () => {
   expect(escapedPercent.total).toBe(1);
 });
 
+it('filters by role and ban status, combined with search', async () => {
+  await db.insert(user).values([
+    userFactory.build({ name: 'Filter Admin', email: 'filter-admin@example.com', role: 'admin' }),
+    userFactory.build({
+      name: 'Filter Banned',
+      email: 'filter-banned@example.com',
+      banned: true,
+    }),
+  ]);
+  const admins = await searchUsers(db, { role: 'admin', search: 'filter' });
+  const banned = await searchUsers(db, { banned: true, search: 'filter' });
+  const active = await searchUsers(db, { banned: false, search: 'filter' });
+  const plainUsers = await searchUsers(db, { role: 'user', search: 'filter' });
+  expect(admins.items.map((item) => item.email)).toEqual(['filter-admin@example.com']);
+  expect(banned.items.map((item) => item.email)).toEqual(['filter-banned@example.com']);
+  expect(active.items.map((item) => item.email)).toEqual(['filter-admin@example.com']);
+  expect(plainUsers.items.map((item) => item.email)).toEqual(['filter-banned@example.com']);
+});
+
 it('finds a user by id and returns undefined otherwise', async () => {
   const search = await searchUsers(db, { search: 'bob' });
   const [bob] = search.items;

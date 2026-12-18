@@ -87,8 +87,17 @@
     "notifications": "Notifications",
     "pwa": "App"
   },
-  "theme": { "toggle": "Toggle theme", "light": "Light", "dark": "Dark", "system": "System" },
-  "locale": { "label": "Language", "en": "English", "fr": "Français" },
+  "theme": {
+    "toggle": "Toggle theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "locale": {
+    "label": "Language",
+    "en": "English",
+    "fr": "Français"
+  },
   "footer": {
     "rights": "All rights reserved.",
     "cookieSettings": "Cookie settings",
@@ -273,7 +282,10 @@
         "title": "Your rights",
         "body": "You can access, correct, export or delete your data, and withdraw consent at any time from the cookie settings."
       },
-      "s5": { "title": "Contact", "body": "Questions about privacy? Write to {email}." }
+      "s5": {
+        "title": "Contact",
+        "body": "Questions about privacy? Write to {email}."
+      }
     },
     "cookies": {
       "title": "Cookie policy",
@@ -424,7 +436,10 @@
     }
   },
   "account": {
-    "nav": { "profile": "Profile", "security": "Security" },
+    "nav": {
+      "profile": "Profile",
+      "security": "Security"
+    },
     "profile": {
       "title": "Profile",
       "description": "Update your personal information.",
@@ -501,7 +516,14 @@
       "noResults": "No users found.",
       "page": "Page {page} of {pages}",
       "previous": "Previous",
-      "next": "Next"
+      "next": "Next",
+      "filterRole": "Filter by role",
+      "filterStatus": "Filter by status",
+      "filterAll": "All",
+      "filterAdmins": "Admins",
+      "filterUsersOnly": "Users",
+      "filterActive": "Active",
+      "filterBanned": "Banned"
     },
     "user": {
       "back": "Back to users",
@@ -531,6 +553,65 @@
       "text": "You are impersonating {name} ({email}).",
       "stop": "Stop impersonating",
       "stopFailed": "Could not stop impersonating. Please try again."
+    },
+    "nav": {
+      "label": "Admin sections",
+      "overview": "Overview",
+      "users": "Users"
+    },
+    "overview": {
+      "title": "Platform overview",
+      "description": "Accounts, organizations and security activity across the whole platform.",
+      "stats": {
+        "users": "Total users",
+        "organizations": "Organizations",
+        "sessions": "Active sessions",
+        "twoFactor": "With two-factor"
+      },
+      "growth": {
+        "title": "Platform growth",
+        "description": "Total users over the last 30 days",
+        "caption": "Total users per day over the last 30 days",
+        "users": "Total users"
+      },
+      "signups": {
+        "title": "New sign-ups",
+        "description": "Accounts created each day",
+        "caption": "New accounts per day over the last 30 days",
+        "series": "New accounts"
+      },
+      "verification": {
+        "title": "Email verification",
+        "description": "How many accounts confirmed their address",
+        "caption": "Users by verification status",
+        "center": "users",
+        "verified": "Verified",
+        "unverified": "Unverified",
+        "empty": "No users yet."
+      },
+      "methods": {
+        "title": "Sign-in methods",
+        "description": "Linked login methods across all accounts",
+        "empty": "No linked accounts yet.",
+        "credential": "Email and password"
+      },
+      "topOrgs": {
+        "title": "Largest organizations",
+        "description": "By number of members",
+        "empty": "No organizations yet."
+      },
+      "actions": {
+        "title": "Admin actions",
+        "description": "Audit events in the last 30 days",
+        "empty": "No audit events in the last 30 days."
+      },
+      "recent": {
+        "title": "Recent audit events",
+        "description": "The latest recorded actions",
+        "empty": "No audit events yet.",
+        "by": "{actor}"
+      },
+      "viewUsers": "Manage users"
     }
   },
   "org": {
@@ -540,7 +621,11 @@
       "members": "Members",
       "settings": "Settings"
     },
-    "roles": { "owner": "Owner", "admin": "Admin", "member": "Member" },
+    "roles": {
+      "owner": "Owner",
+      "admin": "Admin",
+      "member": "Member"
+    },
     "switcher": {
       "label": "Switch organization",
       "create": "Create organization",
@@ -640,7 +725,11 @@
       "transferTitle": "Transfer ownership",
       "transferDescription": "The selected member becomes the owner and you become an admin. This needs a recent sign-in.",
       "transferSelect": "New owner",
-      "transferred": "Ownership transferred."
+      "transferred": "Ownership transferred.",
+      "search": "Search members",
+      "filterLabel": "Filter by role",
+      "filterAll": "All",
+      "noMatches": "No members match your filters."
     },
     "settings": {
       "title": "Organization settings",
@@ -686,7 +775,15 @@
       "page": "Page {page} of {pages}",
       "previous": "Previous",
       "next": "Next",
-      "updatedAt": "Updated"
+      "updatedAt": "Updated",
+      "filterLabel": "Filter by status",
+      "filterAll": "All",
+      "filterActive": "Active",
+      "filterArchived": "Archived",
+      "viewLabel": "View",
+      "viewList": "List",
+      "viewGrid": "Grid",
+      "createdOn": "Created {date}"
     },
     "errors": {
       "soleOwner": "You are the only owner of an organization that has other members. Transfer ownership first.",
@@ -696,6 +793,69 @@
       "alreadyInvited": "This person already has a pending invitation.",
       "limit": "You have reached the maximum number of organizations.",
       "notAllowed": "You are not allowed to manage this member."
+    },
+    "charts": {
+      "range": "Last 30 days",
+      "gained": "+{count} in 30 days",
+      "unchanged": "No change in 30 days",
+      "memberGrowth": {
+        "title": "Member growth",
+        "description": "Total members and projects over the last 30 days",
+        "caption": "Members and projects per day over the last 30 days",
+        "members": "Members",
+        "projects": "Projects"
+      },
+      "joins": {
+        "title": "New members",
+        "description": "People who joined each day",
+        "caption": "New members per day over the last 30 days",
+        "series": "New members"
+      },
+      "projectActivity": {
+        "title": "Project activity",
+        "description": "Projects created each day",
+        "caption": "New projects per day over the last 30 days",
+        "series": "New projects"
+      },
+      "roles": {
+        "title": "Role distribution",
+        "description": "Who can do what in this organization",
+        "caption": "Members by role",
+        "center": "members",
+        "empty": "No members yet."
+      },
+      "projectStatus": {
+        "title": "Project status",
+        "description": "Active and archived projects",
+        "caption": "Projects by status",
+        "center": "projects",
+        "empty": "No projects yet."
+      },
+      "invitations": {
+        "title": "Invitations",
+        "description": "Every invitation sent so far",
+        "caption": "Invitations by status",
+        "center": "invitations",
+        "empty": "No invitations sent yet.",
+        "pending": "Pending",
+        "accepted": "Accepted",
+        "canceled": "Canceled",
+        "rejected": "Declined"
+      }
+    },
+    "activity": {
+      "title": "Recent activity",
+      "description": "Members, projects and invitations as they happen",
+      "empty": "Nothing has happened yet.",
+      "memberJoined": "{name} joined the team",
+      "memberJoinedRole": "Role: {role}",
+      "projectCreated": "Project {name} was created",
+      "projectCreatedBy": "{actor} created {name}",
+      "invitationSent": "Invitation sent to {email}",
+      "invitationSentBy": "{actor} invited {email}",
+      "invitationStatus": "Status: {status}",
+      "auditBy": "{actor}: {action}",
+      "auditAnon": "{action}"
     }
   },
   "contact": {
@@ -919,6 +1079,18 @@
       "regenerated": "New backup codes generated. The old ones no longer work.",
       "cancel": "Cancel",
       "needsPassword": "Two-factor authentication needs a password. Create one first with “Forgot password” on the sign-in page."
+    }
+  },
+  "audit": {
+    "actions": {
+      "impersonationStart": "Started impersonating a user",
+      "impersonationStop": "Stopped impersonating a user",
+      "userBan": "Banned a user",
+      "userUnban": "Unbanned a user",
+      "userRoleChange": "Changed a user role",
+      "userSessionsRevoke": "Revoked a user's sessions",
+      "orgDelete": "Deleted an organization",
+      "orgOwnershipTransfer": "Transferred organization ownership"
     }
   }
 }

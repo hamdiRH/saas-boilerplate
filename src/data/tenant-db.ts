@@ -1,10 +1,10 @@
 import 'server-only';
 import { randomUUID } from 'node:crypto';
 
-import { and, count, desc, eq, ilike } from 'drizzle-orm';
+import { and, count, desc, eq, gte, ilike, sql } from 'drizzle-orm';
 
 import { db } from '@/db/client';
-import { project } from '@/db/schema';
+import { project, user } from '@/db/schema';
 import type { DbLike } from '@/db/types';
 
 interface ProjectInput {
@@ -21,10 +21,20 @@ function projectRepo(database: DbLike, organizationId: string) {
   return {
     async list({
       search,
+      status,
       page = 1,
       pageSize = 10,
-    }: { search?: string; page?: number; pageSize?: number } = {}) {
-      const where = search ? and(inOrg, ilike(project.name, `%${escapeLike(search)}%`)) : inOrg;
+    }: {
+      search?: string;
+      status?: 'active' | 'archived';
+      page?: number;
+      pageSize?: number;
+    } = {}) {
+      const where = and(
+        inOrg,
+        search ? ilike(project.name, `%${escapeLike(search)}%`) : undefined,
+        status ? eq(project.status, status) : undefined,
+      );
       const [items, totals] = await Promise.all([
         database
           .select()
@@ -36,6 +46,51 @@ function projectRepo(database: DbLike, organizationId: string) {
         database.select({ total: count() }).from(project).where(where),
       ]);
       return { items, total: Number(totals[0]?.total ?? 0) };
+    },
+
+    async statusCounts() {
+      const rows = await database
+        .select({ status: project.status, total: count() })
+        .from(project)
+        .where(inOrg)
+        .groupBy(project.status);
+      return {
+        active: Number(rows.find((row) => row.status === 'active')?.total ?? 0),
+        archived: Number(rows.find((row) => row.status === 'archived')?.total ?? 0),
+      };
+    },
+
+    async createdPerDay(since: Date) {
+      const day = sql<string>`to_char(${project.createdAt} at time zone 'UTC', 'YYYY-MM-DD')`;
+      const rows = await database
+        .select({ day, value: count() })
+        .from(project)
+        .where(and(inOrg, gte(project.createdAt, since)))
+        .groupBy(day);
+      return rows.map((row) => ({ day: row.day, value: Number(row.value) }));
+    },
+
+    async countBefore(before: Date) {
+      const [row] = await database
+        .select({ total: count() })
+        .from(project)
+        .where(and(inOrg, sql`${project.createdAt} < ${before}`));
+      return Number(row?.total ?? 0);
+    },
+
+    recent(limit: number) {
+      return database
+        .select({
+          id: project.id,
+          name: project.name,
+          createdAt: project.createdAt,
+          creator: user.name,
+        })
+        .from(project)
+        .leftJoin(user, eq(project.createdBy, user.id))
+        .where(inOrg)
+        .orderBy(desc(project.createdAt))
+        .limit(limit);
     },
 
     async get(id: string) {

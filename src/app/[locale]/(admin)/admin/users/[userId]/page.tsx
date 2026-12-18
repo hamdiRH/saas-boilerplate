@@ -31,7 +31,7 @@ async function AdminUserContent({ params }: AdminUserPageProps) {
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
-      <Button render={<Link href="/admin/users" />} variant="ghost" size="sm">
+      <Button render={<Link href="/admin/users" />} nativeButton={false} variant="ghost" size="sm">
         {t('user.back')}
       </Button>
 

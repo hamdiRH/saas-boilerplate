@@ -50,3 +50,13 @@ export function assignableRoles(actorRole: string): ('admin' | 'member')[] {
   }
   return [];
 }
+
+export function displayRole(role: string): 'owner' | 'admin' | 'member' {
+  if (hasRole(role, 'owner')) {
+    return 'owner';
+  }
+  if (hasRole(role, 'admin')) {
+    return 'admin';
+  }
+  return 'member';
+}

@@ -8,31 +8,31 @@ import {
   Users,
 } from 'lucide-react';
 import type { Route } from 'next';
-import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { getFormatter, getTranslations, setRequestLocale } from 'next-intl/server';
+import { Suspense } from 'react';
 
+import { AreaChart } from '@/components/charts/area-chart';
+import { ChartCard } from '@/components/charts/chart-card';
+import { DonutChart } from '@/components/charts/donut-chart';
+import type { DonutSlice } from '@/components/charts/donut-chart';
 import { IconTile } from '@/components/layout/icon-tile';
 import { PageHeader } from '@/components/layout/page-header';
 import { StatCard } from '@/components/layout/stat-card';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { OrgActivityCard } from '@/components/org/org-activity-card';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { getOrgAnalytics } from '@/data/analytics';
 import { requireOrgMember } from '@/data/authz';
 import { getMembers, getPendingInvitations } from '@/data/organizations';
 import { tenantDb } from '@/data/tenant-db';
 import { Link } from '@/i18n/navigation';
+import { displayRole } from '@/libs/org-members';
 import { hasPermission } from '@/libs/permissions';
 
 const PREVIEW_LIMIT = 5;
 
-function initials(name: string) {
-  return name
-    .split(/\s+/u)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join('');
-}
+type RoleKey = 'owner' | 'admin' | 'member';
 
 export default async function OrgOverviewPage({
   params,
@@ -42,21 +42,51 @@ export default async function OrgOverviewPage({
   const { locale, orgSlug } = await params;
   setRequestLocale(locale as 'en' | 'fr');
   const { org, member } = await requireOrgMember(orgSlug);
-  const t = await getTranslations('org');
+  const [t, tCharts, format] = await Promise.all([
+    getTranslations('org'),
+    getTranslations('org.charts'),
+    getFormatter(),
+  ]);
   const canReadProjects = hasPermission(member.role, { project: ['read'] });
   const canInvite = hasPermission(member.role, { invitation: ['create'] });
-  const [members, projects, pending] = await Promise.all([
+  const [members, projects, pending, analytics] = await Promise.all([
     getMembers(org.id),
     canReadProjects
       ? tenantDb(org.id).projects.list({ page: 1, pageSize: PREVIEW_LIMIT })
       : { items: [], total: 0 },
     canInvite ? getPendingInvitations(org.id) : [],
+    getOrgAnalytics(org.id, canReadProjects),
   ]);
-  const role = t(`roles.${member.role as 'owner' | 'admin' | 'member'}`);
+  const role = t(`roles.${member.role as RoleKey}`);
   const base = `/dashboard/${orgSlug}`;
 
+  const dayLabels = analytics.days.map((day) =>
+    format.dateTime(new Date(`${day}T00:00:00.000Z`), {
+      day: 'numeric',
+      month: 'short',
+      timeZone: 'UTC',
+    }),
+  );
+  const joinedRecently = analytics.joinsPerDay.reduce((sum, value) => sum + value, 0);
+  const projectsRecently = analytics.projectsPerDay.reduce((sum, value) => sum + value, 0);
+  const trendFor = (count: number) =>
+    count > 0
+      ? { direction: 'up' as const, label: tCharts('gained', { count }) }
+      : { direction: 'flat' as const, label: tCharts('unchanged') };
+
+  const roleCounts: Record<RoleKey, number> = { admin: 0, member: 0, owner: 0 };
+  for (const item of members) {
+    const key = displayRole(item.role);
+    roleCounts[key] += 1;
+  }
+  const roleSlices: DonutSlice[] = [
+    { key: 'owner', label: t('roles.owner'), tone: 'brand', value: roleCounts.owner },
+    { key: 'admin', label: t('roles.admin'), tone: 'info', value: roleCounts.admin },
+    { key: 'member', label: t('roles.member'), tone: 'teal', value: roleCounts.member },
+  ];
+
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
+    <div className="mx-auto max-w-7xl space-y-6">
       <PageHeader
         icon={Crown}
         badge={<Badge>{role}</Badge>}
@@ -65,13 +95,21 @@ export default async function OrgOverviewPage({
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard icon={Users} label={t('overview.stats.members')} value={members.length} />
+        <StatCard
+          icon={Users}
+          label={t('overview.stats.members')}
+          value={members.length}
+          spark={analytics.membersTotal}
+          trend={trendFor(joinedRecently)}
+        />
         {canReadProjects ? (
           <StatCard
             icon={FolderKanban}
             tone="info"
             label={t('overview.stats.projects')}
             value={projects.total}
+            spark={analytics.projectsTotal}
+            trend={trendFor(projectsRecently)}
           />
         ) : null}
         {canInvite ? (
@@ -85,42 +123,60 @@ export default async function OrgOverviewPage({
         <StatCard icon={ShieldCheck} tone="success" label={t('overview.stats.role')} value={role} />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-5">
-        <Card className="lg:col-span-3">
-          <CardHeader>
-            <CardTitle>{t('overview.team.title')}</CardTitle>
-            <CardAction>
-              <Link
-                href={`${base}/members` as Route}
-                className="text-brand text-sm font-medium hover:underline"
-              >
-                {t('overview.team.viewAll')}
-              </Link>
-            </CardAction>
-          </CardHeader>
-          <CardContent>
-            <ul className="divide-border divide-y">
-              {members.slice(0, PREVIEW_LIMIT).map((item) => (
-                <li key={item.memberId} className="flex items-center gap-3 py-3">
-                  <Avatar className="size-9">
-                    <AvatarFallback variant="brand">
-                      {initials(item.name || item.email) || '?'}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium">{item.name || item.email}</p>
-                    <p className="text-muted-foreground truncate text-xs">{item.email}</p>
-                  </div>
-                  <Badge variant={item.role === 'member' ? 'secondary' : 'default'}>
-                    {t(`roles.${item.role as 'owner' | 'admin' | 'member'}`)}
-                  </Badge>
-                </li>
-              ))}
-            </ul>
-          </CardContent>
-        </Card>
+      <div className="grid gap-6 lg:grid-cols-3">
+        <ChartCard
+          className="lg:col-span-2"
+          title={tCharts('memberGrowth.title')}
+          description={tCharts('memberGrowth.description')}
+          action={<Badge variant="secondary">{tCharts('range')}</Badge>}
+        >
+          <AreaChart
+            caption={tCharts('memberGrowth.caption')}
+            labels={dayLabels}
+            tickLabels={dayLabels}
+            series={[
+              {
+                key: 'members',
+                label: tCharts('memberGrowth.members'),
+                tone: 'brand',
+                values: analytics.membersTotal,
+              },
+              ...(canReadProjects
+                ? [
+                    {
+                      key: 'projects',
+                      label: tCharts('memberGrowth.projects'),
+                      tone: 'info' as const,
+                      values: analytics.projectsTotal,
+                    },
+                  ]
+                : []),
+            ]}
+          />
+        </ChartCard>
 
-        <div className="space-y-6 lg:col-span-2">
+        <ChartCard title={tCharts('roles.title')} description={tCharts('roles.description')}>
+          <DonutChart
+            caption={tCharts('roles.caption')}
+            centerLabel={tCharts('roles.center')}
+            emptyLabel={tCharts('roles.empty')}
+            slices={roleSlices}
+            className="lg:flex-col"
+          />
+        </ChartCard>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-3">
+        <Suspense fallback={null}>
+          <OrgActivityCard
+            className="lg:col-span-2"
+            organizationId={org.id}
+            includeProjects={canReadProjects}
+            includeInvitations={canInvite}
+          />
+        </Suspense>
+
+        <div className="space-y-6">
           {canReadProjects ? (
             <Card>
               <CardHeader>
@@ -166,7 +222,7 @@ export default async function OrgOverviewPage({
               <CardTitle>{t('overview.actions.title')}</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+              <div className="grid gap-2">
                 {canInvite ? (
                   <Link
                     href={`${base}/members` as Route}

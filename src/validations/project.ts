@@ -24,6 +24,8 @@ export const updateProjectSchema = createProjectSchema.extend({ id: z.string().m
 export const deleteProjectSchema = z.object({ orgSlug: z.string().min(1), id: z.string().min(1) });
 export const projectListQuerySchema = z.object({
   q: z.string().trim().max(80, { message: 'validation.projectSearch' }).optional(),
+  status: z.enum(['active', 'archived']).optional(),
+  view: z.enum(['grid', 'list']).optional(),
   page: z
     .string()
     .regex(/^[0-9]+$/u, { message: 'validation.invalid' })

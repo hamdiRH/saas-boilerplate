@@ -28,6 +28,13 @@ describe('projectSchema', () => {
 });
 
 describe('projectListQuerySchema', () => {
+  it('accepts a status filter and a view mode', () => {
+    expect(projectListQuerySchema.parse({ status: 'archived', view: 'grid' })).toEqual({
+      status: 'archived',
+      view: 'grid',
+    });
+  });
+
   it('normalizes search text and parses a positive page number', () => {
     expect(projectListQuerySchema.parse({ page: '2', q: '  plans  ' })).toEqual({
       page: 2,
@@ -39,5 +46,7 @@ describe('projectListQuerySchema', () => {
     expect(projectListQuerySchema.safeParse({ q: ['one', 'two'] }).success).toBe(false);
     expect(projectListQuerySchema.safeParse({ q: 'x'.repeat(81) }).success).toBe(false);
     expect(projectListQuerySchema.safeParse({ page: '0' }).success).toBe(false);
+    expect(projectListQuerySchema.safeParse({ status: 'deleted' }).success).toBe(false);
+    expect(projectListQuerySchema.safeParse({ view: 'table' }).success).toBe(false);
   });
 });
