@@ -104,7 +104,8 @@
     "legal": "Legal",
     "terms": "Terms",
     "privacy": "Privacy",
-    "cookies": "Cookies"
+    "cookies": "Cookies",
+    "product": "Product"
   },
   "consent": {
     "title": "Your privacy choices",
@@ -124,41 +125,44 @@
   },
   "marketing": {
     "hero": {
-      "badge": "Open-source SaaS starter",
-      "title": "Ship your SaaS in days, not months",
-      "subtitle": "Authentication, organizations, roles, observability and a serious test suite — already wired, already secure.",
+      "badge": "The next-gen workspace",
+      "subtitle": "The all-in-one platform to manage your projects, collaborate with your team and grow your business.",
       "primary": "Get started",
-      "secondary": "See pricing"
+      "secondary": "See pricing",
+      "titleLead": "Work smarter.",
+      "titleAccent": "Achieve more."
     },
     "features": {
-      "title": "Everything a real product needs",
       "subtitle": "Opinionated where it matters, optional everywhere else.",
       "items": {
-        "auth": {
-          "title": "Modern authentication",
-          "body": "Email, magic links, social sign-in, passkeys and two-factor — with sensible defaults."
+        "projects": {
+          "title": "Project management",
+          "body": "Create, organize and archive projects inside every workspace, with status filters at a glance."
         },
-        "tenancy": {
-          "title": "Multi-tenant by design",
-          "body": "Organizations, invitations and roles, with tenant isolation proven by tests."
+        "collaboration": {
+          "title": "Team collaboration",
+          "body": "Invite teammates by email and follow who joined and what changed in a live activity feed."
         },
-        "i18n": {
-          "title": "Multilingual",
-          "body": "English and French out of the box, right-to-left ready, translations synced with Crowdin."
+        "analytics": {
+          "title": "Advanced analytics",
+          "body": "Growth, role and invitation charts built from your real workspace data."
         },
-        "quality": {
-          "title": "Quality gates",
-          "body": "Strict TypeScript plus unit, component, end-to-end and visual tests, enforced in CI."
+        "security": {
+          "title": "Enterprise security",
+          "body": "Passkeys, two-factor sign-in, a strict CSP and audit logs protect every account."
         },
-        "observability": {
-          "title": "Observable and secure",
-          "body": "Error tracking, structured logs, bot protection, a strict CSP and consent-aware analytics."
+        "permissions": {
+          "title": "Flexible permissions",
+          "body": "Owner, admin and member roles enforced on the server, down to each action."
         },
-        "performance": {
-          "title": "Fast by default",
-          "body": "Static marketing pages, small bundles and a Lighthouse score you can keep."
+        "architecture": {
+          "title": "Scalable architecture",
+          "body": "Multi-tenant by design, with tenant isolation proven by automated tests."
         }
-      }
+      },
+      "badge": "Powerful features",
+      "titleLead": "Everything you need in",
+      "titleAccent": "one powerful platform"
     },
     "faq": {
       "title": "Frequently asked questions",
@@ -186,9 +190,12 @@
       }
     },
     "cta": {
-      "title": "Ready to build?",
-      "body": "Create your account and have a running, multi-tenant app in minutes.",
-      "button": "Create your account"
+      "title": "Ready to get started?",
+      "body": "Create your workspace, invite your team and start shipping in minutes.",
+      "button": "Get started"
+    },
+    "stack": {
+      "title": "Built on a modern stack"
     }
   },
   "pricing": {

@@ -1,5 +1,7 @@
+import { ArrowRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
+import { RocketIllustration } from '@/components/marketing/rocket-illustration';
 import { buttonVariants } from '@/components/ui/button';
 import { Link } from '@/i18n/navigation';
 
@@ -7,12 +9,16 @@ export function CtaSection() {
   const t = useTranslations('marketing.cta');
 
   return (
-    <section className="mx-auto max-w-5xl px-4 py-20">
-      <div className="hero-glow surface rounded-2xl px-6 py-14 text-center">
-        <h2 className="text-title font-bold md:text-4xl">{t('title')}</h2>
-        <p className="text-muted-foreground mt-3">{t('body')}</p>
-        <Link href="/sign-up" prefetch={false} className={`${buttonVariants({ size: 'lg' })} mt-8`}>
+    <section className="mx-auto max-w-6xl px-4 py-20">
+      <div className="hero-glow surface border-brand/30 relative flex flex-col items-center gap-8 overflow-hidden rounded-2xl px-8 py-10 text-center md:flex-row md:text-start">
+        <RocketIllustration className="size-28 shrink-0 md:size-32" />
+        <div className="flex-1">
+          <h2 className="text-title font-bold">{t('title')}</h2>
+          <p className="text-muted-foreground mt-2 max-w-xl">{t('body')}</p>
+        </div>
+        <Link href="/sign-up" prefetch={false} className={buttonVariants({ size: 'lg' })}>
           {t('button')}
+          <ArrowRight data-icon="inline-end" className="rtl:rotate-180" />
         </Link>
       </div>
     </section>

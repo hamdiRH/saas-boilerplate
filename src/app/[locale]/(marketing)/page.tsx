@@ -7,6 +7,7 @@ import { CtaSection } from '@/components/marketing/cta-section';
 import { FAQ_KEYS, FaqSection } from '@/components/marketing/faq-section';
 import { FeatureGrid } from '@/components/marketing/feature-grid';
 import { HeroSection } from '@/components/marketing/hero-section';
+import { StackStrip } from '@/components/marketing/stack-strip';
 import { JsonLd } from '@/components/seo/json-ld';
 import { brand } from '@/config/brand';
 import { routing } from '@/i18n/routing';
@@ -43,6 +44,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         )}
       />
       <HeroSection />
+      <StackStrip />
       <FeatureGrid />
       <FaqSection />
       <CtaSection />

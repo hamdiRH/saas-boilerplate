@@ -1,7 +1,7 @@
-/* oxlint-disable shadcn/no-inline-styles -- ImageResponse requires inline styles for generated icons. */
+/* oxlint-disable shadcn/no-inline-styles, shadcn/no-raw-colors -- ImageResponse requires inline styles for generated icons. */
 import { ImageResponse } from 'next/og';
 
-import { brand } from '@/config/brand';
+import { MARK_GLYPH, MARK_GLYPH_TRANSFORM } from '@/libs/brand-mark';
 import { PWA_BRAND } from '@/libs/pwa/brand';
 
 export const size = { width: 512, height: 512 };
@@ -25,7 +25,10 @@ export default function Icon() {
         width: '100%',
       }}
     >
-      {brand.name.charAt(0).toUpperCase()}
+      <svg viewBox="0 0 32 32" width={399} height={399}>
+        <path d={MARK_GLYPH} transform={MARK_GLYPH_TRANSFORM} fill="#FFFFFF" />
+        <circle cx="25.6" cy="6.4" r="1.7" fill="#FFFFFF" />
+      </svg>
     </div>,
     size,
   );

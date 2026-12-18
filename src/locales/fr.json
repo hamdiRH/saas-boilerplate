@@ -104,7 +104,8 @@
     "legal": "Mentions légales",
     "terms": "Conditions",
     "privacy": "Confidentialité",
-    "cookies": "Cookies"
+    "cookies": "Cookies",
+    "product": "Produit"
   },
   "consent": {
     "title": "Vos choix de confidentialité",
@@ -124,41 +125,44 @@
   },
   "marketing": {
     "hero": {
-      "badge": "Starter SaaS open source",
-      "title": "Lancez votre SaaS en quelques jours, pas en quelques mois",
-      "subtitle": "Authentification, organisations, rôles, observabilité et une vraie batterie de tests — déjà branchés, déjà sécurisés.",
+      "badge": "Le workspace nouvelle génération",
+      "subtitle": "La plateforme tout-en-un pour gérer vos projets, collaborer avec votre équipe et faire croître votre activité.",
       "primary": "Commencer",
-      "secondary": "Voir les tarifs"
+      "secondary": "Voir les tarifs",
+      "titleLead": "Travaillez mieux.",
+      "titleAccent": "Accomplissez plus."
     },
     "features": {
-      "title": "Tout ce dont un vrai produit a besoin",
-      "subtitle": "Des choix tranchés là où ça compte, tout le reste est optionnel.",
+      "subtitle": "Opinionnée là où cela compte, optionnelle partout ailleurs.",
       "items": {
-        "auth": {
-          "title": "Authentification moderne",
-          "body": "E-mail, liens magiques, connexion sociale, clés d'accès et double authentification — avec des réglages sensés."
+        "projects": {
+          "title": "Gestion de projets",
+          "body": "Créez, organisez et archivez les projets de chaque espace, avec des filtres de statut en un coup d'œil."
         },
-        "tenancy": {
-          "title": "Multi-organisation par conception",
-          "body": "Organisations, invitations et rôles, avec une isolation entre organisations prouvée par des tests."
+        "collaboration": {
+          "title": "Collaboration d'équipe",
+          "body": "Invitez vos collègues par e-mail et suivez qui a rejoint l'équipe et ce qui a changé dans un fil d'activité."
         },
-        "i18n": {
-          "title": "Multilingue",
-          "body": "Anglais et français d'emblée, prêt pour l'écriture de droite à gauche, traductions synchronisées avec Crowdin."
+        "analytics": {
+          "title": "Analyses avancées",
+          "body": "Des graphiques de croissance, de rôles et d'invitations construits à partir de vos données réelles."
         },
-        "quality": {
-          "title": "Garde-fous qualité",
-          "body": "TypeScript strict et tests unitaires, de composants, de bout en bout et visuels, appliqués en CI."
+        "security": {
+          "title": "Sécurité professionnelle",
+          "body": "Passkeys, double authentification, CSP stricte et journaux d'audit protègent chaque compte."
         },
-        "observability": {
-          "title": "Observable et sécurisé",
-          "body": "Suivi d'erreurs, journaux structurés, protection anti-bots, CSP stricte et statistiques respectueuses du consentement."
+        "permissions": {
+          "title": "Permissions flexibles",
+          "body": "Rôles propriétaire, administrateur et membre appliqués côté serveur, action par action."
         },
-        "performance": {
-          "title": "Rapide par défaut",
-          "body": "Pages marketing statiques, bundles légers et un score Lighthouse que vous pouvez conserver."
+        "architecture": {
+          "title": "Architecture évolutive",
+          "body": "Multi-tenant dès la conception, avec une isolation des tenants prouvée par des tests automatisés."
         }
-      }
+      },
+      "badge": "Fonctionnalités puissantes",
+      "titleLead": "Tout ce qu'il vous faut dans",
+      "titleAccent": "une plateforme puissante"
     },
     "faq": {
       "title": "Questions fréquentes",
@@ -186,9 +190,12 @@
       }
     },
     "cta": {
-      "title": "Prêt à construire ?",
-      "body": "Créez votre compte et obtenez une application multi-organisation en quelques minutes.",
-      "button": "Créer votre compte"
+      "title": "Prêt à commencer ?",
+      "body": "Créez votre espace, invitez votre équipe et lancez-vous en quelques minutes.",
+      "button": "Commencer"
+    },
+    "stack": {
+      "title": "Construit sur une stack moderne"
     }
   },
   "pricing": {
