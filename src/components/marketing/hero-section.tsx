@@ -10,15 +10,18 @@ export function HeroSection() {
   const t = useTranslations('marketing.hero');
 
   return (
-    <section className="hero-glow overflow-hidden">
-      <div className="mx-auto grid max-w-6xl items-center gap-16 px-4 py-16 md:py-24 lg:grid-cols-2">
+    <section className="hero-glow relative overflow-hidden">
+      <div aria-hidden className="neon-grid absolute inset-0" />
+      <div aria-hidden className="neon-stars absolute inset-0" />
+      <div className="relative mx-auto grid max-w-6xl items-center gap-16 px-4 py-16 md:py-24 lg:grid-cols-2">
         <div>
           <Badge className="mb-6">
             <Sparkles data-icon="inline-start" />
             {t('badge')}
           </Badge>
           <h1 className="text-display font-bold text-balance">
-            {t('titleLead')} <span className="text-gradient-accent">{t('titleAccent')}</span>
+            {t('titleLead')}{' '}
+            <span className="text-gradient-accent neon-text">{t('titleAccent')}</span>
           </h1>
           <p className="text-muted-foreground mt-6 max-w-lg text-lg text-pretty">{t('subtitle')}</p>
           <div className="mt-9 flex flex-wrap gap-3">

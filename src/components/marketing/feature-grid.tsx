@@ -23,12 +23,12 @@ const FEATURES = [
   { key: 'architecture', icon: Cloud, tone: 'brand' },
 ] as const satisfies readonly { key: string; icon: LucideIcon; tone: Tone }[];
 
-const GLOW: Record<Tone, string> = {
-  brand: 'from-brand/35 to-brand/5 text-brand ring-brand/40 shadow-brand/30',
-  info: 'from-info/35 to-info/5 text-info ring-info/40 shadow-info/30',
-  success: 'from-success/35 to-success/5 text-success ring-success/40 shadow-success/30',
-  teal: 'from-teal/35 to-teal/5 text-teal ring-teal/40 shadow-teal/30',
-  warning: 'from-warning/35 to-warning/5 text-warning ring-warning/40 shadow-warning/30',
+const NEON: Record<Tone, string> = {
+  brand: 'neon-brand',
+  info: 'neon-info',
+  success: 'neon-success',
+  teal: 'neon-teal',
+  warning: 'neon-warning',
 };
 
 export function FeatureGrid() {
@@ -48,15 +48,18 @@ export function FeatureGrid() {
         </div>
         <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {FEATURES.map(({ icon: Icon, key, tone }) => (
-            <li key={key} className="surface feature-glow flex gap-4 rounded-2xl p-6">
+            <li
+              key={key}
+              className={cn(
+                'surface feature-glow neon-card flex gap-4 rounded-2xl p-6',
+                NEON[tone],
+              )}
+            >
               <span
                 aria-hidden
-                className={cn(
-                  'grid size-14 shrink-0 place-items-center rounded-2xl bg-linear-to-br shadow-lg ring-1 ring-inset',
-                  GLOW[tone],
-                )}
+                className="neon-tile grid size-14 shrink-0 place-items-center rounded-2xl"
               >
-                <Icon className="size-7 drop-shadow-md" strokeWidth={1.75} />
+                <Icon className="neon-icon size-7" strokeWidth={1.75} />
               </span>
               <div>
                 <h3 className="font-heading font-semibold">{t(`items.${key}.title`)}</h3>

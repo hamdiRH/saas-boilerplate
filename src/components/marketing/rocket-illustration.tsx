@@ -8,7 +8,11 @@ export function RocketIllustration({ className }: { className?: string }) {
   const flame = `${id}-flame`;
 
   return (
-    <svg viewBox="0 0 128 128" aria-hidden className={cn('overflow-visible', className)}>
+    <svg
+      viewBox="0 0 128 128"
+      aria-hidden
+      className={cn('text-brand neon-line overflow-visible', className)}
+    >
       <defs>
         <linearGradient id={body} x1="40" y1="20" x2="96" y2="100" gradientUnits="userSpaceOnUse">
           <stop stopColor="var(--color-primary-foreground)" />

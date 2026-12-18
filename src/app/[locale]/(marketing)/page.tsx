@@ -44,6 +44,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         )}
       />
       <HeroSection />
+      <div aria-hidden className="neon-divider mx-auto max-w-5xl" />
       <StackStrip />
       <FeatureGrid />
       <FaqSection />

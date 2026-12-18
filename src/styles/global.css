@@ -123,7 +123,7 @@
   width: 125%;
   aspect-ratio: 1;
   border-radius: 50%;
-  border: 1px solid oklch(from var(--brand) l c h / 45%);
+  border: 2px solid oklch(from var(--brand) l c h / 80%);
   background-image: radial-gradient(
     closest-side at 50% 85%,
     oklch(from var(--primary) l c h / 55%),
@@ -131,14 +131,128 @@
     transparent 100%
   );
   box-shadow:
-    inset 0 0 80px oklch(from var(--brand) l c h / 30%),
-    0 0 120px oklch(from var(--primary) l c h / 35%);
+    inset 0 0 90px oklch(from var(--brand) l c h / 45%),
+    0 0 24px oklch(from var(--brand) l c h / 70%),
+    0 0 140px oklch(from var(--primary) l c h / 55%);
 }
 
 @utility feature-glow {
   background-image:
     radial-gradient(120% 90% at 0% 0%, oklch(from var(--brand) l c h / 14%), transparent 60%),
     var(--surface-sheen);
+}
+
+@utility neon-brand {
+  --neon: var(--brand);
+}
+
+@utility neon-info {
+  --neon: var(--info);
+}
+
+@utility neon-success {
+  --neon: var(--success);
+}
+
+@utility neon-teal {
+  --neon: var(--teal);
+}
+
+@utility neon-warning {
+  --neon: var(--warning);
+}
+
+@utility neon-panel {
+  border: 1px solid oklch(from var(--neon, var(--brand)) calc(l + 0.08) c h / 95%);
+  box-shadow:
+    0 0 0 1px oklch(from var(--neon, var(--brand)) l c h / 30%),
+    0 0 22px oklch(from var(--neon, var(--brand)) l c h / 65%),
+    0 0 80px -8px oklch(from var(--neon, var(--brand)) l c h / 65%),
+    inset 0 0 34px oklch(from var(--neon, var(--brand)) l c h / 22%);
+}
+
+@utility neon-tile {
+  border: 1.5px solid oklch(from var(--neon, var(--brand)) calc(l + 0.08) c h);
+  background-image: radial-gradient(
+    circle at 50% 30%,
+    oklch(from var(--neon, var(--brand)) l c h / 38%),
+    oklch(from var(--neon, var(--brand)) l c h / 6%) 72%
+  );
+  box-shadow:
+    0 0 16px oklch(from var(--neon, var(--brand)) l c h / 80%),
+    0 0 48px -4px oklch(from var(--neon, var(--brand)) l c h / 70%),
+    inset 0 0 20px oklch(from var(--neon, var(--brand)) l c h / 45%);
+  color: oklch(from var(--neon, var(--brand)) calc(l + 0.1) c h);
+}
+
+@utility neon-icon {
+  filter: drop-shadow(0 0 3px currentColor) drop-shadow(0 0 10px currentColor);
+}
+
+@utility neon-line {
+  filter: drop-shadow(0 0 3px currentColor) drop-shadow(0 0 8px currentColor);
+}
+
+@utility neon-text {
+  filter: drop-shadow(0 0 10px oklch(from var(--brand) l c h / 90%))
+    drop-shadow(0 0 32px oklch(from var(--primary) l c h / 80%));
+}
+
+@utility neon-card {
+  border: 1px solid oklch(from var(--neon, var(--brand)) l c h / 50%);
+  box-shadow: 0 0 14px oklch(from var(--neon, var(--brand)) l c h / 18%);
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+  &:hover {
+    border-color: oklch(from var(--neon, var(--brand)) l c h / 80%);
+    box-shadow:
+      0 0 22px oklch(from var(--neon, var(--brand)) l c h / 35%),
+      inset 0 0 22px oklch(from var(--neon, var(--brand)) l c h / 10%);
+  }
+}
+
+@utility neon-divider {
+  height: 1px;
+  background-image: linear-gradient(
+    90deg,
+    transparent,
+    oklch(from var(--brand) l c h / 80%),
+    oklch(from var(--primary) l c h / 80%),
+    transparent
+  );
+  box-shadow: 0 0 18px oklch(from var(--brand) l c h / 70%);
+}
+
+@utility neon-grid {
+  background-image:
+    linear-gradient(oklch(from var(--brand) l c h / 12%) 1px, transparent 1px),
+    linear-gradient(90deg, oklch(from var(--brand) l c h / 12%) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, black, transparent 75%);
+}
+
+@utility neon-stars {
+  background-image:
+    radial-gradient(
+      1.5px 1.5px at 12% 22%,
+      oklch(from var(--brand) 0.95 0.05 h / 90%),
+      transparent
+    ),
+    radial-gradient(1px 1px at 34% 70%, oklch(from var(--brand) 0.95 0.05 h / 70%), transparent),
+    radial-gradient(
+      1.5px 1.5px at 58% 14%,
+      oklch(from var(--brand) 0.95 0.05 h / 80%),
+      transparent
+    ),
+    radial-gradient(1px 1px at 76% 48%, oklch(from var(--brand) 0.95 0.05 h / 70%), transparent),
+    radial-gradient(
+      1.5px 1.5px at 90% 80%,
+      oklch(from var(--brand) 0.95 0.05 h / 80%),
+      transparent
+    ),
+    radial-gradient(1px 1px at 22% 88%, oklch(from var(--brand) 0.95 0.05 h / 60%), transparent),
+    radial-gradient(1px 1px at 68% 90%, oklch(from var(--brand) 0.95 0.05 h / 60%), transparent);
 }
 
 @keyframes float-soft {

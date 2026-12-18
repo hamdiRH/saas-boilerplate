@@ -10,7 +10,7 @@ export function CtaSection() {
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-20">
-      <div className="hero-glow surface border-brand/30 relative flex flex-col items-center gap-8 overflow-hidden rounded-2xl px-8 py-10 text-center md:flex-row md:text-start">
+      <div className="hero-glow surface neon-panel relative flex flex-col items-center gap-8 overflow-hidden rounded-2xl px-8 py-10 text-center md:flex-row md:text-start">
         <RocketIllustration className="size-28 shrink-0 md:size-32" />
         <div className="flex-1">
           <h2 className="text-title font-bold">{t('title')}</h2>

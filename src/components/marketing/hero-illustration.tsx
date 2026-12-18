@@ -34,10 +34,11 @@ export function HeroIllustration({ className }: { className?: string }) {
   return (
     <div aria-hidden className={cn('relative mx-auto w-full max-w-2xl', className)}>
       <div className="hero-orb absolute start-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" />
+      <div className="hero-orb absolute start-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 scale-75 opacity-40" />
       <div className="bg-brand/25 absolute end-10 -top-6 size-40 rounded-full blur-3xl" />
 
       <div className="hero-tilt relative">
-        <div className="surface border-brand/30 shadow-glow overflow-hidden rounded-2xl border backdrop-blur">
+        <div className="surface neon-panel overflow-hidden rounded-2xl backdrop-blur">
           <div className="border-border flex items-center gap-3 border-b px-4 py-3">
             <span className="bg-brand/80 size-2.5 rounded-full" />
             <div className="bg-field text-muted-foreground flex h-7 flex-1 items-center gap-2 rounded-lg px-3">
@@ -54,7 +55,7 @@ export function HeroIllustration({ className }: { className?: string }) {
                   key={index}
                   className={cn(
                     'text-muted-foreground grid size-9 place-items-center rounded-lg',
-                    active && 'bg-gradient-brand text-primary-foreground shadow-glow',
+                    active && 'neon-tile neon-brand',
                   )}
                 >
                   <Icon className="size-4" />
@@ -83,32 +84,32 @@ export function HeroIllustration({ className }: { className?: string }) {
                     />
                   </div>
                 ))}
-                <div className="bg-field border-success/30 grid place-items-center rounded-xl border p-2.5">
-                  <span className="bg-success/15 text-success ring-success/40 grid size-12 place-items-center rounded-full ring-2">
-                    <Check className="size-6" />
+                <div className="bg-field neon-card neon-success grid place-items-center rounded-xl p-2.5">
+                  <span className="neon-tile neon-success grid size-12 place-items-center rounded-full">
+                    <Check className="neon-icon size-6" />
                   </span>
                 </div>
               </div>
 
-              <div className="bg-field border-border rounded-xl border p-3">
+              <div className="bg-field neon-card neon-brand rounded-xl p-3">
                 <div className="mb-1 flex items-center justify-between">
                   <span className="bg-muted block h-1.5 w-16 rounded-full" />
                   <span className="bg-brand-soft block h-4 w-9 rounded-full" />
                 </div>
                 <Sparkline
                   values={[2, 3, 3, 5, 4, 7, 6, 9, 8, 6, 9, 12, 10, 14, 13, 17]}
-                  className="h-24"
+                  className="neon-line h-24"
                 />
               </div>
             </div>
           </div>
         </div>
 
-        <div className="surface border-brand/40 shadow-glow animate-float absolute -end-4 -bottom-10 w-40 rounded-xl border p-3 backdrop-blur sm:-end-8">
+        <div className="surface neon-panel animate-float absolute -end-4 -bottom-10 w-40 rounded-xl border p-3 backdrop-blur sm:-end-8">
           <div className="flex items-center justify-between">
             <span className="bg-muted block h-1.5 w-14 rounded-full" />
-            <span className="bg-success/15 text-success grid size-6 place-items-center rounded-full">
-              <TrendingUp className="size-3.5" />
+            <span className="neon-tile neon-success grid size-6 place-items-center rounded-full">
+              <TrendingUp className="neon-icon size-3.5" />
             </span>
           </div>
           <div className="mt-3 flex items-end gap-1.5">
@@ -118,7 +119,7 @@ export function HeroIllustration({ className }: { className?: string }) {
                 className={cn(
                   'w-full rounded-t-sm',
                   height,
-                  index > 4 ? 'bg-gradient-brand' : 'bg-brand/50',
+                  index > 4 ? 'bg-gradient-brand shadow-glow' : 'bg-brand/50',
                 )}
               />
             ))}
