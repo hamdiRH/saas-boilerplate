@@ -14,7 +14,7 @@ const SiteFooter = () => {
       <div aria-hidden className="neon-divider" />
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 px-4 py-8">
         <Link href="/" className="inline-flex">
-          <Logo />
+          <Logo tagline />
         </Link>
         <nav
           aria-label={t('footer.product')}

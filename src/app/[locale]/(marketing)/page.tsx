@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 
 import { CtaSection } from '@/components/marketing/cta-section';
+import { DevSection } from '@/components/marketing/dev-section';
 import { FAQ_KEYS, FaqSection } from '@/components/marketing/faq-section';
 import { FeatureGrid } from '@/components/marketing/feature-grid';
 import { HeroSection } from '@/components/marketing/hero-section';
@@ -47,6 +48,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <div aria-hidden className="neon-divider mx-auto max-w-5xl" />
       <StackStrip />
       <FeatureGrid />
+      <DevSection />
       <FaqSection />
       <CtaSection />
     </>

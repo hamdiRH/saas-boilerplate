@@ -1,10 +1,10 @@
 import {
   ChartNoAxesColumnIncreasing,
-  CircleCheck,
-  CloudUpload,
-  Lock,
+  Globe,
+  Layers,
+  Puzzle,
+  Rocket,
   ShieldCheck,
-  Users,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -15,12 +15,12 @@ import { cn } from '@/utils/cn';
 type Tone = 'brand' | 'info' | 'success' | 'teal' | 'warning';
 
 const FEATURES = [
-  { key: 'projects', icon: CircleCheck, tone: 'brand' },
-  { key: 'collaboration', icon: Users, tone: 'info' },
+  { key: 'production', icon: Rocket, tone: 'brand' },
+  { key: 'security', icon: ShieldCheck, tone: 'info' },
   { key: 'analytics', icon: ChartNoAxesColumnIncreasing, tone: 'success' },
-  { key: 'security', icon: ShieldCheck, tone: 'warning' },
-  { key: 'permissions', icon: Lock, tone: 'teal' },
-  { key: 'architecture', icon: CloudUpload, tone: 'brand' },
+  { key: 'tenancy', icon: Layers, tone: 'warning' },
+  { key: 'i18n', icon: Globe, tone: 'teal' },
+  { key: 'extensible', icon: Puzzle, tone: 'brand' },
 ] as const satisfies readonly { key: string; icon: LucideIcon; tone: Tone }[];
 
 const NEON: Record<Tone, string> = {
@@ -35,7 +35,7 @@ export function FeatureGrid() {
   const t = useTranslations('marketing.features');
 
   return (
-    <section className="relative overflow-hidden">
+    <section id="features" className="relative scroll-mt-16 overflow-hidden">
       <div aria-hidden className="section-glow absolute inset-0" />
       <div className="relative mx-auto max-w-6xl px-4 py-20">
         <div className="mx-auto max-w-2xl text-center">
@@ -52,15 +52,15 @@ export function FeatureGrid() {
             <li
               key={key}
               className={cn(
-                'surface feature-glow neon-card flex gap-4 rounded-2xl p-6',
+                'surface feature-glow neon-card flex gap-4 rounded-2xl p-5',
                 NEON[tone],
               )}
             >
               <span
                 aria-hidden
-                className="neon-tile grid size-14 shrink-0 place-items-center rounded-2xl"
+                className="neon-tile grid size-12 shrink-0 place-items-center rounded-xl"
               >
-                <Icon className="neon-icon size-7" strokeWidth={2} />
+                <Icon className="neon-icon size-6" strokeWidth={2} />
               </span>
               <div>
                 <h3 className="font-heading font-semibold">{t(`items.${key}.title`)}</h3>

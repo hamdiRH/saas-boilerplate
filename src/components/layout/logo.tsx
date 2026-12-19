@@ -9,7 +9,7 @@ const TONES = {
   top: 'fill-mark-top',
 } as const;
 
-function LogoMark({ className }: { className?: string }) {
+export function LogoMark({ className }: { className?: string }) {
   return (
     <svg viewBox={MARK_VIEWBOX} aria-hidden className={cn('logo-mark size-9 shrink-0', className)}>
       {MARK_LAYERS.map((layer) => (

@@ -85,7 +85,8 @@
     "profile": "Profile",
     "security": "Security",
     "notifications": "Notifications",
-    "pwa": "App"
+    "pwa": "App",
+    "features": "Features"
   },
   "theme": {
     "toggle": "Toggle theme",
@@ -125,44 +126,49 @@
   },
   "marketing": {
     "hero": {
-      "badge": "The next-gen workspace",
-      "subtitle": "The all-in-one platform to manage your projects, collaborate with your team and grow your business.",
+      "badge": "Next.js 16 · Open source",
+      "subtitle": "The Next.js boilerplate for modern SaaS. Ship your product faster with multi-tenant workspaces, secure sign-in and a polished UI already in place.",
       "primary": "Get started",
       "secondary": "See pricing",
       "titleLead": "Work smarter.",
-      "titleAccent": "Achieve more.",
+      "titleAccent": "Build faster.",
       "points": {
         "tenant": "Multi-tenant workspaces",
         "security": "Passkeys and two-factor sign-in",
         "languages": "English and French"
+      },
+      "chips": {
+        "deploy": "Deploy faster",
+        "secure": "Secure by default",
+        "scale": "Scale easily"
       }
     },
     "features": {
-      "subtitle": "Opinionated where it matters, optional everywhere else.",
+      "subtitle": "A complete, modern and scalable foundation to build and grow your SaaS product.",
       "items": {
-        "projects": {
-          "title": "Project management",
-          "body": "Create, organize and archive projects inside every workspace, with status filters at a glance."
+        "production": {
+          "title": "Production-ready",
+          "body": "Strict TypeScript, tests, migrations and a launch checklist so you start from a solid foundation."
         },
-        "collaboration": {
-          "title": "Team collaboration",
-          "body": "Invite teammates by email and follow who joined and what changed in a live activity feed."
+        "security": {
+          "title": "Enterprise-grade security",
+          "body": "Passkeys, two-factor sign-in, a strict CSP, audit logs and server-side role checks."
         },
         "analytics": {
           "title": "Advanced analytics",
           "body": "Growth, role and invitation charts built from your real workspace data."
         },
-        "security": {
-          "title": "Enterprise security",
-          "body": "Passkeys, two-factor sign-in, a strict CSP and audit logs protect every account."
+        "tenancy": {
+          "title": "Multi-tenancy",
+          "body": "Organizations with isolated data, invitations and roles, proven by automated tests."
         },
-        "permissions": {
-          "title": "Flexible permissions",
-          "body": "Owner, admin and member roles enforced on the server, down to each action."
+        "i18n": {
+          "title": "Internationalization",
+          "body": "English and French included, with locale-aware routing and layouts that mirror for right-to-left."
         },
-        "architecture": {
-          "title": "Scalable architecture",
-          "body": "Multi-tenant by design, with tenant isolation proven by automated tests."
+        "extensible": {
+          "title": "Extensible architecture",
+          "body": "Every integration sits behind a small adapter you can switch off or delete."
         }
       },
       "badge": "Powerful features",
@@ -195,12 +201,23 @@
       }
     },
     "cta": {
-      "title": "Ready to get started?",
-      "body": "Create your workspace, invite your team and start shipping in minutes.",
+      "title": "Ready to build something amazing?",
+      "body": "Create your workspace and start shipping your SaaS today.",
       "button": "Get started"
     },
     "stack": {
       "title": "Built on a modern stack"
+    },
+    "dev": {
+      "badge": "Developer first",
+      "titleLead": "Beautiful DX,",
+      "titleAccent": "built for developers",
+      "body": "Hot reloading, an embedded database that needs no setup and one command that runs every check.",
+      "points": {
+        "typescript": "Strict TypeScript everywhere",
+        "database": "Embedded database, zero setup",
+        "check": "One command runs every check"
+      }
     }
   },
   "pricing": {

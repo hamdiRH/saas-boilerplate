@@ -1,6 +1,8 @@
 import {
   ChartNoAxesColumn,
   Check,
+  Rocket,
+  ShieldCheck,
   FolderKanban,
   LayoutDashboard,
   Search,
@@ -9,6 +11,7 @@ import {
   Users,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 import { Sparkline } from '@/components/charts/sparkline';
 import { IconTile } from '@/components/layout/icon-tile';
@@ -31,6 +34,8 @@ const TILES: { icon: LucideIcon; tone: IconTone; spark: number[] }[] = [
 const GROWTH_BARS = ['h-3', 'h-5', 'h-4', 'h-7', 'h-6', 'h-9', 'h-11'];
 
 export function HeroIllustration({ className }: { className?: string }) {
+  const t = useTranslations('marketing.hero.chips');
+
   return (
     <div aria-hidden className={cn('animate-rise relative mx-auto w-full max-w-3xl', className)}>
       <div className="hero-orb absolute start-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" />
@@ -38,7 +43,7 @@ export function HeroIllustration({ className }: { className?: string }) {
       <div className="bg-brand/25 absolute end-10 -top-6 size-40 rounded-full blur-3xl" />
 
       <div className="hero-tilt relative">
-        <div className="surface neon-edge overflow-hidden rounded-2xl backdrop-blur">
+        <div className="glass-panel shadow-glow overflow-hidden rounded-2xl">
           <div className="border-border flex items-center gap-3 border-b px-4 py-3">
             <span className="bg-brand/80 size-2.5 rounded-full" />
             <div className="bg-field text-muted-foreground flex h-7 flex-1 items-center gap-2 rounded-lg px-3">
@@ -105,9 +110,23 @@ export function HeroIllustration({ className }: { className?: string }) {
           </div>
         </div>
 
-        <div className="surface neon-panel animate-float absolute -end-4 -bottom-10 w-40 rounded-xl border p-3 backdrop-blur sm:-end-8">
-          <div className="flex items-center justify-between">
-            <span className="bg-muted block h-1.5 w-14 rounded-full" />
+        <div className="glass-panel animate-float-late absolute -end-2 -top-14 flex items-center gap-2.5 rounded-xl px-4 py-2.5 text-sm font-semibold sm:-end-6">
+          <span className="neon-tile neon-brand grid size-8 place-items-center rounded-lg">
+            <Rocket className="neon-icon size-4" />
+          </span>
+          {t('deploy')}
+        </div>
+
+        <div className="glass-panel animate-float absolute -start-6 -bottom-8 flex items-center gap-2.5 rounded-xl px-4 py-2.5 text-sm font-semibold">
+          <span className="neon-tile neon-info grid size-8 place-items-center rounded-lg">
+            <ShieldCheck className="neon-icon size-4" />
+          </span>
+          {t('secure')}
+        </div>
+
+        <div className="glass-panel animate-float absolute -end-4 -bottom-10 w-44 rounded-xl p-3 sm:-end-8">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold">{t('scale')}</span>
             <span className="neon-tile neon-success grid size-6 place-items-center rounded-full">
               <TrendingUp className="neon-icon size-3.5" />
             </span>

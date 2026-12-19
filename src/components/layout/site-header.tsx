@@ -14,6 +14,7 @@ const SiteHeader = () => {
   const t = useTranslations();
   const links: readonly NavLink[] = [
     { href: '/', label: t('nav.home') },
+    { href: '/#features', label: t('nav.features') },
     { href: '/pricing', label: t('nav.pricing') },
     { href: '/about', label: t('nav.about') },
     { href: '/contact', label: t('nav.contact') },

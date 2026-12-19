@@ -85,7 +85,8 @@
     "profile": "Profil",
     "security": "Sécurité",
     "notifications": "Notifications",
-    "pwa": "Application"
+    "pwa": "Application",
+    "features": "Fonctionnalités"
   },
   "theme": {
     "toggle": "Changer de thème",
@@ -125,44 +126,49 @@
   },
   "marketing": {
     "hero": {
-      "badge": "Le workspace nouvelle génération",
-      "subtitle": "La plateforme tout-en-un pour gérer vos projets, collaborer avec votre équipe et faire croître votre activité.",
+      "badge": "Next.js 16 · Open source",
+      "subtitle": "Le boilerplate Next.js pour les SaaS modernes. Lancez votre produit plus vite avec des espaces multi-organisations, une connexion sécurisée et une interface soignée déjà en place.",
       "primary": "Commencer",
       "secondary": "Voir les tarifs",
       "titleLead": "Travaillez mieux.",
-      "titleAccent": "Accomplissez plus.",
+      "titleAccent": "Construisez plus vite.",
       "points": {
         "tenant": "Espaces de travail multi-organisations",
         "security": "Passkeys et connexion en deux étapes",
         "languages": "Anglais et français"
+      },
+      "chips": {
+        "deploy": "Déployez plus vite",
+        "secure": "Sécurisé par défaut",
+        "scale": "Évoluez facilement"
       }
     },
     "features": {
-      "subtitle": "Opinionnée là où cela compte, optionnelle partout ailleurs.",
+      "subtitle": "Une base complète, moderne et évolutive pour construire et développer votre produit SaaS.",
       "items": {
-        "projects": {
-          "title": "Gestion de projets",
-          "body": "Créez, organisez et archivez les projets de chaque espace, avec des filtres de statut en un coup d'œil."
+        "production": {
+          "title": "Prêt pour la production",
+          "body": "TypeScript strict, tests, migrations et liste de lancement : vous partez sur des bases solides."
         },
-        "collaboration": {
-          "title": "Collaboration d'équipe",
-          "body": "Invitez vos collègues par e-mail et suivez qui a rejoint l'équipe et ce qui a changé dans un fil d'activité."
+        "security": {
+          "title": "Sécurité professionnelle",
+          "body": "Passkeys, double authentification, CSP stricte, journaux d'audit et contrôle des rôles côté serveur."
         },
         "analytics": {
           "title": "Analyses avancées",
           "body": "Des graphiques de croissance, de rôles et d'invitations construits à partir de vos données réelles."
         },
-        "security": {
-          "title": "Sécurité professionnelle",
-          "body": "Passkeys, double authentification, CSP stricte et journaux d'audit protègent chaque compte."
+        "tenancy": {
+          "title": "Multi-organisations",
+          "body": "Des organisations aux données isolées, avec invitations et rôles, prouvées par des tests automatisés."
         },
-        "permissions": {
-          "title": "Permissions flexibles",
-          "body": "Rôles propriétaire, administrateur et membre appliqués côté serveur, action par action."
+        "i18n": {
+          "title": "Internationalisation",
+          "body": "Anglais et français inclus, avec routage par langue et mises en page qui s'inversent pour l'écriture de droite à gauche."
         },
-        "architecture": {
-          "title": "Architecture évolutive",
-          "body": "Multi-tenant dès la conception, avec une isolation des tenants prouvée par des tests automatisés."
+        "extensible": {
+          "title": "Architecture extensible",
+          "body": "Chaque intégration vit derrière un petit adaptateur que vous pouvez désactiver ou supprimer."
         }
       },
       "badge": "Fonctionnalités puissantes",
@@ -195,12 +201,23 @@
       }
     },
     "cta": {
-      "title": "Prêt à commencer ?",
-      "body": "Créez votre espace, invitez votre équipe et lancez-vous en quelques minutes.",
+      "title": "Prêt à construire quelque chose d'incroyable ?",
+      "body": "Créez votre espace et lancez votre SaaS dès aujourd'hui.",
       "button": "Commencer"
     },
     "stack": {
       "title": "Construit sur une stack moderne"
+    },
+    "dev": {
+      "badge": "Pensé pour les développeurs",
+      "titleLead": "Une expérience développeur",
+      "titleAccent": "soignée",
+      "body": "Rechargement à chaud, base de données embarquée sans installation et une seule commande pour tout vérifier.",
+      "points": {
+        "typescript": "TypeScript strict partout",
+        "database": "Base embarquée, zéro configuration",
+        "check": "Une commande lance toutes les vérifications"
+      }
     }
   },
   "pricing": {

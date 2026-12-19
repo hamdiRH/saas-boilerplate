@@ -17,7 +17,7 @@ async function readStructuredData(page: Page): Promise<StructuredData[]> {
 test('home page renders', async ({ page }) => {
   await page.goto('/');
   await expect(page).toHaveTitle(/Nexora/u);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Work smarter. Achieve more.');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Work smarter. Build faster.');
 });
 
 test('marketing pages render safe, localized structured data', async ({ page }) => {
