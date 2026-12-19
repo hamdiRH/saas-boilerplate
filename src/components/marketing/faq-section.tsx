@@ -8,11 +8,11 @@ export function FaqSection() {
   const t = useTranslations('marketing.faq');
 
   return (
-    <section className="mx-auto max-w-3xl px-4 py-20">
+    <section className="mx-auto max-w-3xl px-4 py-16">
       <h2 className="text-center text-3xl font-semibold tracking-tight">{t('title')}</h2>
-      <div className="surface divide-border mt-10 divide-y rounded-xl">
+      <div className="surface neon-card neon-brand divide-border mt-10 divide-y overflow-hidden rounded-2xl">
         {FAQ_KEYS.map((key) => (
-          <details key={key} className="group p-4">
+          <details key={key} className="group hover:bg-accent/40 p-5 transition-colors">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium">
               {t(`items.${key}.q`, { appName: brand.name })}
               <span

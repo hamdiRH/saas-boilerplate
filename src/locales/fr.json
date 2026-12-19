@@ -130,7 +130,12 @@
       "primary": "Commencer",
       "secondary": "Voir les tarifs",
       "titleLead": "Travaillez mieux.",
-      "titleAccent": "Accomplissez plus."
+      "titleAccent": "Accomplissez plus.",
+      "points": {
+        "tenant": "Espaces de travail multi-organisations",
+        "security": "Passkeys et connexion en deux étapes",
+        "languages": "Anglais et français"
+      }
     },
     "features": {
       "subtitle": "Opinionnée là où cela compte, optionnelle partout ailleurs.",

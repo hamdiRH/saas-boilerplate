@@ -130,7 +130,12 @@
       "primary": "Get started",
       "secondary": "See pricing",
       "titleLead": "Work smarter.",
-      "titleAccent": "Achieve more."
+      "titleAccent": "Achieve more.",
+      "points": {
+        "tenant": "Multi-tenant workspaces",
+        "security": "Passkeys and two-factor sign-in",
+        "languages": "English and French"
+      }
     },
     "features": {
       "subtitle": "Opinionated where it matters, optional everywhere else.",

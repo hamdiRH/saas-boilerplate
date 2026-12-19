@@ -6,15 +6,15 @@ export function StackStrip() {
   const t = useTranslations('marketing.stack');
 
   return (
-    <section aria-labelledby="stack-title" className="mx-auto max-w-6xl px-4 py-12 text-center">
+    <section aria-labelledby="stack-title" className="mx-auto max-w-6xl px-4 py-14 text-center">
       <h2 id="stack-title" className="text-muted-foreground text-sm">
         {t('title')}
       </h2>
-      <ul className="mt-6 flex flex-wrap items-center justify-center gap-x-10 gap-y-4">
+      <ul className="mt-6 flex flex-wrap items-center justify-center gap-3">
         {STACK.map((name) => (
           <li
             key={name}
-            className="font-heading text-muted-foreground hover:text-foreground text-xl font-semibold tracking-tight transition-colors"
+            className="neon-chip font-heading text-muted-foreground hover:text-foreground rounded-full px-5 py-2 text-base font-semibold tracking-tight"
           >
             {name}
           </li>

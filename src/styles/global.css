@@ -214,8 +214,10 @@
   box-shadow: 0 0 14px oklch(from var(--neon, var(--brand)) l c h / 18%);
   transition:
     border-color 0.2s,
-    box-shadow 0.2s;
+    box-shadow 0.2s,
+    translate 0.2s;
   &:hover {
+    translate: 0 -2px;
     border-color: oklch(from var(--neon, var(--brand)) l c h / 80%);
     box-shadow:
       0 0 22px oklch(from var(--neon, var(--brand)) l c h / 35%),
@@ -264,6 +266,43 @@
     ),
     radial-gradient(1px 1px at 22% 88%, oklch(from var(--brand) 0.95 0.05 h / 60%), transparent),
     radial-gradient(1px 1px at 68% 90%, oklch(from var(--brand) 0.95 0.05 h / 60%), transparent);
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    translate: 0 28px;
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    filter: blur(0);
+  }
+}
+
+@utility animate-rise {
+  animation: rise-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@utility section-glow {
+  background-image:
+    radial-gradient(50% 40% at 15% 10%, oklch(0.66 0.27 295 / 16%), transparent 70%),
+    radial-gradient(45% 40% at 90% 60%, oklch(0.64 0.23 255 / 14%), transparent 70%),
+    radial-gradient(40% 35% at 40% 90%, oklch(0.8 0.15 205 / 9%), transparent 70%);
+  mask-image: linear-gradient(transparent, black 25%, black 75%, transparent);
+}
+
+@utility neon-chip {
+  border: 1px solid oklch(from var(--brand) l c h / 35%);
+  background-color: oklch(from var(--brand) l c h / 6%);
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+  &:hover {
+    border-color: oklch(from var(--brand) l c h / 80%);
+    box-shadow: 0 0 18px oklch(from var(--brand) l c h / 45%);
+  }
 }
 
 @keyframes float-soft {

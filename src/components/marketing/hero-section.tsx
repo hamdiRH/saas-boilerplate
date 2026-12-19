@@ -1,4 +1,4 @@
-import { ArrowRight, Sparkles } from 'lucide-react';
+import { ArrowRight, Check, Sparkles } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import { HeroIllustration } from '@/components/marketing/hero-illustration';
@@ -8,12 +8,13 @@ import { Link } from '@/i18n/navigation';
 
 export function HeroSection() {
   const t = useTranslations('marketing.hero');
+  const points = ['tenant', 'security', 'languages'] as const;
 
   return (
     <section className="hero-glow relative overflow-hidden">
       <div aria-hidden className="neon-grid absolute inset-0" />
       <div aria-hidden className="neon-stars absolute inset-0" />
-      <div className="relative mx-auto grid max-w-6xl items-center gap-16 px-4 py-16 md:py-24 lg:grid-cols-2">
+      <div className="relative mx-auto grid max-w-6xl items-center gap-16 px-4 py-20 md:py-32 lg:grid-cols-2">
         <div>
           <Badge className="mb-6">
             <Sparkles data-icon="inline-start" />
@@ -33,6 +34,14 @@ export function HeroSection() {
               {t('secondary')}
             </Link>
           </div>
+          <ul className="text-muted-foreground mt-10 flex flex-wrap gap-x-6 gap-y-3 text-sm">
+            {points.map((key) => (
+              <li key={key} className="flex items-center gap-2">
+                <Check aria-hidden className="text-success size-4" />
+                {t(`points.${key}`)}
+              </li>
+            ))}
+          </ul>
         </div>
         <HeroIllustration className="mb-10 lg:mb-0" />
       </div>

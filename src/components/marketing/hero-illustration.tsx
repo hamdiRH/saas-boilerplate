@@ -32,7 +32,7 @@ const GROWTH_BARS = ['h-3', 'h-5', 'h-4', 'h-7', 'h-6', 'h-9', 'h-11'];
 
 export function HeroIllustration({ className }: { className?: string }) {
   return (
-    <div aria-hidden className={cn('relative mx-auto w-full max-w-2xl', className)}>
+    <div aria-hidden className={cn('animate-rise relative mx-auto w-full max-w-3xl', className)}>
       <div className="hero-orb absolute start-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" />
       <div className="hero-orb absolute start-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 scale-75 opacity-40" />
       <div className="bg-brand/25 absolute end-10 -top-6 size-40 rounded-full blur-3xl" />

@@ -35,8 +35,9 @@ export function FeatureGrid() {
   const t = useTranslations('marketing.features');
 
   return (
-    <section>
-      <div className="mx-auto max-w-6xl px-4 py-20">
+    <section className="relative overflow-hidden">
+      <div aria-hidden className="section-glow absolute inset-0" />
+      <div className="relative mx-auto max-w-6xl px-4 py-20">
         <div className="mx-auto max-w-2xl text-center">
           <Badge variant="outline" className="mb-5">
             {t('badge')}
