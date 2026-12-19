@@ -255,7 +255,9 @@
         "f2": "Unlimited members",
         "f3": "Priority support"
       }
-    }
+    },
+    "badge": "Pricing",
+    "popular": "Most popular"
   },
   "about": {
     "title": "About {appName}",
@@ -269,7 +271,9 @@
       "p1": "Secure by default, with decisions written down.",
       "p2": "Optional integrations: nothing is forced on you.",
       "p3": "Everything is tested, from components to whole user journeys."
-    }
+    },
+    "badge": "About",
+    "missionLabel": "Mission"
   },
   "legal": {
     "notice": "This page is a template, not legal advice. Have it reviewed by a qualified lawyer before you publish it.",
@@ -331,7 +335,8 @@
         "body": "Short recordings around errors, with text and media masked. Off until you agree."
       },
       "manage": "Change your choices"
-    }
+    },
+    "badge": "Legal"
   },
   "auth": {
     "layout": {
@@ -894,7 +899,10 @@
     "email": "Email",
     "message": "Message",
     "send": "Send message",
-    "success": "Thanks! We received your message."
+    "success": "Thanks! We received your message.",
+    "badge": "Contact",
+    "directTitle": "Prefer email?",
+    "directBody": "Write to us directly and we will reply as soon as we can."
   },
   "validation": {
     "required": "This field is required",

@@ -1,6 +1,7 @@
 import { useTranslations } from 'next-intl';
 
 import { CookieSettingsButton } from '@/components/consent/cookie-settings-button';
+import { PageHero } from '@/components/marketing/page-hero';
 import { brand } from '@/config/brand';
 
 export type LegalDoc = 'terms' | 'privacy' | 'cookies';
@@ -45,25 +46,32 @@ export function LegalPage({ doc }: { doc: LegalDoc }) {
   }
 
   return (
-    <article className="mx-auto max-w-3xl space-y-8 px-4 py-16">
-      <p role="note" className="surface rounded-xl p-4 text-sm">
-        {t('notice')}
-      </p>
-      <header>
-        <h1 className="text-title font-bold md:text-4xl">{title}</h1>
-        <p className="text-muted-foreground mt-2 text-sm">{t('updated')}</p>
-      </header>
-      {sections.map(({ title: sectionTitle, body }, index) => (
-        <section key={index}>
-          <h2 className="text-xl font-semibold">{sectionTitle}</h2>
-          <p className="text-muted-foreground mt-2">{body}</p>
-        </section>
-      ))}
-      {doc === 'cookies' ? (
-        <p>
-          <CookieSettingsButton className="font-medium underline" label={t('cookies.manage')} />
+    <>
+      <PageHero badge={t('badge')} title={title} description={t('updated')} />
+      <article className="mx-auto max-w-3xl space-y-5 px-4 pb-20">
+        <p role="note" className="surface neon-card neon-warning rounded-2xl p-4 text-sm">
+          {t('notice')}
         </p>
-      ) : null}
-    </article>
+        {sections.map(({ title: sectionTitle, body }, index) => (
+          <section key={index} className="glass-panel flex gap-4 rounded-2xl p-6">
+            <span
+              aria-hidden
+              className="neon-tile neon-brand grid size-9 shrink-0 place-items-center rounded-lg text-sm font-semibold"
+            >
+              {index + 1}
+            </span>
+            <div>
+              <h2 className="font-heading text-xl font-semibold">{sectionTitle}</h2>
+              <p className="text-muted-foreground mt-2">{body}</p>
+            </div>
+          </section>
+        ))}
+        {doc === 'cookies' ? (
+          <p>
+            <CookieSettingsButton className="font-medium underline" label={t('cookies.manage')} />
+          </p>
+        ) : null}
+      </article>
+    </>
   );
 }

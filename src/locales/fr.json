@@ -255,7 +255,9 @@
         "f2": "Membres illimités",
         "f3": "Support prioritaire"
       }
-    }
+    },
+    "badge": "Tarifs",
+    "popular": "Le plus populaire"
   },
   "about": {
     "title": "À propos de {appName}",
@@ -269,7 +271,9 @@
       "p1": "Sécurisé par défaut, avec des décisions documentées.",
       "p2": "Intégrations optionnelles : rien ne vous est imposé.",
       "p3": "Tout est testé, des composants aux parcours complets."
-    }
+    },
+    "badge": "À propos",
+    "missionLabel": "Mission"
   },
   "legal": {
     "notice": "Cette page est un modèle, pas un avis juridique. Faites-la relire par un juriste avant de la publier.",
@@ -331,7 +335,8 @@
         "body": "Courts enregistrements autour des erreurs, textes et médias masqués. Désactivés tant que vous n'avez pas accepté."
       },
       "manage": "Modifier vos choix"
-    }
+    },
+    "badge": "Mentions légales"
   },
   "auth": {
     "layout": {
@@ -894,7 +899,10 @@
     "email": "E-mail",
     "message": "Message",
     "send": "Envoyer le message",
-    "success": "Merci ! Nous avons bien reçu votre message."
+    "success": "Merci ! Nous avons bien reçu votre message.",
+    "badge": "Contact",
+    "directTitle": "Vous préférez l'e-mail ?",
+    "directBody": "Écrivez-nous directement, nous répondrons dès que possible."
   },
   "validation": {
     "required": "Ce champ est obligatoire",
