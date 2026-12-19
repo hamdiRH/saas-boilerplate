@@ -38,7 +38,7 @@ export function HeroIllustration({ className }: { className?: string }) {
       <div className="bg-brand/25 absolute end-10 -top-6 size-40 rounded-full blur-3xl" />
 
       <div className="hero-tilt relative">
-        <div className="surface neon-panel overflow-hidden rounded-2xl backdrop-blur">
+        <div className="surface neon-edge overflow-hidden rounded-2xl backdrop-blur">
           <div className="border-border flex items-center gap-3 border-b px-4 py-3">
             <span className="bg-brand/80 size-2.5 rounded-full" />
             <div className="bg-field text-muted-foreground flex h-7 flex-1 items-center gap-2 rounded-lg px-3">

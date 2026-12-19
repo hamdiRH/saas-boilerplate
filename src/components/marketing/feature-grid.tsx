@@ -1,8 +1,8 @@
 import {
   ChartNoAxesColumnIncreasing,
-  ClipboardCheck,
-  Cloud,
-  LockKeyhole,
+  CircleCheck,
+  CloudUpload,
+  Lock,
   ShieldCheck,
   Users,
 } from 'lucide-react';
@@ -15,12 +15,12 @@ import { cn } from '@/utils/cn';
 type Tone = 'brand' | 'info' | 'success' | 'teal' | 'warning';
 
 const FEATURES = [
-  { key: 'projects', icon: ClipboardCheck, tone: 'brand' },
+  { key: 'projects', icon: CircleCheck, tone: 'brand' },
   { key: 'collaboration', icon: Users, tone: 'info' },
   { key: 'analytics', icon: ChartNoAxesColumnIncreasing, tone: 'success' },
   { key: 'security', icon: ShieldCheck, tone: 'warning' },
-  { key: 'permissions', icon: LockKeyhole, tone: 'teal' },
-  { key: 'architecture', icon: Cloud, tone: 'brand' },
+  { key: 'permissions', icon: Lock, tone: 'teal' },
+  { key: 'architecture', icon: CloudUpload, tone: 'brand' },
 ] as const satisfies readonly { key: string; icon: LucideIcon; tone: Tone }[];
 
 const NEON: Record<Tone, string> = {
@@ -59,7 +59,7 @@ export function FeatureGrid() {
                 aria-hidden
                 className="neon-tile grid size-14 shrink-0 place-items-center rounded-2xl"
               >
-                <Icon className="neon-icon size-7" strokeWidth={1.75} />
+                <Icon className="neon-icon size-7" strokeWidth={2} />
               </span>
               <div>
                 <h3 className="font-heading font-semibold">{t(`items.${key}.title`)}</h3>

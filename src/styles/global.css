@@ -143,23 +143,23 @@
 }
 
 @utility neon-brand {
-  --neon: var(--brand);
+  --neon: oklch(0.66 0.27 295);
 }
 
 @utility neon-info {
-  --neon: var(--info);
+  --neon: oklch(0.64 0.23 255);
 }
 
 @utility neon-success {
-  --neon: var(--success);
+  --neon: oklch(0.8 0.25 155);
 }
 
 @utility neon-teal {
-  --neon: var(--teal);
+  --neon: oklch(0.82 0.15 205);
 }
 
 @utility neon-warning {
-  --neon: var(--warning);
+  --neon: oklch(0.76 0.19 55);
 }
 
 @utility neon-panel {
@@ -173,16 +173,27 @@
 
 @utility neon-tile {
   border: 1.5px solid oklch(from var(--neon, var(--brand)) calc(l + 0.08) c h);
+  background-color: oklch(0.16 0.04 275);
   background-image: radial-gradient(
-    circle at 50% 30%,
-    oklch(from var(--neon, var(--brand)) l c h / 38%),
-    oklch(from var(--neon, var(--brand)) l c h / 6%) 72%
+    circle at 50% 35%,
+    oklch(from var(--neon, var(--brand)) l c h / 26%),
+    oklch(from var(--neon, var(--brand)) l c h / 4%) 75%
   );
   box-shadow:
     0 0 16px oklch(from var(--neon, var(--brand)) l c h / 80%),
     0 0 48px -4px oklch(from var(--neon, var(--brand)) l c h / 70%),
     inset 0 0 20px oklch(from var(--neon, var(--brand)) l c h / 45%);
-  color: oklch(from var(--neon, var(--brand)) calc(l + 0.1) c h);
+  color: var(--neon, var(--brand));
+}
+
+@utility neon-edge {
+  border: 1.5px solid oklch(0.72 0.2 250);
+  box-shadow:
+    0 0 0 1px oklch(0.62 0.23 255 / 40%),
+    0 0 14px oklch(0.68 0.22 250 / 90%),
+    0 0 42px oklch(0.6 0.23 255 / 70%),
+    0 0 110px -10px oklch(0.55 0.27 295 / 80%),
+    inset 0 0 28px oklch(0.62 0.23 255 / 28%);
 }
 
 @utility neon-icon {
