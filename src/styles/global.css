@@ -305,6 +305,35 @@
   }
 }
 
+@utility fill-mark-top {
+  fill: #b9aeff;
+}
+
+@utility fill-mark-mid {
+  fill: #806eff;
+}
+
+@utility fill-mark-low {
+  fill: #5145d8;
+}
+
+@utility fill-mark-side {
+  fill: #917fff;
+}
+
+@utility logo-mark {
+  filter: drop-shadow(0 4px 12px rgb(99 91 255 / 40%));
+}
+
+@utility glass-panel {
+  border: 1px solid oklch(0.82 0.08 290 / 18%);
+  background: linear-gradient(145deg, rgb(21 25 49 / 72%), oklch(from var(--card) l c h / 80%));
+  box-shadow:
+    0 24px 80px rgb(0 0 0 / 28%),
+    inset 0 1px 0 rgb(255 255 255 / 6%);
+  backdrop-filter: blur(22px);
+}
+
 @utility fill-google-blue {
   fill: #4285f4;
 }
