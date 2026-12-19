@@ -1,7 +1,9 @@
+import { LogIn } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Suspense } from 'react';
 
+import { AuthHeader } from '@/components/auth/auth-header';
 import { SignInPanel } from '@/components/auth/sign-in-panel';
 import { Skeleton } from '@/components/ui/skeleton';
 import { requireGuest } from '@/data/session';
@@ -36,10 +38,7 @@ async function SignInContent({ params, searchParams }: SignInPageProps) {
 
   return (
     <>
-      <header className="space-y-1 text-center">
-        <h1 className="text-2xl font-semibold tracking-tight">{t('title')}</h1>
-        <p className="text-muted-foreground text-sm">{t('description')}</p>
-      </header>
+      <AuthHeader icon={LogIn} tone="brand" title={t('title')} description={t('description')} />
 
       <SignInPanel
         callbackUrl={destination}

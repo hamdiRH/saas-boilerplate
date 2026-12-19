@@ -1,6 +1,8 @@
+import { LockKeyhole } from 'lucide-react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Suspense } from 'react';
 
+import { AuthHeader } from '@/components/auth/auth-header';
 import { ResetPasswordForm } from '@/components/auth/reset-password-form';
 import { buttonVariants } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -32,10 +34,12 @@ async function ResetPasswordContent({ params, searchParams }: ResetPasswordPageP
 
   return (
     <>
-      <header className="space-y-1 text-center">
-        <h1 className="text-2xl font-semibold tracking-tight">{t('title')}</h1>
-        <p className="text-muted-foreground text-sm">{t('description')}</p>
-      </header>
+      <AuthHeader
+        icon={LockKeyhole}
+        tone="teal"
+        title={t('title')}
+        description={t('description')}
+      />
       <ResetPasswordForm token={token} />
     </>
   );

@@ -1,7 +1,9 @@
+import { KeyRound } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Suspense } from 'react';
 
+import { AuthHeader } from '@/components/auth/auth-header';
 import { ForgotPasswordForm } from '@/components/auth/forgot-password-form';
 import { Skeleton } from '@/components/ui/skeleton';
 import { requireGuest } from '@/data/session';
@@ -25,10 +27,12 @@ async function ForgotPasswordContent({ params }: ForgotPasswordPageProps) {
 
   return (
     <>
-      <header className="space-y-1 text-center">
-        <h1 className="text-2xl font-semibold tracking-tight">{t('title')}</h1>
-        <p className="text-muted-foreground text-sm">{t('description')}</p>
-      </header>
+      <AuthHeader
+        icon={KeyRound}
+        tone="warning"
+        title={t('title')}
+        description={t('description')}
+      />
       <ForgotPasswordForm />
       <p className="text-center text-sm">
         <Link href="/sign-in" className="text-muted-foreground hover:text-foreground underline">

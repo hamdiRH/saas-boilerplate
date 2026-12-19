@@ -1,8 +1,10 @@
+import { MailCheck } from 'lucide-react';
 import type { Route } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { Suspense } from 'react';
 
+import { AuthHeader } from '@/components/auth/auth-header';
 import { AcceptInvitationButtons } from '@/components/org/accept-invitation-buttons';
 import { buttonVariants } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -75,14 +77,12 @@ async function AcceptInvitationContent({ params }: AcceptInvitationPageProps) {
 
   return (
     <>
-      <header className="space-y-1 text-center">
-        <h1 className="text-2xl font-semibold tracking-tight">
-          {t('title', { org: details.orgName })}
-        </h1>
-        <p className="text-muted-foreground text-sm">
-          {t('description', { inviter: details.inviterName, role: tRoles(role) })}
-        </p>
-      </header>
+      <AuthHeader
+        icon={MailCheck}
+        tone="info"
+        title={t('title', { org: details.orgName })}
+        description={t('description', { inviter: details.inviterName, role: tRoles(role) })}
+      />
       <AcceptInvitationButtons
         invitationId={details.id}
         orgName={details.orgName}

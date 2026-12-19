@@ -305,6 +305,30 @@
   }
 }
 
+@utility fill-google-blue {
+  fill: #4285f4;
+}
+
+@utility fill-google-green {
+  fill: #34a853;
+}
+
+@utility fill-google-yellow {
+  fill: #fbbc05;
+}
+
+@utility fill-google-red {
+  fill: #ea4335;
+}
+
+@utility fill-facebook {
+  fill: #1877f2;
+}
+
+@utility animate-float-late {
+  animation: float-soft 6s ease-in-out 1.2s infinite alternate;
+}
+
 @keyframes float-soft {
   from {
     translate: 0 0;

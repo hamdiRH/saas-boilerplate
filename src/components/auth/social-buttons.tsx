@@ -3,9 +3,10 @@
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
+import { ProviderIcon } from '@/components/auth/provider-icon';
 import { Button } from '@/components/ui/button';
 import { authClient } from '@/libs/auth-client';
-import type { ProviderSummary } from '@/libs/auth-providers';
+import type { ProviderSummary, SocialProviderId } from '@/libs/auth-providers';
 
 interface Props {
   providers: ProviderSummary[];
@@ -32,7 +33,7 @@ export function SocialButtons({
     setPending(id);
     // Redirects the browser to the provider. On return, Better Auth sets the session cookie.
     await authClient.signIn.social({
-      provider: id as 'google' | 'github' | 'facebook' | 'twitter' | 'apple',
+      provider: id as SocialProviderId,
       callbackURL: callbackUrl,
       errorCallbackURL: errorCallbackUrl,
       newUserCallbackURL: newUserCallbackUrl ?? callbackUrl,
@@ -52,6 +53,7 @@ export function SocialButtons({
           aria-busy={pending === provider.id}
           onClick={() => start(provider.id)}
         >
+          <ProviderIcon id={provider.id} />
           {t('social', { provider: provider.label })}
         </Button>
       ))}

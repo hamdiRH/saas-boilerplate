@@ -1,9 +1,11 @@
+import { UserPlus } from 'lucide-react';
 import type { Metadata, Route } from 'next';
 import { hasLocale } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 
+import { AuthHeader } from '@/components/auth/auth-header';
 import { SignUpForm } from '@/components/auth/sign-up-form';
 import { Skeleton } from '@/components/ui/skeleton';
 import { requireGuest } from '@/data/session';
@@ -34,10 +36,7 @@ async function SignUpContent({ params, searchParams }: SignUpPageProps) {
 
   return (
     <>
-      <header className="space-y-1 text-center">
-        <h1 className="text-2xl font-semibold tracking-tight">{t('title')}</h1>
-        <p className="text-muted-foreground text-sm">{t('description')}</p>
-      </header>
+      <AuthHeader icon={UserPlus} tone="info" title={t('title')} description={t('description')} />
       <SignUpForm nextUrl={nextUrl} />
       <p className="text-muted-foreground text-center text-sm">
         {t('haveAccount')}{' '}

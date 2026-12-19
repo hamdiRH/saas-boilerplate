@@ -1,7 +1,9 @@
+import { MailCheck, MailWarning } from 'lucide-react';
 import type { Route } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Suspense } from 'react';
 
+import { AuthHeader } from '@/components/auth/auth-header';
 import { ResendVerificationForm } from '@/components/auth/resend-verification-form';
 import { buttonVariants } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -24,10 +26,12 @@ async function VerifyEmailContent({
   if (error) {
     return (
       <>
-        <header className="space-y-1 text-center">
-          <h1 className="text-xl font-semibold">{t('errorTitle')}</h1>
-          <p className="text-muted-foreground text-sm">{t('errorDescription')}</p>
-        </header>
+        <AuthHeader
+          icon={MailWarning}
+          tone="warning"
+          title={t('errorTitle')}
+          description={t('errorDescription')}
+        />
         <ResendVerificationForm />
       </>
     );
@@ -43,10 +47,12 @@ async function VerifyEmailContent({
 
   return (
     <div className="space-y-4 text-center">
-      <h1 className="text-xl font-semibold">{t('successTitle')}</h1>
-      <p className="text-muted-foreground text-sm">
-        {session ? t('successDescription') : t('signInDescription')}
-      </p>
+      <AuthHeader
+        icon={MailCheck}
+        tone="success"
+        title={t('successTitle')}
+        description={session ? t('successDescription') : t('signInDescription')}
+      />
       <Link
         href={(session ? destination : signInHref) as Route}
         className={buttonVariants({ className: 'w-full' })}
