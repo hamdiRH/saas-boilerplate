@@ -19,10 +19,11 @@ import { authClient } from '@/libs/auth-client';
 import { notify } from '@/libs/notify';
 
 interface Props {
+  fullWidth?: boolean;
   organizations: { id: string; name: string; slug: string }[];
 }
 
-export function OrgSwitcher({ organizations }: Props) {
+export function OrgSwitcher({ fullWidth = false, organizations }: Props) {
   const t = useTranslations('org.switcher');
   const router = useRouter();
   const { orgSlug } = useParams<{ orgSlug?: string }>();
@@ -44,7 +45,10 @@ export function OrgSwitcher({ organizations }: Props) {
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
-          <Button variant="outline" className="max-w-56 justify-between">
+          <Button
+            variant="outline"
+            className={fullWidth ? 'w-full justify-between' : 'max-w-56 justify-between'}
+          >
             <Building2 className="text-brand size-4 shrink-0" aria-hidden />
             <span className="truncate">{current?.name ?? t('label')}</span>
             {current ? <span className="sr-only"> {t('label')}</span> : null}

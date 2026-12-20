@@ -13,6 +13,7 @@ import { OrgSwitcher } from '@/components/org/org-switcher';
 import { Skeleton } from '@/components/ui/skeleton';
 import { listMyOrganizations } from '@/data/organizations';
 import { requireSession } from '@/data/session';
+import { Link } from '@/i18n/navigation';
 
 export const instant = false;
 
@@ -31,17 +32,25 @@ async function AuthenticatedAppLayout({ children }: { children: ReactNode }) {
       {session.session.impersonatedBy ? null : <AnalyticsIdentity userId={session.user.id} />}
       <ImpersonationBanner />
       <div className="flex min-h-screen">
-        <aside className="bg-sidebar border-sidebar-border hidden w-64 shrink-0 border-e p-4 md:block">
-          <Logo className="mb-8 px-2" />
-          <AppNav />
+        <aside className="bg-sidebar border-sidebar-border sidebar-glow sticky top-0 hidden h-screen w-64 shrink-0 flex-col gap-6 overflow-y-auto border-e p-4 md:flex">
+          <Link href="/" className="inline-flex px-2 pt-1">
+            <Logo />
+          </Link>
+          <OrgSwitcher
+            fullWidth
+            organizations={organizations.map(({ id, name, slug }) => ({ id, name, slug }))}
+          />
+          <AppNav isAdmin={user.role === 'admin'} />
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="bg-background/80 sticky top-0 z-30 flex h-16 items-center gap-2 border-b px-4 backdrop-blur-md sm:px-6">
+          <header className="bg-background/70 border-border/60 sticky top-0 z-30 flex h-16 items-center gap-2 border-b px-4 backdrop-blur-xl sm:px-6">
             <MobileNav />
-            <OrgSwitcher
-              organizations={organizations.map(({ id, name, slug }) => ({ id, name, slug }))}
-            />
+            <div className="md:hidden">
+              <OrgSwitcher
+                organizations={organizations.map(({ id, name, slug }) => ({ id, name, slug }))}
+              />
+            </div>
             <div className="ms-auto flex items-center gap-2">
               <ThemeToggle />
               <UserMenu
@@ -50,8 +59,12 @@ async function AuthenticatedAppLayout({ children }: { children: ReactNode }) {
               />
             </div>
           </header>
-          <main id="main" tabIndex={-1} className="flex-1 p-4 sm:p-6">
-            {children}
+          <main id="main" tabIndex={-1} className="relative flex-1 p-4 sm:p-6">
+            <div
+              aria-hidden
+              className="section-glow pointer-events-none absolute inset-x-0 top-0 h-96"
+            />
+            <div className="relative">{children}</div>
           </main>
         </div>
       </div>

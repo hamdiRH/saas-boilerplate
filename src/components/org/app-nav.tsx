@@ -1,6 +1,13 @@
 'use client';
 
-import { FolderKanban, LayoutDashboard, Settings, UserRound, Users } from 'lucide-react';
+import {
+  FolderKanban,
+  LayoutDashboard,
+  Settings,
+  ShieldCheck,
+  UserRound,
+  Users,
+} from 'lucide-react';
 import type { Route } from 'next';
 import { useTranslations } from 'next-intl';
 import { useParams } from 'next/navigation';
@@ -25,34 +32,71 @@ export function useAppLinks() {
       ]
     : [];
 
-  return [
-    ...orgLinks,
-    { href: '/dashboard/account/profile', icon: UserRound, label: t('nav.account') },
-  ] as const;
+  return {
+    account: [{ href: '/dashboard/account/profile', icon: UserRound, label: t('nav.account') }],
+    workspace: orgLinks,
+  } as const;
 }
 
-export function AppNav() {
-  const links = useAppLinks();
+type AppLink = ReturnType<typeof useAppLinks>['workspace'][number];
+
+function NavItem({ active, icon: Icon, href, label }: AppLink & { active: boolean }) {
+  return (
+    <Link
+      href={href as Route}
+      aria-current={active ? 'page' : undefined}
+      className={cn(
+        'group flex items-center gap-3 rounded-xl px-2.5 py-2 text-sm font-medium transition-colors',
+        active
+          ? 'nav-glow text-foreground'
+          : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground',
+      )}
+    >
+      <span
+        aria-hidden
+        className={cn(
+          'grid size-8 shrink-0 place-items-center rounded-lg transition-colors',
+          active ? 'neon-tile neon-brand' : 'bg-muted/70 group-hover:bg-muted',
+        )}
+      >
+        <Icon className={cn('size-4', active && 'neon-icon')} />
+      </span>
+      {label}
+    </Link>
+  );
+}
+
+export function AppNav({ isAdmin = false }: { isAdmin?: boolean }) {
+  const { account, workspace } = useAppLinks();
   const pathname = usePathname();
+  const t = useTranslations('nav');
+  const adminT = useTranslations('auth.userMenu');
+
+  const sections = [
+    { key: 'workspace', label: t('workspace'), links: workspace },
+    { key: 'account', label: t('account'), links: account },
+  ].filter((section) => section.links.length > 0);
 
   return (
-    <nav className="flex flex-col gap-1 text-sm">
-      {links.map(({ icon: Icon, ...link }) => (
-        <Link
-          key={link.href}
-          href={link.href as Route}
-          aria-current={pathname === link.href ? 'page' : undefined}
-          className={cn(
-            'flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium ring-1 ring-transparent transition-colors',
-            pathname === link.href
-              ? 'bg-sidebar-accent text-sidebar-accent-foreground ring-primary/40'
-              : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground',
-          )}
-        >
-          <Icon className="size-[1.125rem] shrink-0" aria-hidden />
-          {link.label}
-        </Link>
+    <nav className="flex flex-col gap-6">
+      {sections.map((section) => (
+        <div key={section.key} className="flex flex-col gap-1">
+          <p className="text-muted-foreground px-2.5 pb-1 text-xs font-semibold tracking-wider uppercase">
+            {section.label}
+          </p>
+          {section.links.map((link) => (
+            <NavItem key={link.href} {...link} active={pathname === link.href} />
+          ))}
+        </div>
       ))}
+      {isAdmin ? (
+        <NavItem
+          href="/admin"
+          icon={ShieldCheck}
+          label={adminT('admin')}
+          active={pathname.startsWith('/admin')}
+        />
+      ) : null}
     </nav>
   );
 }

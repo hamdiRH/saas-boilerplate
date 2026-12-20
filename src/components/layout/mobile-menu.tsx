@@ -19,7 +19,7 @@ export function MobileMenu({
   onClose: () => void;
 }) {
   const appLinks = useAppLinks();
-  const items = links ?? appLinks;
+  const items = links ?? [...appLinks.workspace, ...appLinks.account];
 
   return (
     <Sheet
