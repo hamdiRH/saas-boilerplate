@@ -21,7 +21,7 @@ export default async function OrgSettingsPage({
   const t = await getTranslations('org.settings');
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="reveal-stagger mx-auto max-w-3xl space-y-6">
       <PageHeader icon={Settings} tone="teal" title={t('title')} />
       <Card>
         <CardHeader>

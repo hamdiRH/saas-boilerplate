@@ -71,7 +71,7 @@ export function AreaChart({
               aria-hidden
               viewBox="0 0 100 100"
               preserveAspectRatio="none"
-              className="absolute inset-0 size-full overflow-visible"
+              className="wipe absolute inset-0 size-full overflow-visible"
             >
               {GRID_LINES.map((line) => (
                 <line

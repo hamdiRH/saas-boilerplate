@@ -52,7 +52,7 @@ export default async function MembersPage({
   const now = new Date();
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6">
+    <div className="reveal-stagger mx-auto max-w-7xl space-y-6">
       <PageHeader
         icon={Users}
         title={t('members.title')}

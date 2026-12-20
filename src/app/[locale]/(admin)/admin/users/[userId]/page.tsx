@@ -30,7 +30,7 @@ async function AdminUserContent({ params }: AdminUserPageProps) {
   const t = await getTranslations('admin');
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
+    <div className="reveal-stagger mx-auto max-w-2xl space-y-6">
       <Button render={<Link href="/admin/users" />} nativeButton={false} variant="ghost" size="sm">
         {t('user.back')}
       </Button>

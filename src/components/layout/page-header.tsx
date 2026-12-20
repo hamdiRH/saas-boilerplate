@@ -20,7 +20,7 @@ export function PageHeader({
   tone?: IconTone;
 }) {
   return (
-    <div className="hero-glow border-border bg-card/40 relative mb-6 flex flex-wrap items-center justify-between gap-4 overflow-hidden rounded-2xl border p-5 sm:p-6">
+    <div className="hero-glow panel-glow border-brand/20 bg-card/50 relative mb-6 flex flex-wrap items-center justify-between gap-4 overflow-hidden rounded-2xl border p-5 sm:p-6">
       <div className="flex min-w-0 items-center gap-4">
         {icon ? (
           <IconTile icon={icon} tone={tone} size="lg" className="hidden sm:inline-grid" />

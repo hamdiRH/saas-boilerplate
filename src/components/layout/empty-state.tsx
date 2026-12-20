@@ -15,7 +15,7 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="bg-card/40 flex flex-col items-center rounded-xl border border-dashed p-10 text-center">
+    <div className="hero-glow border-brand/30 bg-card/40 flex flex-col items-center rounded-2xl border border-dashed p-10 text-center">
       <IconTile icon={Icon} size="lg" className="mb-4" />
       <h2 className="font-heading font-semibold">{title}</h2>
       {description ? (

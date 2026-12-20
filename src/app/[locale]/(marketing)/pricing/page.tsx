@@ -51,7 +51,7 @@ export default function PricingPage({ params }: { params: Promise<{ locale: stri
       />
       <PageHero badge={t('badge')} title={t('title')} description={t('subtitle')} />
       <section className="mx-auto max-w-6xl px-4 pb-8">
-        <ul className="grid gap-6 md:grid-cols-3">
+        <ul className="reveal-stagger grid gap-6 md:grid-cols-3">
           {TIERS.map(({ key, href, featured }) => (
             <li
               key={key}

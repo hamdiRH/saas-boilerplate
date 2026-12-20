@@ -5,12 +5,21 @@ import { cn } from '@/utils/cn';
 export type IconTone = 'brand' | 'danger' | 'info' | 'success' | 'teal' | 'warning';
 
 const TONES: Record<IconTone, string> = {
-  brand: 'bg-brand-soft text-brand ring-brand/25',
-  danger: 'bg-destructive/15 text-destructive ring-destructive/25',
-  info: 'bg-info/15 text-info ring-info/25',
-  success: 'bg-success/15 text-success ring-success/25',
-  teal: 'bg-teal/15 text-teal ring-teal/25',
-  warning: 'bg-warning/15 text-warning ring-warning/25',
+  brand: 'neon-brand tile-soft',
+  danger: 'neon-danger tile-soft',
+  info: 'neon-info tile-soft',
+  success: 'neon-success tile-soft',
+  teal: 'neon-teal tile-soft',
+  warning: 'neon-warning tile-soft',
+};
+
+export const TONE_GLOW: Record<IconTone, string> = {
+  brand: 'neon-brand stat-glow',
+  danger: 'neon-danger stat-glow',
+  info: 'neon-info stat-glow',
+  success: 'neon-success stat-glow',
+  teal: 'neon-teal stat-glow',
+  warning: 'neon-warning stat-glow',
 };
 
 const SIZES = {
@@ -33,12 +42,7 @@ export function IconTile({
   return (
     <span
       aria-hidden
-      className={cn(
-        'inline-grid shrink-0 place-items-center ring-1 ring-inset',
-        SIZES[size],
-        TONES[tone],
-        className,
-      )}
+      className={cn('inline-grid shrink-0 place-items-center', SIZES[size], TONES[tone], className)}
     >
       <Icon />
     </span>

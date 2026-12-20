@@ -38,7 +38,7 @@ export function FeatureGrid() {
     <section id="features" className="relative scroll-mt-16 overflow-hidden">
       <div aria-hidden className="section-glow absolute inset-0" />
       <div className="relative mx-auto max-w-6xl px-4 py-20">
-        <div className="mx-auto max-w-2xl text-center">
+        <div className="scroll-reveal mx-auto max-w-2xl text-center">
           <Badge variant="outline" className="mb-5">
             {t('badge')}
           </Badge>
@@ -52,7 +52,7 @@ export function FeatureGrid() {
             <li
               key={key}
               className={cn(
-                'surface feature-glow neon-card flex gap-4 rounded-2xl p-5',
+                'scroll-reveal surface feature-glow neon-card flex gap-4 rounded-2xl p-5',
                 NEON[tone],
               )}
             >

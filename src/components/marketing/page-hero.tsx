@@ -17,7 +17,7 @@ export function PageHero({
     <div className="hero-glow relative overflow-hidden">
       <div aria-hidden className="neon-grid absolute inset-0" />
       <div aria-hidden className="neon-stars absolute inset-0" />
-      <header className="relative mx-auto max-w-3xl px-4 py-16 text-center md:py-20">
+      <header className="reveal-stagger relative mx-auto max-w-3xl px-4 py-16 text-center md:py-20">
         <Badge variant="outline" className="mb-5">
           {badge}
         </Badge>

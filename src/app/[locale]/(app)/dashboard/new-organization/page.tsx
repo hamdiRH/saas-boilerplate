@@ -22,7 +22,7 @@ export default async function NewOrganizationPage({
   ]);
 
   return (
-    <div className="mx-auto max-w-md space-y-6">
+    <div className="reveal-stagger mx-auto max-w-md space-y-6">
       {invitations.length > 0 ? (
         <section className="surface space-y-2 rounded-xl p-5">
           <h2 className="font-medium">{tOnboarding('invitationsTitle')}</h2>

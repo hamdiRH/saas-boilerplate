@@ -24,7 +24,7 @@ export function FilterTabs({ items, label }: { items: FilterTab[]; label: string
           aria-current={item.active ? 'page' : undefined}
           className={cn(
             'text-muted-foreground hover:text-foreground focus-visible:ring-ring inline-flex h-8 items-center gap-2 rounded-lg px-3 text-sm font-medium transition-colors outline-none focus-visible:ring-2',
-            item.active && 'bg-brand-soft text-foreground ring-brand/30 ring-1 ring-inset',
+            item.active && 'nav-glow text-foreground',
           )}
         >
           {item.label}

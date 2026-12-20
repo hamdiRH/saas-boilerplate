@@ -72,7 +72,7 @@ async function AdminUsersContent({ params, searchParams }: AdminUsersPageProps) 
   };
 
   return (
-    <div className="space-y-6">
+    <div className="reveal-stagger space-y-6">
       <PageHeader icon={ShieldCheck} title={t('title')} description={t('description')} />
 
       <div className="grid gap-4 sm:grid-cols-2">

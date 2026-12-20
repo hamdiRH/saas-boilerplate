@@ -56,7 +56,7 @@ async function AdminOverviewContent({ params }: { params: Promise<{ locale: stri
   };
 
   return (
-    <div className="space-y-6">
+    <div className="reveal-stagger space-y-6">
       <PageHeader
         icon={ShieldCheck}
         title={t('title')}

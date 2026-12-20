@@ -8,7 +8,7 @@ export function FaqSection() {
   const t = useTranslations('marketing.faq');
 
   return (
-    <section className="mx-auto max-w-3xl px-4 py-16">
+    <section className="scroll-reveal mx-auto max-w-3xl px-4 py-16">
       <h2 className="text-center text-3xl font-semibold tracking-tight">{t('title')}</h2>
       <div className="surface neon-card neon-brand divide-border mt-10 divide-y overflow-hidden rounded-2xl">
         {FAQ_KEYS.map((key) => (

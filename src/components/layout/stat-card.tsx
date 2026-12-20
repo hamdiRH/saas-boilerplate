@@ -3,7 +3,7 @@ import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import { Sparkline } from '@/components/charts/sparkline';
-import { IconTile } from '@/components/layout/icon-tile';
+import { IconTile, TONE_GLOW } from '@/components/layout/icon-tile';
 import type { IconTone } from '@/components/layout/icon-tile';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/utils/cn';
@@ -30,7 +30,13 @@ export function StatCard({
   const TrendIcon = trend?.direction === 'up' ? TrendingUp : Minus;
 
   return (
-    <div className={cn('surface flex flex-col gap-4 rounded-2xl p-5', className)}>
+    <div
+      className={cn(
+        'surface flex flex-col gap-4 rounded-2xl p-5',
+        TONE_GLOW[tone ?? 'brand'],
+        className,
+      )}
+    >
       <div className="flex items-start justify-between gap-3">
         <IconTile icon={icon} tone={tone} />
         {trend ? (

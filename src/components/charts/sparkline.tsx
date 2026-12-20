@@ -25,7 +25,7 @@ export function Sparkline({
       aria-hidden
       viewBox="0 0 100 100"
       preserveAspectRatio="none"
-      className={cn('h-10 w-full overflow-visible', TONE_CLASSES[tone].text, className)}
+      className={cn('wipe h-10 w-full overflow-visible', TONE_CLASSES[tone].text, className)}
     >
       <defs>
         <linearGradient id={id} x1="0" x2="0" y1="0" y2="1">

@@ -86,7 +86,7 @@ export default async function OrgOverviewPage({
   ];
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6">
+    <div className="reveal-stagger mx-auto max-w-7xl space-y-6">
       <PageHeader
         icon={Crown}
         badge={<Badge>{role}</Badge>}

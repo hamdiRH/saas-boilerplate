@@ -11,7 +11,7 @@ export function DevSection() {
   const t = useTranslations('marketing.dev');
 
   return (
-    <section className="mx-auto grid max-w-6xl items-center gap-14 px-4 py-20 lg:grid-cols-2">
+    <section className="scroll-reveal mx-auto grid max-w-6xl items-center gap-14 px-4 py-20 lg:grid-cols-2">
       <DevIllustration />
       <div>
         <Badge variant="outline" className="mb-5">

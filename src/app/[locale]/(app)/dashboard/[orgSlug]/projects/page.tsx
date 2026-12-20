@@ -106,7 +106,7 @@ export default async function ProjectsPage({
   const gridView = (
     <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {items.map((item) => (
-        <li key={item.id} className="surface flex flex-col gap-3 rounded-2xl p-5">
+        <li key={item.id} className="surface lift flex flex-col gap-3 rounded-2xl p-5">
           <div className="flex items-start justify-between gap-3">
             <IconTile icon={FolderKanban} tone="info" />
             <Badge variant={item.status === 'active' ? 'success' : 'secondary'}>
@@ -161,7 +161,7 @@ export default async function ProjectsPage({
   const content = items.length === 0 ? emptyState : listing;
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6">
+    <div className="reveal-stagger mx-auto max-w-7xl space-y-6">
       <PageHeader
         icon={FolderKanban}
         tone="info"
