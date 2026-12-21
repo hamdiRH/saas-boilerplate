@@ -18,7 +18,7 @@ export function SecurityScore(props: Props) {
     <SecuritySection title={t('title')} description={t('summary', { count, total })}>
       <progress
         aria-label={t('title')}
-        className="accent-primary mb-4 h-2 w-full"
+        className="progress-brand mb-4 h-2 w-full"
         value={count}
         max={total}
       />

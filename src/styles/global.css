@@ -359,6 +359,25 @@
   }
 }
 
+@utility progress-brand {
+  appearance: none;
+  border: 0;
+  border-radius: 9999px;
+  overflow: hidden;
+  background: var(--muted);
+  &::-webkit-progress-bar {
+    background: var(--muted);
+  }
+  &::-webkit-progress-value {
+    border-radius: 9999px;
+    background: linear-gradient(90deg, var(--primary), var(--brand));
+  }
+  &::-moz-progress-bar {
+    border-radius: 9999px;
+    background: linear-gradient(90deg, var(--primary), var(--brand));
+  }
+}
+
 @utility panel-glow {
   box-shadow:
     0 0 48px -16px oklch(from var(--brand) l c h / 40%),

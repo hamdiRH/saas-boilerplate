@@ -1,4 +1,4 @@
-import { Search, ShieldCheck, UserSearch, Users } from 'lucide-react';
+import { Search, ShieldCheck, UserSearch, UserX, Users } from 'lucide-react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { z } from 'zod';
@@ -43,13 +43,17 @@ async function AdminUsersContent({ params, searchParams }: AdminUsersPageProps) 
   const { q: rawQuery, page: rawPage, role, status } = parsedSearchParams.data;
   const query = rawQuery || undefined;
   const page = Math.max(1, Number(rawPage ?? '1'));
-  const { items, total } = await adminSearchUsers({
-    search: query,
-    role,
-    banned: status === undefined ? undefined : status === 'banned',
-    page,
-    pageSize: PAGE_SIZE,
-  });
+  const [{ items, total }, admins, banned] = await Promise.all([
+    adminSearchUsers({
+      search: query,
+      role,
+      banned: status === undefined ? undefined : status === 'banned',
+      page,
+      pageSize: PAGE_SIZE,
+    }),
+    adminSearchUsers({ role: 'admin', page: 1, pageSize: 1 }),
+    adminSearchUsers({ banned: true, page: 1, pageSize: 1 }),
+  ]);
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const [t, tEmpty] = await Promise.all([
     getTranslations('admin.users'),
@@ -76,8 +80,10 @@ async function AdminUsersContent({ params, searchParams }: AdminUsersPageProps) 
     <Stagger className="space-y-6">
       <PageHeader icon={ShieldCheck} title={t('title')} description={t('description')} />
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-3">
         <StatCard icon={Users} label={t('title')} value={total} />
+        <StatCard icon={ShieldCheck} label={t('filterAdmins')} value={admins.total} tone="info" />
+        <StatCard icon={UserX} label={t('filterBanned')} value={banned.total} tone="danger" />
       </div>
 
       <div className="flex flex-wrap gap-3">
@@ -158,7 +164,7 @@ async function AdminUsersContent({ params, searchParams }: AdminUsersPageProps) 
             </thead>
             <tbody className="divide-y">
               {items.map((row) => (
-                <tr key={row.id}>
+                <tr key={row.id} className="hover:bg-muted/30 transition-colors">
                   <td className="p-3">
                     <p className="font-medium">{row.name || row.email}</p>
                     <p className="text-muted-foreground text-xs">{row.email}</p>

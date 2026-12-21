@@ -17,7 +17,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   const t = await getTranslations('admin');
   return (
     <div className="min-h-screen">
-      <header className="bg-sidebar border-sidebar-border sticky top-0 z-30 flex h-16 items-center justify-between border-b px-4 sm:px-6">
+      <header className="bg-background/70 border-border/60 sticky top-0 z-30 flex h-16 items-center justify-between border-b px-4 backdrop-blur-xl sm:px-6">
         <div className="flex items-center gap-4">
           <Logo />
           <Link href="/admin" className="inline-flex">
@@ -32,8 +32,12 @@ export default async function AdminLayout({ children }: { children: ReactNode })
           <ThemeToggle />
         </div>
       </header>
-      <main id="main" tabIndex={-1} className="mx-auto max-w-7xl p-4 sm:p-6">
-        {children}
+      <main id="main" tabIndex={-1} className="relative">
+        <div
+          aria-hidden
+          className="section-glow pointer-events-none absolute inset-x-0 top-0 h-80"
+        />
+        <div className="relative mx-auto max-w-7xl p-4 sm:p-6">{children}</div>
       </main>
     </div>
   );
