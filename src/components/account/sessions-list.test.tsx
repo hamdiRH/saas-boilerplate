@@ -70,3 +70,21 @@ test('shows an empty state without a revoke-others action', async () => {
   await expect.element(screen.getByText('No other active sessions.')).toBeVisible();
   expect(screen.getByRole('button', { name: 'Revoke other sessions' }).elements()).toHaveLength(0);
 });
+
+test('collapses long session lists and expands them on demand', async () => {
+  const sessions = Array.from({ length: 8 }, (_, index) => ({
+    id: `session-${index}`,
+    current: index === 0,
+    device: `Device ${index}`,
+    ip: null,
+    updatedAt: '2026-03-01T10:00:00.000Z',
+  }));
+  const screen = await renderWithIntl(<SessionsList sessions={sessions} />);
+
+  await expect.element(screen.getByText('Device 4')).toBeVisible();
+  await expect.element(screen.getByText('Device 5')).not.toBeInTheDocument();
+  await screen.getByRole('button', { name: 'Show all 8' }).click();
+  await expect.element(screen.getByText('Device 7')).toBeVisible();
+  await screen.getByRole('button', { name: 'Show fewer' }).click();
+  await expect.element(screen.getByText('Device 7')).not.toBeInTheDocument();
+});

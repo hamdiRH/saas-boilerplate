@@ -506,7 +506,9 @@
       "revokeOthers": "Déconnecter les autres appareils",
       "lastActive": "Dernière activité {date}",
       "revoked": "Session révoquée.",
-      "empty": "Aucune autre session active."
+      "empty": "Aucune autre session active.",
+      "showAll": "Tout afficher ({count})",
+      "showLess": "Afficher moins"
     },
     "danger": {
       "title": "Supprimer le compte",

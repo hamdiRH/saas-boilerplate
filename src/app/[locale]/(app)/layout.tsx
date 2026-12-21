@@ -59,7 +59,11 @@ async function AuthenticatedAppLayout({ children }: { children: ReactNode }) {
               />
             </div>
           </header>
-          <main id="main" tabIndex={-1} className="relative flex-1 p-4 sm:p-6">
+          <main
+            id="main"
+            tabIndex={-1}
+            className="relative min-w-0 flex-1 overflow-x-clip p-4 sm:p-6"
+          >
             <div
               aria-hidden
               className="section-glow pointer-events-none absolute inset-x-0 top-0 h-96"

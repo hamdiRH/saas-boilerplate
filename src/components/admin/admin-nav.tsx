@@ -44,7 +44,7 @@ export function AdminNav() {
               />
             ) : null}
             <Icon className="relative size-4" aria-hidden />
-            <span className="relative">{link.label}</span>
+            <span className="relative max-sm:sr-only">{link.label}</span>
           </Link>
         ))}
       </nav>

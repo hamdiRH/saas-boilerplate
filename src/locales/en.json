@@ -506,7 +506,9 @@
       "revokeOthers": "Sign out other devices",
       "lastActive": "Last active {date}",
       "revoked": "Session revoked.",
-      "empty": "No other active sessions."
+      "empty": "No other active sessions.",
+      "showAll": "Show all {count}",
+      "showLess": "Show fewer"
     },
     "danger": {
       "title": "Delete account",
