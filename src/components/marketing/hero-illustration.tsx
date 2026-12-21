@@ -16,6 +16,7 @@ import { useTranslations } from 'next-intl';
 import { Sparkline } from '@/components/charts/sparkline';
 import { IconTile } from '@/components/layout/icon-tile';
 import type { IconTone } from '@/components/layout/icon-tile';
+import { Float, Rise } from '@/components/motion/motion';
 import { cn } from '@/utils/cn';
 
 const NAV: { icon: LucideIcon; active?: boolean }[] = [
@@ -37,7 +38,7 @@ export function HeroIllustration({ className }: { className?: string }) {
   const t = useTranslations('marketing.hero.chips');
 
   return (
-    <div aria-hidden className={cn('animate-rise relative mx-auto w-full max-w-3xl', className)}>
+    <Rise aria-hidden className={cn('relative mx-auto w-full max-w-3xl', className)}>
       <div className="hero-orb absolute start-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" />
       <div className="hero-orb absolute start-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 scale-75 opacity-40" />
       <div className="bg-brand/25 absolute end-10 -top-6 size-40 rounded-full blur-3xl" />
@@ -110,21 +111,27 @@ export function HeroIllustration({ className }: { className?: string }) {
           </div>
         </div>
 
-        <div className="glass-panel animate-float-late absolute -end-2 -top-14 flex items-center gap-2.5 rounded-xl px-4 py-2.5 text-sm font-semibold sm:-end-6">
+        <Float
+          className="glass-panel absolute -end-2 -top-14 flex items-center gap-2.5 rounded-xl px-4 py-2.5 text-sm font-semibold sm:-end-6"
+          delay={2}
+        >
           <span className="neon-tile neon-brand grid size-8 place-items-center rounded-lg">
             <Rocket className="neon-icon size-4" />
           </span>
           {t('deploy')}
-        </div>
+        </Float>
 
-        <div className="glass-panel animate-float absolute -start-6 -bottom-8 flex items-center gap-2.5 rounded-xl px-4 py-2.5 text-sm font-semibold">
+        <Float className="glass-panel absolute -start-6 -bottom-8 flex items-center gap-2.5 rounded-xl px-4 py-2.5 text-sm font-semibold">
           <span className="neon-tile neon-info grid size-8 place-items-center rounded-lg">
             <ShieldCheck className="neon-icon size-4" />
           </span>
           {t('secure')}
-        </div>
+        </Float>
 
-        <div className="glass-panel animate-float absolute -end-4 -bottom-10 w-44 rounded-xl p-3 sm:-end-8">
+        <Float
+          className="glass-panel absolute -end-4 -bottom-10 w-44 rounded-xl p-3 sm:-end-8"
+          delay={1}
+        >
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-semibold">{t('scale')}</span>
             <span className="neon-tile neon-success grid size-6 place-items-center rounded-full">
@@ -143,8 +150,8 @@ export function HeroIllustration({ className }: { className?: string }) {
               />
             ))}
           </div>
-        </div>
+        </Float>
       </div>
-    </div>
+    </Rise>
   );
 }

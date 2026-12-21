@@ -18,6 +18,7 @@ import type { DonutSlice } from '@/components/charts/donut-chart';
 import { IconTile } from '@/components/layout/icon-tile';
 import { PageHeader } from '@/components/layout/page-header';
 import { StatCard } from '@/components/layout/stat-card';
+import { Stagger } from '@/components/motion/motion';
 import { OrgActivityCard } from '@/components/org/org-activity-card';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
@@ -86,7 +87,7 @@ export default async function OrgOverviewPage({
   ];
 
   return (
-    <div className="reveal-stagger mx-auto max-w-7xl space-y-6">
+    <Stagger className="mx-auto max-w-7xl space-y-6">
       <PageHeader
         icon={Crown}
         badge={<Badge>{role}</Badge>}
@@ -251,6 +252,6 @@ export default async function OrgOverviewPage({
           </Card>
         </div>
       </div>
-    </div>
+    </Stagger>
   );
 }

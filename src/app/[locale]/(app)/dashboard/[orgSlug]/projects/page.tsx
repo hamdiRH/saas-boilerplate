@@ -10,6 +10,7 @@ import { EmptyState } from '@/components/layout/empty-state';
 import { FilterTabs } from '@/components/layout/filter-tabs';
 import { IconTile } from '@/components/layout/icon-tile';
 import { PageHeader } from '@/components/layout/page-header';
+import { Lift, Stagger } from '@/components/motion/motion';
 import { CreateProjectDialog } from '@/components/org/create-project-dialog';
 import { Can } from '@/components/org/org-provider';
 import { Badge } from '@/components/ui/badge';
@@ -106,7 +107,11 @@ export default async function ProjectsPage({
   const gridView = (
     <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {items.map((item) => (
-        <li key={item.id} className="surface lift flex flex-col gap-3 rounded-2xl p-5">
+        <Lift
+          key={item.id}
+          className="surface hover:shadow-glow flex flex-col gap-3 rounded-2xl p-5"
+          as="li"
+        >
           <div className="flex items-start justify-between gap-3">
             <IconTile icon={FolderKanban} tone="info" />
             <Badge variant={item.status === 'active' ? 'success' : 'secondary'}>
@@ -127,7 +132,7 @@ export default async function ProjectsPage({
           <p className="text-muted-foreground text-xs">
             {t('createdOn', { date: format.dateTime(item.createdAt, { dateStyle: 'medium' }) })}
           </p>
-        </li>
+        </Lift>
       ))}
     </ul>
   );
@@ -161,7 +166,7 @@ export default async function ProjectsPage({
   const content = items.length === 0 ? emptyState : listing;
 
   return (
-    <div className="reveal-stagger mx-auto max-w-7xl space-y-6">
+    <Stagger className="mx-auto max-w-7xl space-y-6">
       <PageHeader
         icon={FolderKanban}
         tone="info"
@@ -304,6 +309,6 @@ export default async function ProjectsPage({
           ) : null}
         </div>
       </nav>
-    </div>
+    </Stagger>
   );
 }

@@ -7,6 +7,7 @@ import { use } from 'react';
 
 import { CtaSection } from '@/components/marketing/cta-section';
 import { PageHero } from '@/components/marketing/page-hero';
+import { Stagger } from '@/components/motion/motion';
 import { JsonLd } from '@/components/seo/json-ld';
 import { buttonVariants } from '@/components/ui/button';
 import { brand } from '@/config/brand';
@@ -51,12 +52,12 @@ export default function PricingPage({ params }: { params: Promise<{ locale: stri
       />
       <PageHero badge={t('badge')} title={t('title')} description={t('subtitle')} />
       <section className="mx-auto max-w-6xl px-4 pb-8">
-        <ul className="reveal-stagger grid gap-6 md:grid-cols-3">
+        <Stagger className="grid gap-6 md:grid-cols-3" as="ul" itemAs="li" itemClassName="flex">
           {TIERS.map(({ key, href, featured }) => (
-            <li
+            <div
               key={key}
               className={cn(
-                'surface neon-card relative flex flex-col rounded-2xl p-7',
+                'surface neon-card relative flex flex-1 flex-col rounded-2xl p-7',
                 featured ? 'neon-panel neon-brand' : 'neon-info',
               )}
             >
@@ -91,9 +92,9 @@ export default function PricingPage({ params }: { params: Promise<{ locale: stri
               >
                 {t(`tiers.${key}.cta`)}
               </Link>
-            </li>
+            </div>
           ))}
-        </ul>
+        </Stagger>
         <p className="text-muted-foreground mt-8 text-center text-sm">{t('note')}</p>
       </section>
       <CtaSection />

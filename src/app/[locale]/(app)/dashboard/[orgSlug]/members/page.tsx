@@ -6,6 +6,7 @@ import { ChartCard } from '@/components/charts/chart-card';
 import { DonutChart } from '@/components/charts/donut-chart';
 import { PageHeader } from '@/components/layout/page-header';
 import { StatCard } from '@/components/layout/stat-card';
+import { Stagger } from '@/components/motion/motion';
 import { InviteMemberForm } from '@/components/org/invite-member-form';
 import { MembersTable } from '@/components/org/members-table';
 import { PendingInvitations } from '@/components/org/pending-invitations';
@@ -52,7 +53,7 @@ export default async function MembersPage({
   const now = new Date();
 
   return (
-    <div className="reveal-stagger mx-auto max-w-7xl space-y-6">
+    <Stagger className="mx-auto max-w-7xl space-y-6">
       <PageHeader
         icon={Users}
         title={t('members.title')}
@@ -201,6 +202,6 @@ export default async function MembersPage({
           />
         </section>
       ) : null}
-    </div>
+    </Stagger>
   );
 }

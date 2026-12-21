@@ -1,5 +1,6 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 
+import { Stagger } from '@/components/motion/motion';
 import { CreateOrganizationForm } from '@/components/org/create-organization-form';
 import { buttonVariants } from '@/components/ui/button';
 import { listMyInvitations } from '@/data/organizations';
@@ -22,7 +23,7 @@ export default async function NewOrganizationPage({
   ]);
 
   return (
-    <div className="reveal-stagger mx-auto max-w-md space-y-6">
+    <Stagger className="mx-auto max-w-md space-y-6">
       {invitations.length > 0 ? (
         <section className="surface space-y-2 rounded-xl p-5">
           <h2 className="font-medium">{tOnboarding('invitationsTitle')}</h2>
@@ -58,6 +59,6 @@ export default async function NewOrganizationPage({
         <p className="text-muted-foreground text-sm">{t('description')}</p>
       </header>
       <CreateOrganizationForm />
-    </div>
+    </Stagger>
   );
 }

@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react';
 
 import { TONE_CLASSES } from '@/components/charts/tones';
 import type { ChartTone } from '@/components/charts/tones';
+import { Wipe } from '@/components/motion/motion';
 import { areaPath, linePath, niceMax, pickLabels, scalePoints } from '@/libs/chart-geometry';
 import { cn } from '@/utils/cn';
 
@@ -67,48 +68,50 @@ export function AreaChart({
 
         <div className="min-w-0 flex-1">
           <div className="relative h-56">
-            <svg
-              aria-hidden
-              viewBox="0 0 100 100"
-              preserveAspectRatio="none"
-              className="wipe absolute inset-0 size-full overflow-visible"
-            >
-              {GRID_LINES.map((line) => (
-                <line
-                  key={line}
-                  x1="0"
-                  x2="100"
-                  y1={line}
-                  y2={line}
-                  className="stroke-border"
-                  strokeDasharray="3 4"
-                  strokeWidth="1"
-                  vectorEffect="non-scaling-stroke"
-                />
-              ))}
-              {series.map((item) => {
-                const points = scalePoints(item.values, ceiling);
-                return (
-                  <g key={item.key} className={TONE_CLASSES[item.tone].text}>
-                    <defs>
-                      <linearGradient id={`${id}-${item.key}`} x1="0" x2="0" y1="0" y2="1">
-                        <stop offset="0%" stopColor="currentColor" stopOpacity="0.32" />
-                        <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
-                      </linearGradient>
-                    </defs>
-                    <path d={areaPath(points)} fill={`url(#${id}-${item.key})`} />
-                    <path
-                      d={linePath(points)}
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.5"
-                      strokeLinecap="round"
-                      vectorEffect="non-scaling-stroke"
-                    />
-                  </g>
-                );
-              })}
-            </svg>
+            <Wipe className="absolute inset-0">
+              <svg
+                aria-hidden
+                viewBox="0 0 100 100"
+                preserveAspectRatio="none"
+                className="size-full overflow-visible"
+              >
+                {GRID_LINES.map((line) => (
+                  <line
+                    key={line}
+                    x1="0"
+                    x2="100"
+                    y1={line}
+                    y2={line}
+                    className="stroke-border"
+                    strokeDasharray="3 4"
+                    strokeWidth="1"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                ))}
+                {series.map((item) => {
+                  const points = scalePoints(item.values, ceiling);
+                  return (
+                    <g key={item.key} className={TONE_CLASSES[item.tone].text}>
+                      <defs>
+                        <linearGradient id={`${id}-${item.key}`} x1="0" x2="0" y1="0" y2="1">
+                          <stop offset="0%" stopColor="currentColor" stopOpacity="0.32" />
+                          <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
+                        </linearGradient>
+                      </defs>
+                      <path d={areaPath(points)} fill={`url(#${id}-${item.key})`} />
+                      <path
+                        d={linePath(points)}
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.5"
+                        strokeLinecap="round"
+                        vectorEffect="non-scaling-stroke"
+                      />
+                    </g>
+                  );
+                })}
+              </svg>
+            </Wipe>
 
             <div className="absolute inset-0 flex">
               {labels.map((label, index) => (

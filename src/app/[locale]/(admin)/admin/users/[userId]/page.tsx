@@ -5,6 +5,7 @@ import { Suspense } from 'react';
 
 import { UserActions } from '@/components/admin/user-actions';
 import { PageHeader } from '@/components/layout/page-header';
+import { Stagger } from '@/components/motion/motion';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { requireAdmin } from '@/data/admin';
@@ -30,7 +31,7 @@ async function AdminUserContent({ params }: AdminUserPageProps) {
   const t = await getTranslations('admin');
 
   return (
-    <div className="reveal-stagger mx-auto max-w-2xl space-y-6">
+    <Stagger className="mx-auto max-w-2xl space-y-6">
       <Button render={<Link href="/admin/users" />} nativeButton={false} variant="ghost" size="sm">
         {t('user.back')}
       </Button>
@@ -70,7 +71,7 @@ async function AdminUserContent({ params }: AdminUserPageProps) {
           </ul>
         )}
       </section>
-    </div>
+    </Stagger>
   );
 }
 

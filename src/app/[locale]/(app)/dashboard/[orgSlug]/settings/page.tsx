@@ -2,6 +2,7 @@ import { Settings } from 'lucide-react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 
 import { PageHeader } from '@/components/layout/page-header';
+import { Stagger } from '@/components/motion/motion';
 import { DeleteOrganizationForm } from '@/components/org/delete-organization-form';
 import { OrgSettingsForm } from '@/components/org/org-settings-form';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -21,7 +22,7 @@ export default async function OrgSettingsPage({
   const t = await getTranslations('org.settings');
 
   return (
-    <div className="reveal-stagger mx-auto max-w-3xl space-y-6">
+    <Stagger className="mx-auto max-w-3xl space-y-6">
       <PageHeader icon={Settings} tone="teal" title={t('title')} />
       <Card>
         <CardHeader>
@@ -43,6 +44,6 @@ export default async function OrgSettingsPage({
           </CardContent>
         </Card>
       ) : null}
-    </div>
+    </Stagger>
   );
 }

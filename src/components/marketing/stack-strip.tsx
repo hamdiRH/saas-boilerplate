@@ -1,12 +1,14 @@
 import { useTranslations } from 'next-intl';
 
+import { Reveal } from '@/components/motion/motion';
+
 const STACK = ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'Drizzle ORM', 'Better Auth'];
 
 export function StackStrip() {
   const t = useTranslations('marketing.stack');
 
   return (
-    <section aria-labelledby="stack-title" className="scroll-reveal mx-auto max-w-6xl px-4 py-10">
+    <Reveal className="mx-auto max-w-6xl px-4 py-10" as="section" labelledBy="stack-title">
       <div className="glass-panel flex flex-col items-center gap-5 rounded-2xl px-6 py-5 lg:flex-row lg:justify-between">
         <h2 id="stack-title" className="text-muted-foreground text-sm font-medium">
           {t('title')}
@@ -22,6 +24,6 @@ export function StackStrip() {
           ))}
         </ul>
       </div>
-    </section>
+    </Reveal>
   );
 }

@@ -9,6 +9,7 @@ import {
 import type { LucideIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
+import { Reveal } from '@/components/motion/motion';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/utils/cn';
 
@@ -38,7 +39,7 @@ export function FeatureGrid() {
     <section id="features" className="relative scroll-mt-16 overflow-hidden">
       <div aria-hidden className="section-glow absolute inset-0" />
       <div className="relative mx-auto max-w-6xl px-4 py-20">
-        <div className="scroll-reveal mx-auto max-w-2xl text-center">
+        <Reveal className="mx-auto max-w-2xl text-center">
           <Badge variant="outline" className="mb-5">
             {t('badge')}
           </Badge>
@@ -46,15 +47,16 @@ export function FeatureGrid() {
             {t('titleLead')} <span className="text-gradient-accent">{t('titleAccent')}</span>
           </h2>
           <p className="text-muted-foreground mt-3">{t('subtitle')}</p>
-        </div>
+        </Reveal>
         <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {FEATURES.map(({ icon: Icon, key, tone }) => (
-            <li
+            <Reveal
               key={key}
               className={cn(
-                'scroll-reveal surface feature-glow neon-card flex gap-4 rounded-2xl p-5',
+                'surface feature-glow neon-card flex gap-4 rounded-2xl p-5',
                 NEON[tone],
               )}
+              as="li"
             >
               <span
                 aria-hidden
@@ -66,7 +68,7 @@ export function FeatureGrid() {
                 <h3 className="font-heading font-semibold">{t(`items.${key}.title`)}</h3>
                 <p className="text-muted-foreground mt-1.5 text-sm">{t(`items.${key}.body`)}</p>
               </div>
-            </li>
+            </Reveal>
           ))}
         </ul>
       </div>

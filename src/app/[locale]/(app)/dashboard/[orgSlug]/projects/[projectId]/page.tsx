@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 
 import { PageHeader } from '@/components/layout/page-header';
+import { Stagger } from '@/components/motion/motion';
 import { DeleteProjectButton } from '@/components/org/delete-project-button';
 import { Can } from '@/components/org/org-provider';
 import { ProjectForm } from '@/components/org/project-form';
@@ -25,7 +26,7 @@ export default async function ProjectPage({
   const t = await getTranslations('org.projects');
 
   return (
-    <div className="reveal-stagger mx-auto max-w-3xl space-y-6">
+    <Stagger className="mx-auto max-w-3xl space-y-6">
       <PageHeader
         icon={FolderKanban}
         tone="info"
@@ -51,6 +52,6 @@ export default async function ProjectPage({
           }}
         />
       </Can>
-    </div>
+    </Stagger>
   );
 }

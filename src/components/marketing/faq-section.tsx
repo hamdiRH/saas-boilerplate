@@ -1,5 +1,6 @@
 import { useTranslations } from 'next-intl';
 
+import { Reveal } from '@/components/motion/motion';
 import { brand } from '@/config/brand';
 
 export const FAQ_KEYS = ['q1', 'q2', 'q3', 'q4', 'q5'] as const;
@@ -8,7 +9,7 @@ export function FaqSection() {
   const t = useTranslations('marketing.faq');
 
   return (
-    <section className="scroll-reveal mx-auto max-w-3xl px-4 py-16">
+    <Reveal className="mx-auto max-w-3xl px-4 py-16" as="section">
       <h2 className="text-center text-3xl font-semibold tracking-tight">{t('title')}</h2>
       <div className="surface neon-card neon-brand divide-border mt-10 divide-y overflow-hidden rounded-2xl">
         {FAQ_KEYS.map((key) => (
@@ -26,6 +27,6 @@ export function FaqSection() {
           </details>
         ))}
       </div>
-    </section>
+    </Reveal>
   );
 }

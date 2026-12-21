@@ -2,6 +2,7 @@ import { ArrowRight, Sparkles } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import { LogoMark } from '@/components/layout/logo';
+import { Reveal } from '@/components/motion/motion';
 import { buttonVariants } from '@/components/ui/button';
 import { Link } from '@/i18n/navigation';
 import { cn } from '@/utils/cn';
@@ -10,7 +11,7 @@ export function CtaSection() {
   const t = useTranslations('marketing.cta');
 
   return (
-    <section className="scroll-reveal mx-auto max-w-6xl px-4 py-20">
+    <Reveal className="mx-auto max-w-6xl px-4 py-20" as="section">
       <div className="from-primary via-primary to-brand/70 shadow-glow relative flex flex-col items-center gap-8 overflow-hidden rounded-3xl bg-linear-to-r px-8 py-12 text-center md:flex-row md:px-12 md:text-start">
         <div aria-hidden className="neon-stars absolute inset-0 opacity-60" />
         <div aria-hidden className="relative shrink-0">
@@ -33,6 +34,6 @@ export function CtaSection() {
           <ArrowRight data-icon="inline-end" className="rtl:rotate-180" />
         </Link>
       </div>
-    </section>
+    </Reveal>
   );
 }

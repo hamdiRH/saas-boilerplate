@@ -2,6 +2,7 @@ import { Check } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import { DevIllustration } from '@/components/marketing/dev-illustration';
+import { Reveal } from '@/components/motion/motion';
 import { Badge } from '@/components/ui/badge';
 
 const POINTS = ['typescript', 'database', 'check'] as const;
@@ -11,7 +12,10 @@ export function DevSection() {
   const t = useTranslations('marketing.dev');
 
   return (
-    <section className="scroll-reveal mx-auto grid max-w-6xl items-center gap-14 px-4 py-20 lg:grid-cols-2">
+    <Reveal
+      className="mx-auto grid max-w-6xl items-center gap-14 px-4 py-20 lg:grid-cols-2"
+      as="section"
+    >
       <DevIllustration />
       <div>
         <Badge variant="outline" className="mb-5">
@@ -47,6 +51,6 @@ export function DevSection() {
           </div>
         </div>
       </div>
-    </section>
+    </Reveal>
   );
 }

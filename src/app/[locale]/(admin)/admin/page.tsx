@@ -9,6 +9,7 @@ import { ChartCard } from '@/components/charts/chart-card';
 import { DonutChart } from '@/components/charts/donut-chart';
 import { PageHeader } from '@/components/layout/page-header';
 import { StatCard } from '@/components/layout/stat-card';
+import { Stagger } from '@/components/motion/motion';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
 import { requireAdmin } from '@/data/admin';
@@ -56,7 +57,7 @@ async function AdminOverviewContent({ params }: { params: Promise<{ locale: stri
   };
 
   return (
-    <div className="reveal-stagger space-y-6">
+    <Stagger className="space-y-6">
       <PageHeader
         icon={ShieldCheck}
         title={t('title')}
@@ -203,7 +204,7 @@ async function AdminOverviewContent({ params }: { params: Promise<{ locale: stri
           />
         </ChartCard>
       </div>
-    </div>
+    </Stagger>
   );
 }
 

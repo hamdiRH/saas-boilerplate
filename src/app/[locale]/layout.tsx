@@ -14,6 +14,7 @@ import { ConsentProvider } from '@/components/consent/consent-provider';
 import { SentryReplayConsent } from '@/components/consent/sentry-replay-consent';
 import { LazyToaster } from '@/components/layout/lazy-toaster';
 import { SkipLink } from '@/components/layout/skip-link';
+import { MotionProvider } from '@/components/motion/motion-provider';
 import { ThemeProvider } from '@/components/providers/theme-provider';
 import { InstallPrompt } from '@/components/pwa/install-prompt';
 import { OfflineBanner } from '@/components/pwa/offline-banner';
@@ -110,7 +111,7 @@ export default async function RootLayout({
                 >
                   <PwaProvider>
                     <OfflineBanner />
-                    {children}
+                    <MotionProvider>{children}</MotionProvider>
                     <InstallPrompt />
                     <UpdateToast />
                   </PwaProvider>

@@ -7,6 +7,7 @@ import { EmptyState } from '@/components/layout/empty-state';
 import { FilterTabs } from '@/components/layout/filter-tabs';
 import { PageHeader } from '@/components/layout/page-header';
 import { StatCard } from '@/components/layout/stat-card';
+import { Stagger } from '@/components/motion/motion';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -72,7 +73,7 @@ async function AdminUsersContent({ params, searchParams }: AdminUsersPageProps) 
   };
 
   return (
-    <div className="reveal-stagger space-y-6">
+    <Stagger className="space-y-6">
       <PageHeader icon={ShieldCheck} title={t('title')} description={t('description')} />
 
       <div className="grid gap-4 sm:grid-cols-2">
@@ -214,7 +215,7 @@ async function AdminUsersContent({ params, searchParams }: AdminUsersPageProps) 
           ) : null}
         </div>
       </nav>
-    </div>
+    </Stagger>
   );
 }
 
