@@ -53,7 +53,9 @@ local.db
 local.db-*
 local.e2e.db
 local.e2e.db-*
-
+local.dev
+local.dev-*
+local.dev.*
 
 
 # tests
