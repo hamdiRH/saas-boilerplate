@@ -1,8 +1,8 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
-import * as ts from 'typescript/unstable/ast';
-import { API } from 'typescript/unstable/sync';
+import * as ts from 'typescript/ast';
+import { API } from 'typescript/sync';
 
 import { ENV_METADATA } from './env-metadata';
 
@@ -64,10 +64,12 @@ export function parseEnvSchema(file: ts.SourceFile): EnvRow[] {
 
 export function loadEnvRows(): EnvRow[] {
   const api = new API({ cwd: process.cwd() });
-  let snapshot: ReturnType<API['updateSnapshot']> | undefined;
+  let snapshot: ReturnType<API['createSnapshot']> | undefined;
   try {
-    snapshot = api.updateSnapshot({ openProjects: ['tsconfig.json'] });
-    const source = snapshot.getProject('tsconfig.json')?.program.getSourceFile('src/libs/env.ts');
+    snapshot = api.createSnapshot({ openProjects: ['tsconfig.json'] });
+    const source = snapshot
+      .getConfiguredProject('tsconfig.json')
+      ?.program.getSourceFile('src/libs/env.ts');
     if (!source) {
       throw new Error('Could not parse src/libs/env.ts from tsconfig.json');
     }
