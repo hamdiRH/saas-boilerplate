@@ -258,7 +258,7 @@ const printSummary = (failure) => {
 /* -------------------------------------------------------------------------- */
 
 /**
- * @param {unknown} checks The check response returned by GitHub CLI.
+ * @param {unknown} checks - The check response returned by GitHub CLI.
  */
 export const assertRequiredChecksPassed = (checks) => {
   if (!Array.isArray(checks)) {
@@ -303,9 +303,9 @@ export const assertRequiredChecksPassed = (checks) => {
 /**
  * Runs one phase with a step banner, an optional spinner and a result line.
  *
- * @param {string} label Phase title.
- * @param {() => Promise<unknown>} action Work to run.
- * @param {{ continueOnError?: boolean, step?: number, detail?: string, spinner?: boolean }} [options] Phase display and error-handling options.
+ * @param {string} label - Phase title.
+ * @param {() => Promise<unknown>} action - Work to run.
+ * @param {{ continueOnError?: boolean, step?: number, detail?: string, spinner?: boolean }} [options] - Phase display and error-handling options.
  */
 export const runPhase = async (
   label,
