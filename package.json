@@ -163,7 +163,7 @@
     "jose": "6.3.0",
     "knip": "6.58.0",
     "lefthook": "2.3.3",
-    "lint-staged": "17.6.3",
+    "lint-staged": "17.7.1",
     "otplib": "12.0.1",
     "oxfmt": "0.84.0",
     "oxlint": "1.99.0",
