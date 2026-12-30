@@ -14,6 +14,9 @@ updates:
     ignore:
       - dependency-name: semantic-release
         update-types: ['version-update:semver-major']
+      # Types must match the Node version the project runs on (.nvmrc)
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
     # One PR for all minor and patch updates; majors stay separate for manual review
     groups:
       minor-and-patch:
