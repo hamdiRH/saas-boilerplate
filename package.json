@@ -151,7 +151,7 @@
     "@vitest/browser-playwright": "5.1.2",
     "@vitest/coverage-v8": "5.1.2",
     "checkly": "10.15.1",
-    "commitizen": "6.1.0",
+    "commitizen": "6.1.1",
     "concurrently": "10.1.0",
     "conventional-changelog-conventionalcommits": "10.4.3",
     "cross-env": "10.1.0",
