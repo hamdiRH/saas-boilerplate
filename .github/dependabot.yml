@@ -3,9 +3,10 @@ updates:
   - package-ecosystem: npm
     directory: /
     schedule:
-      interval: weekly
-      day: monday
-    open-pull-requests-limit: 10
+      interval: monthly
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
     # chore(deps): … never triggers a release by itself
     commit-message:
       prefix: chore
@@ -13,61 +14,20 @@ updates:
     ignore:
       - dependency-name: semantic-release
         update-types: ['version-update:semver-major']
+    # One PR for all minor and patch updates; majors stay separate for manual review
     groups:
-      framework:
-        patterns:
-          ['next', '@next/*', 'next-intl', 'react', 'react-dom', '@types/react', '@types/react-dom']
-      auth:
-        patterns: ['better-auth', '@better-auth/*']
-      database:
-        patterns: ['drizzle-orm', 'drizzle-kit', '@electric-sql/pglite*', 'pg', '@types/pg']
-      testing:
-        patterns:
-          - 'vitest'
-          - '@vitest/*'
-          - 'vitest-browser-*'
-          - 'playwright'
-          - '@playwright/*'
-          - '@axe-core/*'
-          - '@testing-library/*'
-          - '@lhci/*'
-      storybook:
-        patterns: ['storybook', '@storybook/*']
-      tooling:
-        patterns:
-          - 'oxlint*'
-          - 'oxfmt*'
-          - 'ultracite'
-          - 'lefthook'
-          - 'knip'
-          - 'typescript'
-          - 'tsx'
-          - '@commitlint/*'
-          - 'commitizen'
-          - 'cz-*'
-          - 'semantic-release'
-          - '@semantic-release/*'
-          - 'conventional-changelog-*'
-      observability:
-        patterns: ['@sentry/*', '@spotlightjs/*', '@logtape/*', 'posthog-*', '@arcjet/*', 'checkly']
-      ui:
-        patterns:
-          - '@radix-ui/*'
-          - 'lucide-react'
-          - 'sonner'
-          - 'tailwindcss'
-          - '@tailwindcss/*'
-          - 'tailwind-merge'
-          - 'class-variance-authority'
-          - 'clsx'
-          - 'culori'
+      minor-and-patch:
+        patterns: ['*']
+        update-types: ['minor', 'patch']
+      security:
+        applies-to: security-updates
+        patterns: ['*']
   - package-ecosystem: github-actions
     directories:
       - /
       - /.github/actions/setup
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
     commit-message:
       prefix: ci
       include: scope
