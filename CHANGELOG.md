@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.0.1](https://github.com/hamdiRH/saas-boilerplate/compare/v1.0.0...v1.0.1) (2026-12-30)
+
+### 🐛 Bug fixes
+
+* **deps:** patch minimatch and keep @types/node on Node 22 ([#164](https://github.com/hamdiRH/saas-boilerplate/issues/164)) ([51fb8d3](https://github.com/hamdiRH/saas-boilerplate/commit/51fb8d3c583bbd9fb77ea18b16b7e33361002310))
+
 ## 1.0.0 (2026-12-09)
 
 ### ✨ Features
